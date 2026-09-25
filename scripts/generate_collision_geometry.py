@@ -28,8 +28,14 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                 "name": "pelvis_collision",
                 "type": "box",
                 "pos": "0.478237 0.321814 -0.079138",
-                "size": "0.080167 0.21875 0.126106",
-            }
+                "size": "0.080167 0.21875 0.100000",
+            },
+            {
+                "name": "pelvis_cylinder_collision",
+                "type": "cylinder",
+                "pos": "0.478237 0.321814 -0.205000",
+                "size": "0.080000 0.060000",
+            },
         ],
     }
     for side in ("left", "right"):
@@ -55,10 +61,27 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                     }
                 ],
                 f"{side}_hip_yaw_link": [
-                    {"name": f"{side}_hip_yaw_collision", "type": "box", "pos": "0 0 -0.12", "size": "0.06 0.06 0.13"}
+                    {
+                        "name": f"{side}_hip_yaw_collision_top",
+                        "type": "cylinder",
+                        "pos": "0 0 -0.050",
+                        "size": "0.060 0.050",
+                    },
+                    {
+                        "name": f"{side}_hip_yaw_collision_middle",
+                        "type": "box",
+                        "pos": "0 0 -0.120",
+                        "size": "0.060 0.060 0.070",
+                    },
+                    {
+                        "name": f"{side}_hip_yaw_collision_bottom",
+                        "type": "cylinder",
+                        "pos": "0 0 -0.190",
+                        "size": "0.060 0.050",
+                    },
                 ],
                 f"{side}_knee_link": [
-                    {"name": f"{side}_knee_collision", "type": "box", "pos": "0 0.10 -0.12", "size": "0.055 0.10 0.055"}
+                    {"name": f"{side}_knee_collision", "type": "box", "pos": "0 0.10 -0.12", "size": "0.050 0.10 0.035"}
                 ],
                 f"{side}_ankle_rocker_a_link": [
                     {
@@ -104,13 +127,13 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                         "name": f"{side}_ankle_roll_collision_front",
                         "type": "box",
                         "pos": "-0.04 0 -0.055",
-                        "size": "0.055 0.05 0.015",
+                        "size": "0.055 0.05 0.010",
                     },
                     {
                         "name": f"{side}_ankle_roll_collision_rear",
                         "type": "box",
                         "pos": "0.07 0 -0.055",
-                        "size": "0.055 0.05 0.015",
+                        "size": "0.055 0.05 0.010",
                     },
                 ],
             }
