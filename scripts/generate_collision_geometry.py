@@ -1,0 +1,162 @@
+"""Replace mesh collisions with deterministic box approximations.
+
+The generated primitives use the exact visual mesh bounds and the visual
+transform, so the source URDF and MJCF remain aligned without depending on a
+third-party mesh processing package.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import re
+import struct
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).parents[1]
+URDF = ROOT / "src/parallel_training/assets/data/urdf/robot.urdf"
+URDF_MESHES = URDF.parent / "meshes"
+MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+MJCF_MESHES = MJCF.parent / "symmetric_meshes"
+
+
+def _stl_vertices(path: Path) -> list[tuple[float, float, float]]:
+    data = path.read_bytes()
+    if len(data) >= 84:
+        count = struct.unpack_from("<I", data, 80)[0]
+        if 84 + count * 50 == len(data):
+            values: list[tuple[float, float, float]] = []
+            for offset in range(84, len(data), 50):
+                for vertex_offset in (12, 24, 36):
+                    values.append(struct.unpack_from("<3f", data, offset + vertex_offset))
+            return values
+    text = data.decode("utf-8", errors="ignore")
+    return [tuple(map(float, match)) for match in re.findall(r"vertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)", text)]
+
+
+def mesh_bounds(path: Path, scale: float) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    vertices = _stl_vertices(path)
+    if not vertices:
+        raise ValueError(f"mesh has no vertices: {path}")
+    mins = tuple(min(vertex[i] for vertex in vertices) * scale for i in range(3))
+    maxs = tuple(max(vertex[i] for vertex in vertices) * scale for i in range(3))
+    center = tuple((mins[i] + maxs[i]) / 2 for i in range(3))
+    extents = tuple(max(maxs[i] - mins[i], 1e-6) for i in range(3))
+    return center, extents
+
+
+def _numbers(value: str | None, count: int, default: float = 0.0) -> list[float]:
+    if not value:
+        return [default] * count
+    values = [float(part) for part in value.split()]
+    if len(values) != count:
+        raise ValueError(f"expected {count} numbers, got {value!r}")
+    return values
+
+
+def _rotation_xyz(angles: list[float]) -> tuple[tuple[float, float, float], ...]:
+    x, y, z = angles
+    cx, sx = math.cos(x), math.sin(x)
+    cy, sy = math.cos(y), math.sin(y)
+    cz, sz = math.cos(z), math.sin(z)
+    return (
+        (cy * cz, -cy * sz, sy),
+        (sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy),
+        (-cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy),
+    )
+
+
+def _rotate(
+    rotation: tuple[tuple[float, float, float], ...], vector: tuple[float, float, float]
+) -> tuple[float, float, float]:
+    return tuple(sum(rotation[row][column] * vector[column] for column in range(3)) for row in range(3))
+
+
+def _format(values: tuple[float, ...]) -> str:
+    return " ".join(f"{value:.9g}" for value in values)
+
+
+def update_urdf(path: Path = URDF) -> None:
+    root = ET.parse(path).getroot()
+    for link in root.findall("link"):
+        visual = link.find("visual")
+        mesh = visual.find("geometry/mesh") if visual is not None else None
+        if mesh is None:
+            continue
+        filename = mesh.get("filename", "").split("/")[-1]
+        scale = _numbers(mesh.get("scale"), 3, 1.0)[0]
+        center, extents = mesh_bounds(URDF_MESHES / filename, scale)
+        origin = visual.find("origin")
+        xyz = _numbers(origin.get("xyz") if origin is not None else None, 3)
+        rpy = _numbers(origin.get("rpy") if origin is not None else None, 3)
+        rotated_center = _rotate(_rotation_xyz(rpy), center)
+        collision = link.find("collision")
+        if collision is None:
+            collision = ET.SubElement(link, "collision")
+        for child in list(collision):
+            collision.remove(child)
+        collision.set("name", f"{link.get('name')}_simplified_collision")
+        ET.SubElement(
+            collision,
+            "origin",
+            {
+                "xyz": _format(tuple(xyz[i] + rotated_center[i] for i in range(3))),
+                "rpy": _format(tuple(rpy)),
+            },
+        )
+        geometry = ET.SubElement(collision, "geometry")
+        ET.SubElement(geometry, "box", {"size": _format(extents)})
+    ET.indent(root, space="  ")
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+
+
+def update_mjcf(path: Path = MJCF) -> None:
+    root = ET.parse(path).getroot()
+    for body in root.findall(".//body"):
+        visual_meshes = [geom for geom in body.findall("geom") if geom.get("type") == "mesh"]
+        if not visual_meshes:
+            continue
+        existing = {geom.get("name") for geom in body.findall("geom")}
+        for visual in visual_meshes:
+            name = f"{visual.get('name', 'mesh').removesuffix('_mesh')}_simplified_collision"
+            if name in existing:
+                continue
+            mesh_name = visual.get("mesh")
+            asset = root.find(f"./asset/mesh[@name='{mesh_name}']")
+            if asset is None:
+                raise ValueError(f"missing MJCF mesh asset: {mesh_name}")
+            filename = asset.get("file", "").split("/")[-1]
+            scale = _numbers(asset.get("scale"), 3, 1.0)[0]
+            center, extents = mesh_bounds(MJCF_MESHES / filename, scale)
+            euler = _numbers(visual.get("euler"), 3)
+            pos = _numbers(visual.get("pos"), 3)
+            rotated_center = _rotate(_rotation_xyz(euler), center)
+            attrs = {
+                "name": name,
+                "type": "box",
+                "pos": _format(tuple(pos[i] + rotated_center[i] for i in range(3))),
+                "size": _format(tuple(extent / 2 for extent in extents)),
+                "euler": _format(tuple(euler)),
+                "contype": "1",
+                "conaffinity": "1",
+                "density": "0",
+                "friction": "1.0 0.005 0.0001",
+                "group": "3",
+            }
+            body.append(ET.Element("geom", attrs))
+    ET.indent(root, space="  ")
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--urdf", type=Path, default=URDF)
+    parser.add_argument("--mjcf", type=Path, default=MJCF)
+    args = parser.parse_args()
+    update_urdf(args.urdf)
+    update_mjcf(args.mjcf)
+
+
+if __name__ == "__main__":
+    main()
