@@ -101,13 +101,13 @@
               </body>
               <geom name="left_knee_link_refined_collision" type="box" pos="0.00428224927 0.133563852 0.0154943159" size="0.0488153406 0.181436138 0.022962883" quat="-2.32050982e-08 0.999999779 1.54171261e-11 -0.000664385151" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
             </body>
-            <geom name="left_hip_yaw_refined_top_cylinder" type="cylinder" pos="0.00035525458 -1.67370807e-09 -0.213525174" size="0.0481155488 0.034576766" quat="1.34350289e-08 -1 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
-            <geom name="left_hip_yaw_refined_bottom_cylinder" type="cylinder" pos="0.00035525458 -5.84239871e-09 -0.0530889798" size="0.0481155488 0.034576766" quat="1.34350289e-08 -1 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
-            <geom name="left_hip_yaw_refined_box" type="box" pos="0.00035525458 -3.75805339e-09 -0.133307077" size="0.065002594 0.0442582605 0.0534617209" quat="0.707106791 -0.707106772 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+            <geom name="left_hip_yaw_refined_top_cylinder" type="cylinder" pos="0.00035525458 -6.70488642e-09 -0.0198952844" size="0.0481155488 0.034576766" quat="1.34350289e-08 -1 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+            <geom name="left_hip_yaw_refined_bottom_cylinder" type="cylinder" pos="0.00035525458 -9.5496831e-10 -0.241186587" size="0.0481155488 0.034576766" quat="0.707106791 -0.707106772 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+            <geom name="left_hip_yaw_refined_box" type="box" pos="0.00035525458 -3.75805339e-09 -0.133307077" size="0.0533021271 0.0802180971 0.0438386111" quat="0.707106791 -0.707106772 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
           </body>
           <geom name="left_hip_roll_link_simplified_collision" type="box" pos="-0.0100024699 -0.00749240405 -0.0300631824" size="0.0486195831 0.0599975319 0.0425321245" quat="0.500332078 0.499667715 -0.499667701 0.500332065" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
         </body>
-        <geom name="left_hip_pitch_link_simplified_collision" type="box" pos="-0.00107477791 -0.00374999548 0.0886031855" size="0.0455391541 0.05825 0.0624744382" quat="-2.32050982e-08 0.999999779 1.54171261e-11 -0.000664385151" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+        <geom name="left_hip_pitch_refined_collision" type="cylinder" pos="-0.00107477791 -0.00374999548 0.0886031855" size="0.0432621964 0.0587259719" quat="-2.32050982e-08 0.999999779 1.54171261e-11 -0.000664385151" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
       </body>
       <body name="right_hip_pitch_link" pos="0.47818131 0.19206446 -0.037138207" quat="-2.32050982e-08 0.999999779 -1.54171261e-11 0.000664385151">
         <joint name="right_hip_pitch_joint" type="hinge" pos="0.0000904379817 0.0247500588 -0.0259999109" axis="0 0 1" range="-1.78 1.78" limited="true" damping="0.05" frictionloss="0.02" armature="0.069946997" actuatorfrcrange="-150 150" actuatorfrclimited="true" />
@@ -167,16 +167,16 @@
               </body>
               <geom name="right_knee_link_refined_collision" type="box" pos="0.00428224927 0.133563851 -0.0154943158" size="0.0488153406 0.181436138 0.022962883" quat="-2.32050982e-08 -0.999999779 -1.54171261e-11 -0.000664385151" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
             </body>
-            <geom name="right_hip_yaw_refined_top_cylinder" type="cylinder" pos="0.00035525458 5.80048037e-09 -0.0530889798" size="0.0481155488 0.034576766" quat="1 -1.34350286e-08 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
-            <geom name="right_hip_yaw_refined_bottom_cylinder" type="cylinder" pos="0.00035525458 1.63178973e-09 -0.213525174" size="0.0481155488 0.034576766" quat="1 -1.34350286e-08 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
-            <geom name="right_hip_yaw_refined_box" type="box" pos="0.00035525458 3.71613505e-09 -0.133307077" size="0.065002594 0.0442582605 0.0534617209" quat="0.707106791 0.707106772 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+            <geom name="right_hip_yaw_refined_top_cylinder" type="cylinder" pos="0.00035525458 6.66296808e-09 -0.0198952844" size="0.0481155488 0.034576766" quat="1 -1.34350286e-08 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+            <geom name="right_hip_yaw_refined_bottom_cylinder" type="cylinder" pos="0.00035525458 9.1304997e-10 -0.241186587" size="0.0481155488 0.034576766" quat="0.707106791 0.707106772 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+            <geom name="right_hip_yaw_refined_box" type="box" pos="0.00035525458 3.71613505e-09 -0.133307077" size="0.0533021271 0.0802180971 0.0438386111" quat="0.707106791 0.707106772 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
           </body>
           <geom name="right_hip_roll_link_simplified_collision" type="box" pos="-0.0100024699 0.00749240368 -0.0300631822" size="0.0486195831 0.0599975319 0.0425321245" quat="0.500332078 -0.499667715 -0.499667701 -0.500332065" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
         </body>
-        <geom name="right_hip_pitch_link_simplified_collision" type="box" pos="-0.00107477791 -0.00374999525 -0.0886031854" size="0.0455391541 0.05825 0.0624744382" quat="-2.32050982e-08 -0.999999779 -1.54171261e-11 -0.000664385151" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+        <geom name="right_hip_pitch_refined_collision" type="cylinder" pos="-0.00107477791 -0.00374999525 -0.0886031854" size="0.0432621964 0.0587259719" quat="-2.32050982e-08 -0.999999779 -1.54171261e-11 -0.000664385151" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
       </body>
-      <geom name="pelvis_refined_box_collision" type="box" pos="0.478237122 0.273689448 -0.0791381683" size="0.0801673584 0.122500002 0.126106186" quat="1 0 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
-      <geom name="pelvis_refined_cylinder_collision" type="cylinder" pos="0.478237122 0.435564451 -0.0791381683" size="0.0737539697 0.0700000013" quat="0.707106781 -0.707106781 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+      <geom name="pelvis_refined_box_collision" type="box" pos="0.478237122 0.339314449 -0.0791381683" size="0.0801673584 0.142187503 0.126106186" quat="1 0 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
+      <geom name="pelvis_refined_cylinder_collision" type="cylinder" pos="0.478237122 0.173064446 -0.0791381683" size="0.0737539697 0.100884949" quat="1 0 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" class="collision" />
       <joint name="root" type="free" />
     </body>
   </worldbody>
