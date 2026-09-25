@@ -42,7 +42,7 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                         "type": "cylinder",
                         "pos": f"0 0 {hip_pitch_z}",
                         "size": "0.055 0.06",
-                        "euler": "0 90 0",
+                        "euler": f"0 {math.pi / 2:.9g} 0",
                     }
                 ],
                 f"{side}_hip_roll_link": [
@@ -51,7 +51,7 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                         "type": "cylinder",
                         "pos": "0 0 -0.06",
                         "size": "0.05 0.08",
-                        "euler": "0 90 0",
+                        "euler": f"0 {math.pi / 2:.9g} 0",
                     }
                 ],
                 f"{side}_hip_yaw_link": [
@@ -66,7 +66,7 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                         "type": "cylinder",
                         "pos": "0 0.03 0",
                         "size": "0.022 0.07",
-                        "euler": "90 0 0",
+                        "euler": f"{math.pi / 2:.9g} 0 0",
                     }
                 ],
                 f"{side}_ankle_rocker_b_link": [
@@ -75,7 +75,7 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                         "type": "cylinder",
                         "pos": "0 0.03 0",
                         "size": "0.022 0.07",
-                        "euler": "90 0 0",
+                        "euler": f"{math.pi / 2:.9g} 0 0",
                     }
                 ],
                 f"{side}_ankle_rod_a_link": [
@@ -84,7 +84,7 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                         "type": "cylinder",
                         "pos": "0 0.09 0",
                         "size": "0.012 0.09",
-                        "euler": "90 0 0",
+                        "euler": f"{math.pi / 2:.9g} 0 0",
                     }
                 ],
                 f"{side}_ankle_rod_b_link": [
@@ -93,7 +93,7 @@ def _collision_specs() -> dict[str, list[dict[str, str]]]:
                         "type": "cylinder",
                         "pos": "0 0.06 0",
                         "size": "0.012 0.06",
-                        "euler": "90 0 0",
+                        "euler": f"{math.pi / 2:.9g} 0 0",
                     }
                 ],
                 f"{side}_ankle_pitch_link": [
@@ -174,8 +174,8 @@ def _quat_from_euler(angles: list[float]) -> tuple[float, float, float, float]:
     cz, sz = math.cos(half[2]), math.sin(half[2])
     return (
         cx * cy * cz - sx * sy * sz,
-        sx * cy * cz - cx * sy * sz,
-        cx * sy * cz + sx * cy * sz,
+        sx * cy * cz + cx * sy * sz,
+        cx * sy * cz - sx * cy * sz,
         cx * cy * sz + sx * sy * cz,
     )
 
@@ -231,11 +231,9 @@ def update_urdf(path: Path = URDF) -> None:
         xyz = _numbers(origin.get("xyz") if origin is not None else None, 3)
         rpy = _numbers(origin.get("rpy") if origin is not None else None, 3)
         rotated_center = _rotate(_rotation_xyz(rpy), center)
-        collision = link.find("collision")
-        if collision is None:
-            collision = ET.SubElement(link, "collision")
-        for child in list(collision):
-            collision.remove(child)
+        for existing in list(link.findall("collision")):
+            link.remove(existing)
+        collision = ET.SubElement(link, "collision")
         collision.set("name", f"{link.get('name')}_simplified_collision")
         ET.SubElement(
             collision,
@@ -247,7 +245,6 @@ def update_urdf(path: Path = URDF) -> None:
         )
         geometry = ET.SubElement(collision, "geometry")
         ET.SubElement(geometry, "box", {"size": _format(extents)})
-    _apply_collision_specs_to_urdf(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 

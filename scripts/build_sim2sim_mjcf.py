@@ -6,6 +6,7 @@ visual/collision defaults and adds only primitive collision geometry.
 
 from __future__ import annotations
 
+import math
 import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -214,6 +215,8 @@ def build() -> Path:
                 body.remove(geom)
         for spec in COLLISION_GEOMETRY.get(body_name, []):
             attrs = {key: value for key, value in spec.items() if key != "name"}
+            if "euler" in attrs:
+                attrs["euler"] = " ".join(f"{math.radians(float(value)):.9g}" for value in attrs["euler"].split())
             attrs["class"] = "collision"
             body.append(ET.Element("geom", {"name": spec["name"], **attrs}))
 

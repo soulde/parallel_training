@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import math
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from generate_collision_geometry import _quat_from_euler  # noqa: E402
+
 URDF = ROOT / "src/parallel_training/assets/data/urdf/robot.urdf"
 MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
 SIM2SIM_MJCF = ROOT / "sim2sim/xpang_urdf_aligned.xml"
@@ -55,6 +63,12 @@ def test_right_hip_and_ankle_roll_use_dedicated_collision_primitives():
     hip_collisions = [g for g in hip.findall("geom") if g.get("contype") == "1"]
     ankle_collisions = [g for g in ankle.findall("geom") if g.get("contype") == "1"]
     assert [(g.get("name"), g.get("type")) for g in hip_collisions] == [("right_hip_roll_collision", "cylinder")]
+    assert [float(value) for value in hip_collisions[0].get("quat").split()] == pytest.approx(
+        (0.707106781, 0, 0.707106781, 0), abs=1e-8
+    )
+    assert [
+        float(value) for value in hip.find("geom[@name='right_hip_roll_link_mesh']").get("quat").split()
+    ] == pytest.approx((0.500332078, -0.499667715, -0.499667701, -0.500332065), abs=1e-8)
     assert [(g.get("name"), g.get("type")) for g in ankle_collisions] == [
         ("right_ankle_roll_collision_front", "box"),
         ("right_ankle_roll_collision_rear", "box"),
@@ -63,6 +77,12 @@ def test_right_hip_and_ankle_roll_use_dedicated_collision_primitives():
     urdf = ET.parse(URDF).getroot()
     hip = urdf.find("link[@name='right_hip_roll_link']")
     ankle = urdf.find("link[@name='right_ankle_roll_link']")
-    assert hip.find("collision/geometry/cylinder") is not None
-    assert len(ankle.findall("collision")) == 2
-    assert all(c.find("geometry/box") is not None for c in ankle.findall("collision"))
+    assert hip.find("collision/geometry/box") is not None
+    assert len(ankle.findall("collision")) == 1
+    assert ankle.find("collision/geometry/box") is not None
+
+
+def test_euler_to_quat_matches_mujoco_xyz_convention():
+    quat = _quat_from_euler([-1.5694676, 0, -math.pi / 2])
+
+    assert quat == pytest.approx((0.500332078, -0.499667715, -0.499667701, -0.500332065), abs=1e-8)
