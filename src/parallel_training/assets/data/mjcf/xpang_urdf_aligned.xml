@@ -158,11 +158,8 @@
                   <site name="right_chain_a_b_site" type="sphere" pos="0 -0.0325 -0.0545" size="0.003" rgba="0.2 0.8 1 0" group="3" />
                   <site name="right_chain_b_b_site" type="sphere" pos="0 0.0325 -0.0545" size="0.003" rgba="0.2 0.8 1 0" group="3" />
                   <geom name="right_ankle_roll_link_mesh" type="mesh" mesh="right_ankle_roll_link" pos="0.38654969 -0.059131145 -0.49121776" group="1" quat="0.500332078 -0.499667715 0.499667701 -0.500332065" />
-                  <geom name="right_ankle_roll_collision_1" type="sphere" pos="-0.036 0.0356 -0.082474103" size="0.007" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" />
-                  <geom name="right_ankle_roll_collision_2" type="sphere" pos="-0.036 -0.0356 -0.082474103" size="0.007" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" />
-                  <geom name="right_ankle_roll_collision_3" type="sphere" pos="-0.036 0.0356 0.073525897" size="0.007" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" />
-                  <geom name="right_ankle_roll_collision_4" type="sphere" pos="-0.036 -0.0356 0.073525897" size="0.007" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" />
-                  <geom name="right_ankle_roll_link_simplified_collision" type="box" pos="-0.0149999796 -9.93103591e-06 -0.00450996424" size="0.0850464325 0.028 0.0426029406" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" quat="0.500332078 -0.499667715 0.499667701 -0.500332065" />
+                  <geom name="right_ankle_roll_collision_front" type="box" pos="-0.04 0 -0.055" size="0.055 0.05 0.015" quat="1 0 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" />
+                  <geom name="right_ankle_roll_collision_rear" type="box" pos="0.07 0 -0.055" size="0.055 0.05 0.015" quat="1 0 0 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" />
                 </body>
                 <geom name="right_ankle_pitch_link_simplified_collision" type="box" pos="1.12279813e-08 -1.01271014e-08 0.0144999853" size="0.0195079498 0.0075 0.0195079536" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" quat="-2.32050982e-08 -0.999999779 -1.54171261e-11 -0.000664385151" />
               </body>
@@ -170,7 +167,7 @@
             </body>
             <geom name="right_hip_yaw_link_simplified_collision" type="box" pos="0.00035525458 3.75804995e-09 -0.133307077" size="0.065002594 0.138307064 0.0534617209" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" quat="0.707106791 0.707106772 0 0" />
           </body>
-          <geom name="right_hip_roll_link_simplified_collision" type="box" pos="-0.0100024699 0.00749240405 -0.0300631824" size="0.0486195831 0.0599975319 0.0425321245" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" quat="0.500332078 -0.499667715 0.499667701 -0.500332065" />
+          <geom name="right_hip_roll_collision" type="cylinder" pos="0 0 -0.06" size="0.05 0.08" quat="0.707106781 0 0.707106781 0" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" />
         </body>
         <geom name="right_hip_pitch_link_simplified_collision" type="box" pos="-0.00107477791 -0.00374999548 -0.0886031855" size="0.0455391541 0.05825 0.0624744382" contype="1" conaffinity="1" density="0" friction="1.0 0.005 0.0001" group="3" quat="-2.32050982e-08 -0.999999779 -1.54171261e-11 -0.000664385151" />
       </body>

@@ -147,8 +147,33 @@ def update_urdf(path: Path = URDF) -> None:
         )
         geometry = ET.SubElement(collision, "geometry")
         ET.SubElement(geometry, "box", {"size": _format(extents)})
+    _apply_dedicated_urdf_collisions(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+
+
+def _apply_dedicated_urdf_collisions(root: ET.Element) -> None:
+    hip = root.find("link[@name='right_hip_roll_link']")
+    if hip is not None:
+        for collision in list(hip.findall("collision")):
+            hip.remove(collision)
+        collision = ET.SubElement(hip, "collision", {"name": "right_hip_roll_collision"})
+        ET.SubElement(collision, "origin", {"xyz": "0 0 -0.06", "rpy": f"0 {math.pi / 2:.9g} 0"})
+        geometry = ET.SubElement(collision, "geometry")
+        ET.SubElement(geometry, "cylinder", {"radius": "0.05", "length": "0.16"})
+
+    ankle = root.find("link[@name='right_ankle_roll_link']")
+    if ankle is not None:
+        for collision in list(ankle.findall("collision")):
+            ankle.remove(collision)
+        for name, xyz in (
+            ("right_ankle_roll_collision_front", "-0.04 0 -0.055"),
+            ("right_ankle_roll_collision_rear", "0.07 0 -0.055"),
+        ):
+            collision = ET.SubElement(ankle, "collision", {"name": name})
+            ET.SubElement(collision, "origin", {"xyz": xyz, "rpy": "0 0 0"})
+            geometry = ET.SubElement(collision, "geometry")
+            ET.SubElement(geometry, "box", {"size": "0.11 0.1 0.03"})
 
 
 def update_mjcf(path: Path = MJCF) -> None:
@@ -187,9 +212,62 @@ def update_mjcf(path: Path = MJCF) -> None:
                 "group": "3",
             }
             body.append(ET.Element("geom", attrs))
+    _apply_dedicated_mjcf_collisions(root)
     normalize_mjcf_rotations(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+
+
+def _apply_dedicated_mjcf_collisions(root: ET.Element) -> None:
+    hip = root.find(".//body[@name='right_hip_roll_link']")
+    if hip is not None:
+        for geom in list(hip.findall("geom")):
+            if geom.get("contype") == "1":
+                hip.remove(geom)
+        hip.append(
+            ET.Element(
+                "geom",
+                {
+                    "name": "right_hip_roll_collision",
+                    "type": "cylinder",
+                    "pos": "0 0 -0.06",
+                    "size": "0.05 0.08",
+                    "quat": _format(_quat_from_euler([0, math.pi / 2, 0])),
+                    "contype": "1",
+                    "conaffinity": "1",
+                    "density": "0",
+                    "friction": "1.0 0.005 0.0001",
+                    "group": "3",
+                },
+            )
+        )
+
+    ankle = root.find(".//body[@name='right_ankle_roll_link']")
+    if ankle is not None:
+        for geom in list(ankle.findall("geom")):
+            if geom.get("contype") == "1":
+                ankle.remove(geom)
+        for name, pos in (
+            ("right_ankle_roll_collision_front", "-0.04 0 -0.055"),
+            ("right_ankle_roll_collision_rear", "0.07 0 -0.055"),
+        ):
+            ankle.append(
+                ET.Element(
+                    "geom",
+                    {
+                        "name": name,
+                        "type": "box",
+                        "pos": pos,
+                        "size": "0.055 0.05 0.015",
+                        "quat": "1 0 0 0",
+                        "contype": "1",
+                        "conaffinity": "1",
+                        "density": "0",
+                        "friction": "1.0 0.005 0.0001",
+                        "group": "3",
+                    },
+                )
+            )
 
 
 def main() -> None:

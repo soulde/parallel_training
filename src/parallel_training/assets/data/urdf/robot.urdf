@@ -54,10 +54,10 @@
         <mesh filename="package://URDF/meshes/part_006_right_hip_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_hip_roll_link_simplified_collision">
-      <origin xyz="-0.032573089 -0.00744913042 -0.0100024889" rpy="5.35897695e-08 0 0" />
+    <collision name="right_hip_roll_collision">
+      <origin xyz="0 0 -0.06" rpy="0 1.57079633 0" />
       <geometry>
-        <box size="0.0972391968 0.0850642509 0.119995058" />
+        <cylinder radius="0.05" length="0.16" />
       </geometry>
     </collision>
   </link>
@@ -130,10 +130,16 @@
         <mesh filename="package://URDF/meshes/part_004_right_ankle_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_ankle_roll_link_simplified_collision">
-      <origin xyz="0.0100159233 1.59523576e-05 -0.0149999984" rpy="1.07179515e-07 2.66880847e-08 4.36051037e-08" />
+    <collision name="right_ankle_roll_collision_front">
+      <origin xyz="-0.04 0 -0.055" rpy="0 0 0" />
       <geometry>
-        <box size="0.170092834 0.085205883 0.056" />
+        <box size="0.11 0.1 0.03" />
+      </geometry>
+    </collision>
+    <collision name="right_ankle_roll_collision_rear">
+      <origin xyz="0.07 0 -0.055" rpy="0 0 0" />
+      <geometry>
+        <box size="0.11 0.1 0.03" />
       </geometry>
     </collision>
   </link>

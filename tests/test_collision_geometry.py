@@ -20,7 +20,9 @@ def test_urdf_collisions_are_primitives_for_every_mesh_link():
         collisions = link.findall("collision")
         assert collisions, link.get("name")
         assert all(c.find("geometry/mesh") is None for c in collisions), link.get("name")
-        assert all(c.find("geometry/box") is not None for c in collisions), link.get("name")
+        assert all(
+            c.find("geometry/box") is not None or c.find("geometry/cylinder") is not None for c in collisions
+        ), link.get("name")
 
 
 def test_mjcf_has_primitive_collision_for_every_visual_mesh_body():
@@ -47,3 +49,24 @@ def test_mjcf_uses_quaternions_for_all_rotations():
         for element in root.iter():
             if element.get("quat") is not None:
                 assert len(element.get("quat").split()) == 4
+
+
+def test_right_hip_and_ankle_roll_use_dedicated_collision_primitives():
+    root = ET.parse(MJCF).getroot()
+    hip = root.find(".//body[@name='right_hip_roll_link']")
+    ankle = root.find(".//body[@name='right_ankle_roll_link']")
+
+    hip_collisions = [g for g in hip.findall("geom") if g.get("contype") == "1"]
+    ankle_collisions = [g for g in ankle.findall("geom") if g.get("contype") == "1"]
+    assert [(g.get("name"), g.get("type")) for g in hip_collisions] == [("right_hip_roll_collision", "cylinder")]
+    assert [(g.get("name"), g.get("type")) for g in ankle_collisions] == [
+        ("right_ankle_roll_collision_front", "box"),
+        ("right_ankle_roll_collision_rear", "box"),
+    ]
+
+    urdf = ET.parse(URDF).getroot()
+    hip = urdf.find("link[@name='right_hip_roll_link']")
+    ankle = urdf.find("link[@name='right_ankle_roll_link']")
+    assert hip.find("collision/geometry/cylinder") is not None
+    assert len(ankle.findall("collision")) == 2
+    assert all(c.find("geometry/box") is not None for c in ankle.findall("collision"))
