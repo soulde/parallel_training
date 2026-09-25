@@ -303,11 +303,11 @@ def update_mjcf(path: Path = MJCF) -> None:
         visual_meshes = [geom for geom in body.findall("geom") if geom.get("type") == "mesh"]
         if not visual_meshes:
             continue
-        existing = {geom.get("name") for geom in body.findall("geom")}
+        for geom in list(body.findall("geom")):
+            if geom.get("contype") == "1" or geom.get("name", "").endswith("_simplified_collision"):
+                body.remove(geom)
         for visual in visual_meshes:
             name = f"{visual.get('name', 'mesh').removesuffix('_mesh')}_simplified_collision"
-            if name in existing:
-                continue
             mesh_name = visual.get("mesh")
             asset = root.find(f"./asset/mesh[@name='{mesh_name}']")
             if asset is None:
@@ -333,7 +333,6 @@ def update_mjcf(path: Path = MJCF) -> None:
                 "group": "3",
             }
             body.append(ET.Element("geom", attrs))
-    _apply_collision_specs_to_mjcf(root)
     normalize_mjcf_rotations(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)

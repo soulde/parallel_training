@@ -6,12 +6,11 @@ visual/collision defaults and adds only primitive collision geometry.
 
 from __future__ import annotations
 
-import math
 import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from generate_collision_geometry import COLLISION_SPECS, normalize_mjcf_rotations
+from generate_collision_geometry import normalize_mjcf_rotations
 
 ROOT = Path(__file__).parents[1]
 SOURCE = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
@@ -204,21 +203,16 @@ def build() -> Path:
     ET.SubElement(pelvis, "joint", {"name": "root", "type": "free"})
 
     for body in root.findall(".//body"):
-        body_name = body.get("name")
         for geom in list(body.findall("geom")):
             if geom.get("type") == "mesh":
                 geom.set("class", "visual")
                 geom.set("contype", "0")
                 geom.set("conaffinity", "0")
                 geom.set("group", "1")
+            elif geom.get("name", "").endswith("_simplified_collision"):
+                geom.set("class", "collision")
             elif geom.get("name", "").endswith("_collision") or "_collision_" in geom.get("name", ""):
                 body.remove(geom)
-        for spec in COLLISION_SPECS.get(body_name, []):
-            attrs = {key: value for key, value in spec.items() if key != "name"}
-            if "euler" in attrs:
-                attrs["euler"] = " ".join(f"{math.radians(float(value)):.9g}" for value in attrs["euler"].split())
-            attrs["class"] = "collision"
-            body.append(ET.Element("geom", {"name": spec["name"], **attrs}))
 
     normalize_mjcf_rotations(root)
     DEST_DIR.mkdir(parents=True, exist_ok=True)
