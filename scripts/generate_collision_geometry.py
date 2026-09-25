@@ -67,6 +67,46 @@ def _rotation_xyz(angles: list[float]) -> tuple[tuple[float, float, float], ...]
     )
 
 
+def _quat_from_euler(angles: list[float]) -> tuple[float, float, float, float]:
+    half = [angle / 2 for angle in angles]
+    cx, sx = math.cos(half[0]), math.sin(half[0])
+    cy, sy = math.cos(half[1]), math.sin(half[1])
+    cz, sz = math.cos(half[2]), math.sin(half[2])
+    return (
+        cx * cy * cz - sx * sy * sz,
+        sx * cy * cz - cx * sy * sz,
+        cx * sy * cz + sx * cy * sz,
+        cx * cy * sz + sx * sy * cz,
+    )
+
+
+def _rotation_quat(quat: list[float]) -> tuple[tuple[float, float, float], ...]:
+    w, x, y, z = quat
+    return (
+        (1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)),
+        (2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)),
+        (2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)),
+    )
+
+
+def _element_rotation(element: ET.Element) -> tuple[tuple[float, float, float], ...]:
+    if element.get("quat") is not None:
+        return _rotation_quat(_numbers(element.get("quat"), 4))
+    return _rotation_xyz(_numbers(element.get("euler"), 3))
+
+
+def normalize_mjcf_rotations(root: ET.Element) -> None:
+    for element in root.iter():
+        euler = element.get("euler")
+        if euler is None:
+            continue
+        element.set("quat", _format(_quat_from_euler(_numbers(euler, 3))))
+        del element.attrib["euler"]
+    compiler = root.find("compiler")
+    if compiler is not None:
+        compiler.attrib.pop("eulerseq", None)
+
+
 def _rotate(
     rotation: tuple[tuple[float, float, float], ...], vector: tuple[float, float, float]
 ) -> tuple[float, float, float]:
@@ -129,15 +169,17 @@ def update_mjcf(path: Path = MJCF) -> None:
             filename = asset.get("file", "").split("/")[-1]
             scale = _numbers(asset.get("scale"), 3, 1.0)[0]
             center, extents = mesh_bounds(MJCF_MESHES / filename, scale)
-            euler = _numbers(visual.get("euler"), 3)
+            rotation = _element_rotation(visual)
             pos = _numbers(visual.get("pos"), 3)
-            rotated_center = _rotate(_rotation_xyz(euler), center)
+            rotated_center = _rotate(rotation, center)
             attrs = {
                 "name": name,
                 "type": "box",
                 "pos": _format(tuple(pos[i] + rotated_center[i] for i in range(3))),
                 "size": _format(tuple(extent / 2 for extent in extents)),
-                "euler": _format(tuple(euler)),
+                "quat": _format(_numbers(visual.get("quat"), 4))
+                if visual.get("quat") is not None
+                else _format(_quat_from_euler(_numbers(visual.get("euler"), 3))),
                 "contype": "1",
                 "conaffinity": "1",
                 "density": "0",
@@ -145,6 +187,7 @@ def update_mjcf(path: Path = MJCF) -> None:
                 "group": "3",
             }
             body.append(ET.Element("geom", attrs))
+    normalize_mjcf_rotations(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 

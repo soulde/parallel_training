@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 URDF = ROOT / "src/parallel_training/assets/data/urdf/robot.urdf"
 MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+SIM2SIM_MJCF = ROOT / "sim2sim/xpang_urdf_aligned.xml"
 
 
 def test_urdf_collisions_are_primitives_for_every_mesh_link():
@@ -36,3 +37,13 @@ def test_mjcf_has_primitive_collision_for_every_visual_mesh_body():
         assert collisions, body.get("name")
         assert all(g.get("type") in {"box", "capsule", "cylinder", "sphere"} for g in collisions), body.get("name")
 
+
+def test_mjcf_uses_quaternions_for_all_rotations():
+    for path in (MJCF, SIM2SIM_MJCF):
+        root = ET.parse(path).getroot()
+
+        assert root.find("compiler").get("eulerseq") is None
+        assert not any(element.get("euler") is not None for element in root.iter())
+        for element in root.iter():
+            if element.get("quat") is not None:
+                assert len(element.get("quat").split()) == 4
