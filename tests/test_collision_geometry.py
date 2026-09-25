@@ -20,9 +20,9 @@ def test_urdf_collisions_are_primitives_for_every_mesh_link():
         collisions = link.findall("collision")
         assert collisions, link.get("name")
         assert all(c.find("geometry/mesh") is None for c in collisions), link.get("name")
-        assert all(
-            c.find("geometry/box") is not None or c.find("geometry/cylinder") is not None for c in collisions
-        ), link.get("name")
+        assert all(c.find("geometry/box") is not None or c.find("geometry/cylinder") is not None for c in collisions), (
+            link.get("name")
+        )
 
 
 def test_mjcf_has_primitive_collision_for_every_visual_mesh_body():
@@ -31,11 +31,7 @@ def test_mjcf_has_primitive_collision_for_every_visual_mesh_body():
         visual_meshes = [g for g in body.findall("geom") if g.get("type") == "mesh"]
         if not visual_meshes:
             continue
-        collisions = [
-            g
-            for g in body.findall("geom")
-            if g.get("contype") == "1" and g.get("conaffinity") == "1"
-        ]
+        collisions = [g for g in body.findall("geom") if g.get("contype") == "1" and g.get("conaffinity") == "1"]
         assert collisions, body.get("name")
         assert all(g.get("type") in {"box", "capsule", "cylinder", "sphere"} for g in collisions), body.get("name")
 

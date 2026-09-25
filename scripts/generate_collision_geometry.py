@@ -21,6 +21,106 @@ MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
 MJCF_MESHES = MJCF.parent / "symmetric_meshes"
 
 
+def _collision_specs() -> dict[str, list[dict[str, str]]]:
+    specs: dict[str, list[dict[str, str]]] = {
+        "pelvis": [
+            {
+                "name": "pelvis_collision",
+                "type": "box",
+                "pos": "0.478237 0.321814 -0.079138",
+                "size": "0.080167 0.21875 0.126106",
+            }
+        ],
+    }
+    for side in ("left", "right"):
+        hip_pitch_z = "0.05" if side == "left" else "-0.05"
+        specs.update(
+            {
+                f"{side}_hip_pitch_link": [
+                    {
+                        "name": f"{side}_hip_pitch_collision",
+                        "type": "cylinder",
+                        "pos": f"0 0 {hip_pitch_z}",
+                        "size": "0.055 0.06",
+                        "euler": "0 90 0",
+                    }
+                ],
+                f"{side}_hip_roll_link": [
+                    {
+                        "name": f"{side}_hip_roll_collision",
+                        "type": "cylinder",
+                        "pos": "0 0 -0.06",
+                        "size": "0.05 0.08",
+                        "euler": "0 90 0",
+                    }
+                ],
+                f"{side}_hip_yaw_link": [
+                    {"name": f"{side}_hip_yaw_collision", "type": "box", "pos": "0 0 -0.12", "size": "0.06 0.06 0.13"}
+                ],
+                f"{side}_knee_link": [
+                    {"name": f"{side}_knee_collision", "type": "box", "pos": "0 0.10 -0.12", "size": "0.055 0.10 0.055"}
+                ],
+                f"{side}_ankle_rocker_a_link": [
+                    {
+                        "name": f"{side}_ankle_rocker_a_collision",
+                        "type": "cylinder",
+                        "pos": "0 0.03 0",
+                        "size": "0.022 0.07",
+                        "euler": "90 0 0",
+                    }
+                ],
+                f"{side}_ankle_rocker_b_link": [
+                    {
+                        "name": f"{side}_ankle_rocker_b_collision",
+                        "type": "cylinder",
+                        "pos": "0 0.03 0",
+                        "size": "0.022 0.07",
+                        "euler": "90 0 0",
+                    }
+                ],
+                f"{side}_ankle_rod_a_link": [
+                    {
+                        "name": f"{side}_ankle_rod_a_collision",
+                        "type": "cylinder",
+                        "pos": "0 0.09 0",
+                        "size": "0.012 0.09",
+                        "euler": "90 0 0",
+                    }
+                ],
+                f"{side}_ankle_rod_b_link": [
+                    {
+                        "name": f"{side}_ankle_rod_b_collision",
+                        "type": "cylinder",
+                        "pos": "0 0.06 0",
+                        "size": "0.012 0.06",
+                        "euler": "90 0 0",
+                    }
+                ],
+                f"{side}_ankle_pitch_link": [
+                    {"name": f"{side}_ankle_pitch_collision", "type": "box", "pos": "0 0 0", "size": "0.04 0.04 0.035"}
+                ],
+                f"{side}_ankle_roll_link": [
+                    {
+                        "name": f"{side}_ankle_roll_collision_front",
+                        "type": "box",
+                        "pos": "-0.04 0 -0.055",
+                        "size": "0.055 0.05 0.015",
+                    },
+                    {
+                        "name": f"{side}_ankle_roll_collision_rear",
+                        "type": "box",
+                        "pos": "0.07 0 -0.055",
+                        "size": "0.055 0.05 0.015",
+                    },
+                ],
+            }
+        )
+    return specs
+
+
+COLLISION_SPECS = _collision_specs()
+
+
 def _stl_vertices(path: Path) -> list[tuple[float, float, float]]:
     data = path.read_bytes()
     if len(data) >= 84:
@@ -147,33 +247,34 @@ def update_urdf(path: Path = URDF) -> None:
         )
         geometry = ET.SubElement(collision, "geometry")
         ET.SubElement(geometry, "box", {"size": _format(extents)})
-    _apply_dedicated_urdf_collisions(root)
+    _apply_collision_specs_to_urdf(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def _apply_dedicated_urdf_collisions(root: ET.Element) -> None:
-    hip = root.find("link[@name='right_hip_roll_link']")
-    if hip is not None:
-        for collision in list(hip.findall("collision")):
-            hip.remove(collision)
-        collision = ET.SubElement(hip, "collision", {"name": "right_hip_roll_collision"})
-        ET.SubElement(collision, "origin", {"xyz": "0 0 -0.06", "rpy": f"0 {math.pi / 2:.9g} 0"})
-        geometry = ET.SubElement(collision, "geometry")
-        ET.SubElement(geometry, "cylinder", {"radius": "0.05", "length": "0.16"})
-
-    ankle = root.find("link[@name='right_ankle_roll_link']")
-    if ankle is not None:
-        for collision in list(ankle.findall("collision")):
-            ankle.remove(collision)
-        for name, xyz in (
-            ("right_ankle_roll_collision_front", "-0.04 0 -0.055"),
-            ("right_ankle_roll_collision_rear", "0.07 0 -0.055"),
-        ):
-            collision = ET.SubElement(ankle, "collision", {"name": name})
-            ET.SubElement(collision, "origin", {"xyz": xyz, "rpy": "0 0 0"})
+def _apply_collision_specs_to_urdf(root: ET.Element) -> None:
+    for link_name, specs in COLLISION_SPECS.items():
+        link = root.find(f"link[@name='{link_name}']")
+        if link is None:
+            continue
+        for collision in list(link.findall("collision")):
+            link.remove(collision)
+        for spec in specs:
+            collision = ET.SubElement(link, "collision", {"name": spec["name"]})
+            ET.SubElement(collision, "origin", {"xyz": spec["pos"], "rpy": _format_urdf_rpy(spec)})
             geometry = ET.SubElement(collision, "geometry")
-            ET.SubElement(geometry, "box", {"size": "0.11 0.1 0.03"})
+            if spec["type"] == "box":
+                size = tuple(2 * float(value) for value in _numbers(spec["size"], 3))
+                ET.SubElement(geometry, "box", {"size": _format(size)})
+            elif spec["type"] == "cylinder":
+                radius, half_length = _numbers(spec["size"], 2)
+                ET.SubElement(
+                    geometry, "cylinder", {"radius": _format((radius,)), "length": _format((2 * half_length,))}
+                )
+
+
+def _format_urdf_rpy(spec: dict[str, str]) -> str:
+    return spec.get("euler", "0 0 0")
 
 
 def update_mjcf(path: Path = MJCF) -> None:
@@ -212,62 +313,34 @@ def update_mjcf(path: Path = MJCF) -> None:
                 "group": "3",
             }
             body.append(ET.Element("geom", attrs))
-    _apply_dedicated_mjcf_collisions(root)
+    _apply_collision_specs_to_mjcf(root)
     normalize_mjcf_rotations(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def _apply_dedicated_mjcf_collisions(root: ET.Element) -> None:
-    hip = root.find(".//body[@name='right_hip_roll_link']")
-    if hip is not None:
-        for geom in list(hip.findall("geom")):
-            if geom.get("contype") == "1":
-                hip.remove(geom)
-        hip.append(
-            ET.Element(
-                "geom",
-                {
-                    "name": "right_hip_roll_collision",
-                    "type": "cylinder",
-                    "pos": "0 0 -0.06",
-                    "size": "0.05 0.08",
-                    "quat": _format(_quat_from_euler([0, math.pi / 2, 0])),
-                    "contype": "1",
-                    "conaffinity": "1",
-                    "density": "0",
-                    "friction": "1.0 0.005 0.0001",
-                    "group": "3",
-                },
-            )
-        )
-
-    ankle = root.find(".//body[@name='right_ankle_roll_link']")
-    if ankle is not None:
-        for geom in list(ankle.findall("geom")):
-            if geom.get("contype") == "1":
-                ankle.remove(geom)
-        for name, pos in (
-            ("right_ankle_roll_collision_front", "-0.04 0 -0.055"),
-            ("right_ankle_roll_collision_rear", "0.07 0 -0.055"),
-        ):
-            ankle.append(
-                ET.Element(
-                    "geom",
-                    {
-                        "name": name,
-                        "type": "box",
-                        "pos": pos,
-                        "size": "0.055 0.05 0.015",
-                        "quat": "1 0 0 0",
-                        "contype": "1",
-                        "conaffinity": "1",
-                        "density": "0",
-                        "friction": "1.0 0.005 0.0001",
-                        "group": "3",
-                    },
-                )
-            )
+def _apply_collision_specs_to_mjcf(root: ET.Element) -> None:
+    for body_name, specs in COLLISION_SPECS.items():
+        body = root.find(f".//body[@name='{body_name}']")
+        if body is None:
+            continue
+        for geom in list(body.findall("geom")):
+            if geom.get("contype") == "1" or geom.get("name", "").endswith("_simplified_collision"):
+                body.remove(geom)
+        for spec in specs:
+            attrs = {
+                "name": spec["name"],
+                "type": spec["type"],
+                "pos": spec["pos"],
+                "size": spec["size"],
+                "quat": _format(_quat_from_euler(_numbers(spec.get("euler"), 3))) if spec.get("euler") else "1 0 0 0",
+                "contype": "1",
+                "conaffinity": "1",
+                "density": "0",
+                "friction": "1.0 0.005 0.0001",
+                "group": "3",
+            }
+            body.append(ET.Element("geom", attrs))
 
 
 def main() -> None:
