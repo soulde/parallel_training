@@ -60,9 +60,27 @@ def test_mjcf_collision_boxes_follow_visual_meshes():
     bodies = [body for body in root.findall(".//body") if body.find("geom[@type='mesh']") is not None]
     for body in bodies:
         collisions = [geom for geom in body.findall("geom") if geom.get("contype") == "1"]
-        assert len(collisions) == 1, body.get("name")
-        assert collisions[0].get("type") == "box", body.get("name")
-        assert collisions[0].get("name", "").endswith("_simplified_collision")
+        assert collisions, body.get("name")
+        assert all(geom.get("type") in {"box", "cylinder"} for geom in collisions), body.get("name")
+
+
+def test_mjcf_structural_refinements_use_current_box_frame():
+    root = ET.parse(MJCF).getroot()
+    pelvis = root.find(".//body[@name='pelvis']")
+    hip_yaw = root.find(".//body[@name='right_hip_yaw_link']")
+    knee = root.find(".//body[@name='right_knee_link']")
+    foot = root.find(".//body[@name='right_ankle_roll_link']")
+
+    assert [g.get("type") for g in pelvis.findall("geom") if g.get("contype") == "1"] == ["box", "cylinder"]
+    assert sorted(g.get("type") for g in hip_yaw.findall("geom") if g.get("contype") == "1") == [
+        "box",
+        "cylinder",
+        "cylinder",
+    ]
+    assert float(knee.find("geom[@name='right_knee_link_refined_collision']").get("size").split()[2]) < 0.0371
+    assert all(
+        float(geom.get("size").split()[2]) < 0.0426 for geom in foot.findall("geom") if geom.get("contype") == "1"
+    )
 
 
 def test_euler_to_quat_matches_mujoco_xyz_convention():

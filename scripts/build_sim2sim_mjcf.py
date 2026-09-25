@@ -209,7 +209,7 @@ def build() -> Path:
                 geom.set("contype", "0")
                 geom.set("conaffinity", "0")
                 geom.set("group", "1")
-            elif geom.get("name", "").endswith("_simplified_collision"):
+            elif geom.get("name", "").endswith("_simplified_collision") or "_refined_" in geom.get("name", ""):
                 geom.set("class", "collision")
             elif geom.get("name", "").endswith("_collision") or "_collision_" in geom.get("name", ""):
                 body.remove(geom)

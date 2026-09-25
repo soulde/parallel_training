@@ -218,6 +218,129 @@ def _element_rotation(element: ET.Element) -> tuple[tuple[float, float, float], 
     return _rotation_xyz(_numbers(element.get("euler"), 3))
 
 
+def _quat_multiply(first: tuple[float, ...], second: tuple[float, ...]) -> tuple[float, float, float, float]:
+    w1, x1, y1, z1 = first
+    w2, x2, y2, z2 = second
+    return (
+        w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
+        w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+        w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+        w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
+    )
+
+
+def _add_collision(
+    body: ET.Element,
+    name: str,
+    geom_type: str,
+    pos: tuple[float, ...],
+    size: tuple[float, ...],
+    quat: tuple[float, ...],
+) -> None:
+    body.append(
+        ET.Element(
+            "geom",
+            {
+                "name": name,
+                "type": geom_type,
+                "pos": _format(pos),
+                "size": _format(size),
+                "quat": _format(quat),
+                "contype": "1",
+                "conaffinity": "1",
+                "density": "0",
+                "friction": "1.0 0.005 0.0001",
+                "group": "3",
+            },
+        )
+    )
+
+
+def _current_box(body: ET.Element) -> tuple[ET.Element, tuple[float, ...], tuple[float, ...], tuple[float, ...]]:
+    geom = next(geom for geom in body.findall("geom") if geom.get("contype") == "1")
+    pos = tuple(_numbers(geom.get("pos"), 3))
+    size = tuple(_numbers(geom.get("size"), 3))
+    quat = tuple(_numbers(geom.get("quat"), 4))
+    return geom, pos, size, quat
+
+
+def refine_mjcf_collisions(root: ET.Element) -> None:
+    pelvis = root.find(".//body[@name='pelvis']")
+    if pelvis is not None:
+        old, center, half, quat = _current_box(pelvis)
+        pelvis.remove(old)
+        rotation = _rotation_quat(list(quat))
+        axis = _rotate(rotation, (0, 1, 0))
+        box_center = tuple(center[i] - axis[i] * half[1] * 0.22 for i in range(3))
+        cylinder_center = tuple(center[i] + axis[i] * half[1] * 0.52 for i in range(3))
+        _add_collision(
+            pelvis,
+            "pelvis_refined_box_collision",
+            "box",
+            box_center,
+            (half[0], half[1] * 0.56, half[2]),
+            quat,
+        )
+        _add_collision(
+            pelvis,
+            "pelvis_refined_cylinder_collision",
+            "cylinder",
+            cylinder_center,
+            (min(half[0], half[2]) * 0.92, half[1] * 0.32),
+            _quat_multiply(quat, _quat_from_euler([-math.pi / 2, 0, 0])),
+        )
+
+    for side in ("left", "right"):
+        hip_yaw = root.find(f".//body[@name='{side}_hip_yaw_link']")
+        if hip_yaw is None:
+            continue
+        old, center, half, quat = _current_box(hip_yaw)
+        hip_yaw.remove(old)
+        rotation = _rotation_quat(list(quat))
+        axis = _rotate(rotation, (0, 1, 0))
+        for name, offset in (("top", 0.58), ("bottom", -0.58)):
+            cylinder_center = tuple(center[i] + axis[i] * half[1] * offset for i in range(3))
+            _add_collision(
+                hip_yaw,
+                f"{side}_hip_yaw_refined_{name}_cylinder",
+                "cylinder",
+                cylinder_center,
+                (min(half[0], half[2]) * 0.9, half[1] * 0.25),
+                _quat_multiply(quat, _quat_from_euler([-math.pi / 2, 0, 0])),
+            )
+        _add_collision(
+            hip_yaw,
+            f"{side}_hip_yaw_refined_box",
+            "box",
+            center,
+            (half[0], half[1] * 0.32, half[2]),
+            quat,
+        )
+
+    for side in ("left", "right"):
+        knee = root.find(f".//body[@name='{side}_knee_link']")
+        if knee is None:
+            continue
+        old, center, half, quat = _current_box(knee)
+        knee.remove(old)
+        _add_collision(
+            knee,
+            f"{side}_knee_link_refined_collision",
+            "box",
+            center,
+            (half[0] * 0.86, half[1], half[2] * 0.62),
+            quat,
+        )
+
+    for body_name in ("left_ankle_roll_link", "right_ankle_roll_link"):
+        foot = root.find(f".//body[@name='{body_name}']")
+        if foot is None:
+            continue
+        old, center, half, quat = _current_box(foot)
+        foot.remove(old)
+        _add_collision(foot, f"{body_name}_refined_collision", "box", center, (half[0], half[1], half[2] * 0.5), quat)
+
+
 def normalize_mjcf_rotations(root: ET.Element) -> None:
     for element in root.iter():
         euler = element.get("euler")
@@ -333,6 +456,7 @@ def update_mjcf(path: Path = MJCF) -> None:
                 "group": "3",
             }
             body.append(ET.Element("geom", attrs))
+    refine_mjcf_collisions(root)
     normalize_mjcf_rotations(root)
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
