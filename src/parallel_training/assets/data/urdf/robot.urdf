@@ -5,21 +5,21 @@
   </material>
   <link name="pelvis">
     <inertial>
-      <origin xyz="0.000214 0.000886 -0.057555" rpy="0 0 0" />
+      <origin xyz="0.000304998 -0.0082784193 0.09694499835" rpy="0 0 0" />
       <mass value="7.789" />
       <inertia ixx="0.147592676" iyy="0.117679287" izz="0.051371203" ixy="0.000832195" ixz="-3.7953e-05" iyz="-0.001129138" />
     </inertial>
     <visual>
-      <origin xyz="-0.47840426 -0.055540478 -0.18736914" rpy="0 0 0" />
+      <origin xyz="-0.478301721 -0.0555404917 -0.05761915505" rpy="0 0 0" />
       <geometry>
         <mesh filename="package://URDF/meshes/part_014_pelvis.stl" scale="0.001 0.001 0.001" />
       </geometry>
       <material name="body_gray" />
     </visual>
-    <collision name="pelvis_simplified_collision">
-      <origin xyz="-8.9013672e-09 -2.47314447e-10 -3.2867431e-10" rpy="0 0 0" />
+    <collision>
+      <origin xyz="-0.478301721 -0.0555404917 -0.05761915505" rpy="0 0 0" />
       <geometry>
-        <box size="0.161003265 0.252635811 0.437500002" />
+        <mesh filename="package://URDF/meshes/part_014_pelvis.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -35,10 +35,10 @@
         <mesh filename="package://URDF/meshes/part_001_right_hip_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_hip_pitch_link_simplified_collision">
-      <origin xyz="-0.00114576051 -0.0534372397 0.00375000843" rpy="0 -4.64457699e-08 1.68102054e-08" />
+    <collision>
+      <origin xyz="-0.478301719 0.0216239276 -0.0576191534" rpy="0 -4.64457699e-08 1.68102054e-08" />
       <geometry>
-        <box size="0.0910783386 0.124948877 0.116500002" />
+        <mesh filename="package://URDF/meshes/part_001_right_hip_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -54,10 +54,10 @@
         <mesh filename="package://URDF/meshes/part_006_right_hip_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_hip_roll_link_simplified_collision">
-      <origin xyz="-0.032573089 -0.00744913042 -0.0100024889" rpy="5.35897695e-08 0 0" />
+    <collision>
+      <origin xyz="-0.505626037 0.0830336545 -0.0576191518" rpy="5.35897695e-08 0 0" />
       <geometry>
-        <box size="0.0972391968 0.0850642509 0.119995058" />
+        <mesh filename="package://URDF/meshes/part_006_right_hip_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -73,10 +73,10 @@
         <mesh filename="package://URDF/meshes/part_005_right_hip_yaw_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_hip_yaw_link_simplified_collision">
-      <origin xyz="0.000355263505 2.05135182e-08 -0.133307082" rpy="2.67948736e-08 2.67592909e-08 7.04000005e-08" />
+    <collision>
+      <origin xyz="-0.476398843 0.0829948198 0.014380861" rpy="2.67948736e-08 2.67592909e-08 7.04000005e-08" />
       <geometry>
-        <box size="0.130005219 0.106923443 0.276614134" />
+        <mesh filename="package://URDF/meshes/part_005_right_hip_yaw_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -92,10 +92,10 @@
         <mesh filename="package://URDF/meshes/part_002_right_knee_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_knee_link_simplified_collision">
-      <origin xyz="0.00426164906 -0.0154468784 -0.133563839" rpy="2.67592455e-08 0 6.04153092e-08" />
+    <collision>
+      <origin xyz="-0.476826506 0.067862207 0.220995016" rpy="2.67592455e-08 0 6.04153092e-08" />
       <geometry>
-        <box size="0.113524017 0.0900064468 0.362872284" />
+        <mesh filename="package://URDF/meshes/part_002_right_knee_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -111,10 +111,10 @@
         <mesh filename="package://URDF/meshes/part_003_right_ankle_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_ankle_pitch_link_simplified_collision">
-      <origin xyz="2.59202395e-05 1.92590396e-05 2.06521031e-08" rpy="2.67592455e-08 0 6.04153092e-08" />
+    <collision>
+      <origin xyz="-0.476779993 0.0833814485 0.520995018" rpy="2.67592455e-08 0 6.04153092e-08" />
       <geometry>
-        <box size="0.0390159302 0.0390159073 0.015" />
+        <mesh filename="package://URDF/meshes/part_003_right_ankle_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -130,10 +130,10 @@
         <mesh filename="package://URDF/meshes/part_004_right_ankle_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="right_ankle_roll_link_simplified_collision">
-      <origin xyz="0.0100159233 1.59523576e-05 -0.0149999984" rpy="1.07179515e-07 2.66880847e-08 4.36051037e-08" />
+    <collision>
+      <origin xyz="-0.476779995 0.0833814304 0.520995018656" rpy="1.07179515e-07 2.66880847e-08 4.36051037e-08" />
       <geometry>
-        <box size="0.170092834 0.085205883 0.056" />
+        <mesh filename="package://URDF/meshes/part_004_right_ankle_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -149,10 +149,10 @@
         <mesh filename="package://URDF/meshes/part_008_left_hip_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="left_hip_pitch_link_simplified_collision">
-      <origin xyz="-0.0008085858 0.0534041393 0.00375000518" rpy="0 -4.65166502e-08 4.70102056e-08" />
+    <collision>
+      <origin xyz="-0.478301723 -0.132704911 -0.0576191567" rpy="0 -4.65166502e-08 4.70102056e-08" />
       <geometry>
-        <box size="0.0910163879 0.124882683 0.116500002" />
+        <mesh filename="package://URDF/meshes/part_008_left_hip_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -168,10 +168,10 @@
         <mesh filename="package://URDF/meshes/part_013_left_hip_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="left_hip_roll_link_simplified_collision">
-      <origin xyz="-0.0322049199 0.00742851719 -0.0100024766" rpy="5.35895803e-08 0 0" />
+    <collision>
+      <origin xyz="-0.505626032 -0.194114655 -0.0576191551" rpy="5.35895803e-08 0 0" />
       <geometry>
-        <box size="0.0972391968 0.0850452118 0.119995058" />
+        <mesh filename="package://URDF/meshes/part_013_left_hip_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -187,10 +187,10 @@
         <mesh filename="package://URDF/meshes/part_012_left_hip_yaw_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="left_hip_yaw_link_simplified_collision">
-      <origin xyz="0.000828045935 4.85298533e-06 -0.133307078" rpy="5.35895803e-08 0 0" />
+    <collision>
+      <origin xyz="-0.476398837 -0.19407579 0.0143808397" rpy="5.35895803e-08 0 0" />
       <geometry>
-        <box size="0.130005219 0.106923447 0.276614134" />
+        <mesh filename="package://URDF/meshes/part_012_left_hip_yaw_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -206,10 +206,10 @@
         <mesh filename="package://URDF/meshes/part_009_left_knee_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="left_knee_link_simplified_collision">
-      <origin xyz="0.00459820513 0.0155568704 -0.133563854" rpy="5.35895566e-08 0 0" />
+    <collision>
+      <origin xyz="-0.476826508 -0.178943202 0.220994989" rpy="5.35895566e-08 0 0" />
       <geometry>
-        <box size="0.113523987 0.0900064545 0.362872284" />
+        <mesh filename="package://URDF/meshes/part_009_left_knee_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -225,10 +225,10 @@
         <mesh filename="package://URDF/meshes/part_010_left_ankle_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="left_ankle_pitch_link_simplified_collision">
-      <origin xyz="0.000395068087 -1.54653897e-05 6.3031389e-09" rpy="5.35895566e-08 0 0" />
+    <collision>
+      <origin xyz="-0.476779996 -0.1944624385 0.520994991" rpy="5.35895566e-08 0 0" />
       <geometry>
-        <box size="0.0390158997 0.0390158997 0.015" />
+        <mesh filename="package://URDF/meshes/part_010_left_ankle_pitch_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -244,27 +244,27 @@
         <mesh filename="package://URDF/meshes/part_011_left_ankle_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
-    <collision name="left_ankle_roll_link_simplified_collision">
-      <origin xyz="0.010385082 -1.87773049e-05 -0.0149999831" rpy="1.07241018e-07 4.62677518e-08 -1.68102031e-08" />
+    <collision>
+      <origin xyz="-0.476779966 -0.194462453 0.520995013656" rpy="1.07241018e-07 4.62677518e-08 -1.68102031e-08" />
       <geometry>
-        <box size="0.170092834 0.0852058868 0.056" />
+        <mesh filename="package://URDF/meshes/part_011_left_ankle_roll_link.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
   <link name="right_sole" />
   <link name="left_sole" />
   <joint name="right_sole_joint" type="fixed">
-    <origin xyz="-0.0749740244 0.000118917914 -0.0149999969442" rpy="0 0 0" />
+    <origin xyz="0.0950258106393 -0.000106952088148 -0.0280000006698" rpy="0 0 0" />
     <parent link="right_ankle_roll_link" />
     <child link="right_sole" />
   </joint>
   <joint name="left_sole_joint" type="fixed">
-    <origin xyz="-0.0749740244 -0.000118917914 -0.0149999969442" rpy="0 0 0" />
+    <origin xyz="0.0953949691412 -0.000141686885686 -0.0279999870953" rpy="0 0 0" />
     <parent link="left_ankle_roll_link" />
     <child link="left_sole" />
   </joint>
   <joint name="right_hip_pitch_joint" type="revolute">
-    <origin xyz="0 -0.068 -0.1545" rpy="0 0 0" />
+    <origin xyz="-2e-09 -0.0771644193 -1.64999999774e-09" rpy="0 0 0" />
     <parent link="pelvis" />
     <child link="right_hip_pitch_link" />
     <axis xyz="0 1 0" />
@@ -312,7 +312,7 @@
     <limit lower="-0.262" upper="0.262" effort="10" velocity="5" />
   </joint>
   <joint name="left_hip_pitch_joint" type="revolute">
-    <origin xyz="0 0.068 -0.1545" rpy="0 0 0" />
+    <origin xyz="2e-09 0.0771644193 1.64999999774e-09" rpy="0 0 0" />
     <parent link="pelvis" />
     <child link="left_hip_pitch_link" />
     <axis xyz="0 1 0" />
