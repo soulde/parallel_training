@@ -6,6 +6,9 @@ from dataclasses import dataclass
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
+from isaaclab.sim.spawners.from_files.from_files import clone, spawn_from_mjcf
+from isaaclab.sim.spawners.from_files.from_files_cfg import MjcfFileCfg
+
 _SIDES = ("left", "right")
 _CHAINS = ("a", "b")
 
@@ -148,3 +151,16 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
         edit.joint.CreateLocalPos0Attr().Set(edit.local_pos0)
         edit.joint.CreateLocalPos1Attr().Set(edit.local_pos1)
         edit.joint.CreateCollisionEnabledAttr().Set(False)
+
+
+@clone
+def spawn_parallel_mjcf(
+    prim_path: str,
+    cfg: MjcfFileCfg,
+    translation: tuple[float, float, float] | None = None,
+    orientation: tuple[float, float, float, float] | None = None,
+) -> Usd.Prim:
+    """Spawn the converted MJCF and apply the PhysX-only parallel ankle topology."""
+    robot_prim = spawn_from_mjcf(prim_path, cfg, translation=translation, orientation=orientation)
+    apply_parallel_ankle_physx_topology(robot_prim)
+    return robot_prim

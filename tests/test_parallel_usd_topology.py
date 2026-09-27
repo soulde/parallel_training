@@ -5,7 +5,8 @@ from __future__ import annotations
 import pytest
 from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
-from parallel_training.assets.parallel_usd import apply_parallel_ankle_physx_topology
+from parallel_training.assets.parallel import MJCF_PATH, PARALLEL_ROBOT_CFG
+from parallel_training.assets.parallel_usd import apply_parallel_ankle_physx_topology, spawn_parallel_mjcf
 
 SIDES = ("left", "right")
 CHAINS = ("a", "b")
@@ -228,3 +229,17 @@ def test_missing_site_fails_before_any_stage_mutation():
         for side in SIDES
         for chain in CHAINS
     } == rod_attrs
+
+
+def test_robot_config_uses_custom_mjcf_spawner_without_changing_converter_options():
+    spawn_cfg = PARALLEL_ROBOT_CFG.spawn
+
+    assert spawn_cfg.func is spawn_parallel_mjcf
+    assert spawn_cfg.asset_path == str(MJCF_PATH)
+    assert spawn_cfg.fix_base is False
+    assert spawn_cfg.merge_mesh is False
+    assert spawn_cfg.self_collision is True
+    assert spawn_cfg.activate_contact_sensors is True
+    assert spawn_cfg.import_physics_scene is False
+    assert spawn_cfg.run_asset_transformer is False
+    assert spawn_cfg.run_multi_physics_conversion is True
