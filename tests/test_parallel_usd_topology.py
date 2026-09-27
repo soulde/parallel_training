@@ -7,6 +7,7 @@ from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
 from parallel_training.assets.parallel import MJCF_PATH, PARALLEL_ROBOT_CFG
 from parallel_training.assets.parallel_usd import apply_parallel_ankle_physx_topology, spawn_parallel_mjcf
+from scripts.check_parallel_physx_topology import rod_length_errors
 
 SIDES = ("left", "right")
 CHAINS = ("a", "b")
@@ -243,3 +244,14 @@ def test_robot_config_uses_custom_mjcf_spawner_without_changing_converter_option
     assert spawn_cfg.import_physics_scene is False
     assert spawn_cfg.run_asset_transformer is False
     assert spawn_cfg.run_multi_physics_conversion is True
+
+
+def test_rod_length_error_metric_for_closed_and_perturbed_poses():
+    ball_centers = ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
+    foot_anchors = ((0.0, 0.0, 0.2), (0.0, 0.0, 0.2))
+    lengths = (0.2, 0.2)
+
+    assert rod_length_errors(ball_centers, foot_anchors, lengths) == pytest.approx((0.0, 0.0))
+    assert rod_length_errors(ball_centers, ((0.0, 0.0, 0.201), foot_anchors[1]), lengths) == pytest.approx(
+        (0.001, 0.0)
+    )
