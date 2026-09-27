@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
+from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
 from isaaclab.sim.spawners.from_files.from_files import clone, spawn_from_mjcf
 from isaaclab.sim.spawners.from_files.from_files_cfg import MjcfFileCfg
@@ -48,11 +48,15 @@ def _owning_rigid_body(site: Usd.Prim, robot_root: Usd.Prim) -> Usd.Prim:
     raise ValueError(f"Site {site.GetPath()} has no owning rigid body below {robot_root.GetPath()}")
 
 
-def _require_spherical_joint(stage: Usd.Stage, path: Sdf.Path, description: str) -> UsdPhysics.SphericalJoint:
-    joint = UsdPhysics.SphericalJoint.Get(stage, path)
-    if not joint:
-        raise ValueError(f"Missing spherical joint for {description} at {path}")
-    return joint
+def _require_spherical_joint(root: Usd.Prim, name: str) -> UsdPhysics.SphericalJoint:
+    matches = [
+        UsdPhysics.SphericalJoint(prim)
+        for prim in Usd.PrimRange(root)
+        if prim.GetName() == name and prim.GetTypeName() == "PhysicsSphericalJoint"
+    ]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one spherical joint named {name!r} below {root.GetPath()}, found {len(matches)}")
+    return matches[0]
 
 
 def _one_target(joint: UsdPhysics.SphericalJoint, endpoint: int, description: str) -> Usd.Prim:
@@ -93,9 +97,6 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
     if not robot_prim or not robot_prim.IsValid():
         raise ValueError("robot_prim must be a valid spawned robot prim")
 
-    stage = robot_prim.GetStage()
-    robot_path = robot_prim.GetPath()
-    physics_path = robot_path.AppendChild("Physics")
     cache = UsdGeom.XformCache(Usd.TimeCode.Default())
     rod_joints: list[UsdPhysics.SphericalJoint] = []
     chain_edits: list[_ChainEdit] = []
@@ -110,9 +111,7 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
                 _find_unique_descendant(robot_prim, f"{side}_ankle_rod_{chain}_link"), "Rod body"
             )
             rod_joint_name = f"{side}_ankle_rod_{chain}_joint"
-            rod_joint = _require_spherical_joint(
-                stage, physics_path.AppendChild(rod_joint_name), rod_joint_name
-            )
+            rod_joint = _require_spherical_joint(robot_prim, rod_joint_name)
             rod_body0 = _require_rigid_body(_one_target(rod_joint, 0, rod_joint_name), f"{rod_joint_name} body0")
             rod_body1 = _require_rigid_body(_one_target(rod_joint, 1, rod_joint_name), f"{rod_joint_name} body1")
             if {rod_body0.GetPath(), rod_body1.GetPath()} != {rocker.GetPath(), rod.GetPath()}:
@@ -122,7 +121,7 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
             rod_joints.append(rod_joint)
 
             chain_name = f"{side}_chain_{chain}"
-            joint = _require_spherical_joint(stage, physics_path.AppendChild(chain_name), chain_name)
+            joint = _require_spherical_joint(robot_prim, chain_name)
             site0 = _find_unique_descendant(robot_prim, f"{chain_name}_a_site")
             site1 = _find_unique_descendant(robot_prim, f"{chain_name}_b_site")
             body0 = _require_rigid_body(_owning_rigid_body(site0, robot_prim), f"{chain_name} site0 owner")

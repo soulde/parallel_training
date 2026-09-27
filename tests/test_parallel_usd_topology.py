@@ -7,7 +7,8 @@ from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
 from parallel_training.assets.parallel import MJCF_PATH, PARALLEL_ROBOT_CFG
 from parallel_training.assets.parallel_usd import apply_parallel_ankle_physx_topology, spawn_parallel_mjcf
-from scripts.check_parallel_physx_topology import rod_length_errors
+from parallel_training.tasks.amp.config.parallel.env_cfg import VelocityEnvCfg
+from scripts.check_parallel_physx_topology import configure_probe_env, rod_length_errors
 
 SIDES = ("left", "right")
 CHAINS = ("a", "b")
@@ -45,7 +46,7 @@ def _world_origin(stage: Usd.Stage, path: str) -> Gf.Vec3d:
     return cache.GetLocalToWorldTransform(stage.GetPrimAtPath(path)).Transform(Gf.Vec3d(0.0))
 
 
-def _make_stage() -> Usd.Stage:
+def _make_stage(*, nested_rod_joints: bool = False) -> Usd.Stage:
     stage = Usd.Stage.CreateInMemory()
     UsdGeom.Xform.Define(stage, "/Robot")
     UsdGeom.Scope.Define(stage, "/Robot/Geometry")
@@ -72,9 +73,12 @@ def _make_stage() -> Usd.Stage:
             rod_body = body_paths[f"{side}_ankle_rod_{chain}_link"]
             rocker_body = body_paths[f"{side}_ankle_rocker_{chain}_link"]
             foot_body = body_paths[f"{side}_ankle_roll_link"]
-            rod_joint = UsdPhysics.SphericalJoint.Define(
-                stage, f"/Robot/Physics/{side}_ankle_rod_{chain}_joint"
+            rod_joint_path = (
+                f"{rod_body}/{side}_ankle_rod_{chain}_joint"
+                if nested_rod_joints
+                else f"/Robot/Physics/{side}_ankle_rod_{chain}_joint"
             )
+            rod_joint = UsdPhysics.SphericalJoint.Define(stage, rod_joint_path)
             rod_joint.CreateBody0Rel().SetTargets([stage.GetPrimAtPath(rocker_body).GetPath()])
             rod_joint.CreateBody1Rel().SetTargets([stage.GetPrimAtPath(rod_body).GetPath()])
             rod_joint.CreateExcludeFromArticulationAttr().Set(False)
@@ -155,6 +159,18 @@ def test_rod_spherical_joints_are_excluded_without_changing_joint_type():
             assert joint.GetExcludeFromArticulationAttr().Get() is True
             assert UsdPhysics.Joint(joint)
             assert joint.GetPrim().GetTypeName() == "PhysicsSphericalJoint"
+
+
+def test_converter_style_nested_rod_joints_are_found_and_excluded():
+    stage = _make_stage(nested_rod_joints=True)
+
+    apply_parallel_ankle_physx_topology(stage.GetPrimAtPath("/Robot"))
+
+    for side in SIDES:
+        for chain in CHAINS:
+            path = f"/Robot/Geometry/{side}_ankle_rod_{chain}_link/{side}_ankle_rod_{chain}_joint"
+            joint = UsdPhysics.SphericalJoint.Get(stage, path)
+            assert joint.GetExcludeFromArticulationAttr().Get() is True
 
 
 def test_topology_edit_is_idempotent():
@@ -255,3 +271,20 @@ def test_rod_length_error_metric_for_closed_and_perturbed_poses():
     assert rod_length_errors(ball_centers, ((0.0, 0.0, 0.201), foot_anchors[1]), lengths) == pytest.approx(
         (0.001, 0.0)
     )
+
+    with pytest.raises(ValueError, match="equal counts"):
+        rod_length_errors(ball_centers, foot_anchors[:1], lengths)
+    with pytest.raises(ValueError, match="positive"):
+        rod_length_errors(ball_centers[:1], foot_anchors[:1], (0.0,))
+
+
+def test_probe_keeps_an_empty_event_manager_for_deterministic_reset():
+    cfg = VelocityEnvCfg()
+
+    configure_probe_env(cfg, seed=42, device="cpu")
+
+    assert cfg.events is not None
+    assert all(value is None for value in cfg.events.__dict__.values())
+    assert cfg.scene.num_envs == 1
+    assert cfg.scene.terrain is None
+    assert cfg.sim.gravity == (0.0, 0.0, 0.0)
