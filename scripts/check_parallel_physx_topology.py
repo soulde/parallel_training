@@ -56,6 +56,7 @@ def configure_probe_env(env_cfg, *, seed: int, device: str) -> None:
         "randomize_base_mass",
         "randomize_link_mass",
         "randomize_base_com",
+        "reset_from_reference",
         "reset_base",
         "reset_joints",
         "push_robot",

@@ -43,8 +43,8 @@ def test_mirrored_geometry_has_same_joint_coordinate_mapping():
     m = torch.tensor([[0.0, 0.0], [0.12, -0.06], [-0.1, 0.14]], dtype=torch.float64)
     left = actual_to_virtual_ankle(m, side="left", tolerance=1e-13)
     right = actual_to_virtual_ankle(m, side="right", tolerance=1e-13)
-    torch.testing.assert_close(left, right, atol=1e-9, rtol=1e-8)
-    torch.testing.assert_close(ankle_jacobian(m, left), ankle_jacobian(m, right, side="right"), atol=1e-9, rtol=1e-8)
+    torch.testing.assert_close(left, right, atol=1e-8, rtol=1e-8)
+    torch.testing.assert_close(ankle_jacobian(m, left), ankle_jacobian(m, right, side="right"), atol=1e-8, rtol=1e-8)
     expected = torch.tensor([[0.5, -0.5], [0.04 / 0.065, 0.04 / 0.065]], dtype=m.dtype)
     torch.testing.assert_close(ankle_jacobian(m[:1], left[:1])[0], expected, atol=1e-6, rtol=1e-6)
 

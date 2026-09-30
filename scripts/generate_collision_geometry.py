@@ -73,7 +73,7 @@ def _q_euler_xyz(rpy: Vec) -> Quat:
     x, y, z = (v / 2 for v in rpy)
     cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
     return (cx*cy*cz+sx*sy*sz, sx*cy*cz-cx*sy*sz,
-            cx*sy*cz+sx*cy*sz, cx*cy*sz-sx*sy*cz)
+            cx*sy*cz-sx*cy*sz, cx*cy*sz-sx*sy*cz)
 
 
 def _q_rotate(q: Quat, v: Vec) -> Vec:
@@ -204,7 +204,11 @@ def update_urdf(path: Path, meshes: Path) -> None:
             if shape.kind == "box":
                 ET.SubElement(geometry, "box", {"size": _fmt(tuple(2*v for v in shape.size))})
             else:
-                ET.SubElement(geometry, "cylinder", {"radius": _fmt((shape.size[0] + radius_delta,)), "length": _fmt((2*shape.size[1],))})
+                ET.SubElement(
+                    geometry,
+                    "cylinder",
+                    {"radius": _fmt((shape.size[0] + radius_delta,)), "length": _fmt((2 * shape.size[1],))},
+                )
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
@@ -217,7 +221,8 @@ def update_mjcf(path: Path, meshes: Path) -> None:
         if not visuals:
             continue
         for geom in list(body.findall("geom")):
-            if geom.get("contype") == "1" or geom.get("name", "").endswith("_collision") or "_collision_" in geom.get("name", ""):
+            geom_name = geom.get("name", "")
+            if geom.get("contype") == "1" or geom_name.endswith("_collision") or "_collision_" in geom_name:
                 body.remove(geom)
         for visual in visuals:
             asset = assets.get(visual.get("mesh"))
@@ -226,7 +231,10 @@ def update_mjcf(path: Path, meshes: Path) -> None:
             mesh_path = meshes / Path(asset.get("file", "")).name
             scale = _nums(asset.get("scale"), 3, 1.0)
             center, ext = mesh_bounds(mesh_path, scale)  # type: ignore[arg-type]
-            visual_q = _nums(visual.get("quat"), 4, 0.0) if visual.get("quat") else _q_euler_xyz(_nums(visual.get("euler"), 3))
+            if visual.get("quat"):
+                visual_q = _nums(visual.get("quat"), 4, 0.0)
+            else:
+                visual_q = _q_euler_xyz(_nums(visual.get("euler"), 3))
             visual_q = tuple(visual_q)  # type: ignore[assignment]
             visual_pos = _nums(visual.get("pos"), 3)
             base = visual.get("name", "mesh").removesuffix("_mesh")

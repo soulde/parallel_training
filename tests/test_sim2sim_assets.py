@@ -23,9 +23,11 @@ def test_sim2sim_load_policy_requires_torchscript(tmp_path):
 
 
 def test_sim2sim_model_uses_separate_visual_and_collision_defaults():
-    model = mujoco.MjModel.from_xml_path(str(SIM2SIM / "xpang_urdf_aligned.xml"))
+    assert sim2sim.MODEL_PATH.is_file()
+    model = mujoco.MjModel.from_xml_path(str(sim2sim.MODEL_PATH))
 
-    assert model.njnt == 21  # free root + 16 hinges + 4 ball joints
+    # The source MJCF is fixed-base; build_model adds the sim2sim free root joint.
+    assert model.njnt == 20
     assert model.ngeom > 30
     assert model.geom_type[0] in (mujoco.mjtGeom.mjGEOM_MESH, mujoco.mjtGeom.mjGEOM_BOX)
 

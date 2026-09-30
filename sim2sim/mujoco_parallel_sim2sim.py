@@ -19,6 +19,7 @@ import numpy as np
 import torch
 
 SIM2SIM_DIR = Path(__file__).resolve().parent
+MODEL_PATH = SIM2SIM_DIR.parent / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
 sys.path.insert(0, str(SIM2SIM_DIR))
 from ankle_fk import AnkleFK  # noqa: E402
 
@@ -61,7 +62,12 @@ ANKLE_FK = {"left": AnkleFK("left"), "right": AnkleFK("right")}
 def build_model(step_height: float = 0.16, step_width: float = 0.31, platform: float = 3.0,
                 span: float = 12.0, resolution: float = 0.05, num_steps: int = 6) -> mujoco.MjModel:
     """Load the robot into the default lit pyramid-stairs scene."""
-    spec = mujoco.MjSpec.from_file(str(SIM2SIM_DIR / "xpang_urdf_aligned.xml"))
+    spec = mujoco.MjSpec.from_file(str(MODEL_PATH))
+    pelvis = spec.body("pelvis")
+    if pelvis is None:
+        raise ValueError(f"MJCF model has no pelvis body: {MODEL_PATH}")
+    if not any(joint.type == mujoco.mjtJoint.mjJNT_FREE for joint in pelvis.joints):
+        pelvis.add_freejoint(name="root")
     count = int(round(span / resolution)) + 1
     axis = np.linspace(-span / 2, span / 2, count)
     xx, yy = np.meshgrid(axis, axis)

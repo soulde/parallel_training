@@ -7,17 +7,16 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import pytest
 import mujoco
+import pytest
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from generate_collision_geometry import _quat_from_euler  # noqa: E402
+from generate_collision_geometry import _q_euler_xyz  # noqa: E402
 
 URDF = ROOT / "src/parallel_training/assets/data/urdf/robot.urdf"
 MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
-SIM2SIM_MJCF = ROOT / "sim2sim/xpang_urdf_aligned.xml"
 
 
 def test_urdf_collisions_are_primitives_for_every_mesh_link():
@@ -46,14 +45,13 @@ def test_mjcf_has_primitive_collision_for_every_visual_mesh_body():
 
 
 def test_mjcf_uses_quaternions_for_all_rotations():
-    for path in (MJCF, SIM2SIM_MJCF):
-        root = ET.parse(path).getroot()
+    root = ET.parse(MJCF).getroot()
 
-        assert root.find("compiler").get("eulerseq") is None
-        assert not any(element.get("euler") is not None for element in root.iter())
-        for element in root.iter():
-            if element.get("quat") is not None:
-                assert len(element.get("quat").split()) == 4
+    assert root.find("compiler").get("eulerseq") is None
+    assert not any(element.get("euler") is not None for element in root.iter())
+    for element in root.iter():
+        if element.get("quat") is not None:
+            assert len(element.get("quat").split()) == 4
 
 
 def test_mjcf_collision_boxes_follow_visual_meshes():
@@ -72,16 +70,17 @@ def test_mjcf_structural_refinements_use_current_box_frame():
     knee = root.find(".//body[@name='right_knee_link']")
     foot = root.find(".//body[@name='right_ankle_roll_link']")
 
-    assert [g.get("type") for g in pelvis.findall("geom") if g.get("contype") == "1"] == ["box", "cylinder"]
+    pelvis_collisions = [g for g in pelvis.findall("geom") if g.get("contype") == "1"]
+    assert [g.get("type") for g in pelvis_collisions] == ["box", "cylinder", "box"]
     assert sorted(g.get("type") for g in hip_yaw.findall("geom") if g.get("contype") == "1") == [
         "box",
         "cylinder",
         "cylinder",
     ]
-    assert float(knee.find("geom[@name='right_knee_link_refined_collision']").get("size").split()[2]) < 0.0371
-    assert all(
-        float(geom.get("size").split()[2]) < 0.0426 for geom in foot.findall("geom") if geom.get("contype") == "1"
-    )
+    knee_collision = knee.find("geom[@name='right_knee_link_collision_1']")
+    assert float(knee_collision.get("size").split()[2]) < 0.0371
+    foot_collision = foot.find("geom[@name='right_ankle_roll_link_collision_1']")
+    assert min(float(size) for size in foot_collision.get("size").split()) < 0.02
 
 
 def test_refined_collisions_have_expected_world_layout():
@@ -95,19 +94,20 @@ def test_refined_collisions_have_expected_world_layout():
     def axis(name: str):
         return data.geom_xmat[model.geom(name).id].reshape(3, 3)[:, 2]
 
-    pelvis_box = center("pelvis_refined_box_collision")
-    pelvis_cylinder = center("pelvis_refined_cylinder_collision")
+    pelvis_box = center("pelvis_collision_1")
+    pelvis_cylinder = center("pelvis_collision_2")
     assert pelvis_cylinder[2] < pelvis_box[2]
-    assert abs(axis("pelvis_refined_cylinder_collision")[1]) > 0.95
+    assert abs(axis("pelvis_collision_2")[1]) > 0.95
 
     for side in ("left", "right"):
-        hip_pitch = model.geom(f"{side}_hip_pitch_refined_collision")
+        hip_pitch_name = f"{side}_hip_pitch_link_collision_1"
+        hip_pitch = model.geom(hip_pitch_name)
         assert hip_pitch.type == mujoco.mjtGeom.mjGEOM_CYLINDER
-        assert abs(axis(hip_pitch.name)[1]) > 0.95
+        assert abs(axis(hip_pitch_name)[0]) > 0.95
 
-        top = f"{side}_hip_yaw_refined_top_cylinder"
-        middle = f"{side}_hip_yaw_refined_box"
-        bottom = f"{side}_hip_yaw_refined_bottom_cylinder"
+        top = f"{side}_hip_yaw_link_collision_1"
+        middle = f"{side}_hip_yaw_link_collision_2"
+        bottom = f"{side}_hip_yaw_link_collision_3"
         assert center(top)[2] > center(middle)[2] > center(bottom)[2]
         assert abs(axis(top)[2]) > 0.95
         assert abs(axis(bottom)[1]) > 0.95
@@ -115,6 +115,6 @@ def test_refined_collisions_have_expected_world_layout():
 
 
 def test_euler_to_quat_matches_mujoco_xyz_convention():
-    quat = _quat_from_euler([-1.5694676, 0, -math.pi / 2])
+    quat = _q_euler_xyz((-1.5694676, 0, -math.pi / 2))
 
-    assert quat == pytest.approx((0.500332078, -0.499667715, -0.499667701, -0.500332065), abs=1e-8)
+    assert quat == pytest.approx((0.500332071, -0.499667708, -0.499667708, -0.500332071), abs=1e-8)

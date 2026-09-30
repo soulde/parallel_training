@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
 from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
 from parallel_training.assets.parallel import MJCF_PATH, PARALLEL_ROBOT_CFG
 from parallel_training.assets.parallel_usd import apply_parallel_ankle_physx_topology, spawn_parallel_mjcf
 from parallel_training.tasks.amp.config.parallel.env_cfg import VelocityEnvCfg
-from scripts.check_parallel_physx_topology import configure_probe_env, rod_length_errors
+
+ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from check_parallel_physx_topology import configure_probe_env, rod_length_errors  # noqa: E402
 
 SIDES = ("left", "right")
 CHAINS = ("a", "b")
@@ -55,6 +62,7 @@ def _make_stage(*, nested_rod_joints: bool = False) -> Usd.Stage:
     for side_index, side in enumerate(SIDES):
         side_y = 0.12 if side == "left" else -0.12
         body_paths = {
+            f"{side}_knee_link": f"/Robot/Geometry/{side}_knee_link",
             f"{side}_ankle_rocker_a_link": f"/Robot/Geometry/{side}_ankle_rocker_a_link",
             f"{side}_ankle_rocker_b_link": f"/Robot/Geometry/{side}_ankle_rocker_b_link",
             f"{side}_ankle_rod_a_link": f"/Robot/Geometry/{side}_ankle_rod_a_link",
@@ -68,6 +76,11 @@ def _make_stage(*, nested_rod_joints: bool = False) -> Usd.Stage:
                 (0.03 * index, side_y, 0.02 * (side_index + 1)),
                 (7.0 + index, -11.0 + side_index, 19.0 - index),
             )
+
+        for body_name in (f"{side}_knee_link", f"{side}_ankle_roll_link"):
+            collision_path = f"{body_paths[body_name]}/{body_name}_collision"
+            collision = UsdGeom.Cube.Define(stage, collision_path).GetPrim()
+            UsdPhysics.CollisionAPI.Apply(collision)
 
         for chain_index, chain in enumerate(CHAINS):
             rod_body = body_paths[f"{side}_ankle_rod_{chain}_link"]
@@ -196,6 +209,9 @@ def test_only_ball_joint_neighbors_get_explicit_pairwise_collision_filters():
         f"{side}_ankle_rod_{chain}_link": [f"{side}_ankle_roll_link"]
         for side in SIDES
         for chain in CHAINS
+    } | {
+        f"{side}_knee_link_collision": [f"{side}_ankle_roll_link_collision"]
+        for side in SIDES
     }
 
 
