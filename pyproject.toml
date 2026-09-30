@@ -52,6 +52,7 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
+"rsl-rl-lib" = { path = "../rsl_rl", editable = true }
 "isaaclab" = { path = "../IsaacLab/source/isaaclab", editable = true }
 "isaaclab-assets" = { path = "../IsaacLab/source/isaaclab_assets", editable = true }
 "isaaclab-contrib" = { path = "../IsaacLab/source/isaaclab_contrib", editable = true }
@@ -149,4 +150,3 @@ explicit = true
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
 explicit = true
-

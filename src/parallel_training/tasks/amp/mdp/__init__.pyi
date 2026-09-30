@@ -5,9 +5,28 @@
 
 __all__ = [
     "joint_pos_target_l2",
+    "track_lin_vel_xy_exp",
+    "track_ang_vel_z_exp",
+    "tracking_lin_vel_xy_rms",
+    "tracking_ang_vel_z_rms",
+    "penalized_contacts",
+    "parallel_virtual_joint_pos",
+    "parallel_virtual_joint_vel",
+    "ParallelVirtualJointPDActionCfg",
+    "chocolate_amp_observation",
+    "reset_from_amp_reference",
 ]
 
 # Forward stable MDP terms lazily, then override with environment-specific terms below.
 from isaaclab.envs.mdp import *  # noqa: F401, F403
 
-from .rewards import joint_pos_target_l2
+from .parallel_interface import ParallelVirtualJointPDActionCfg, parallel_virtual_joint_pos, parallel_virtual_joint_vel
+from .reference_state import chocolate_amp_observation, reset_from_amp_reference
+from .rewards import (
+    joint_pos_target_l2,
+    penalized_contacts,
+    track_ang_vel_z_exp,
+    track_lin_vel_xy_exp,
+    tracking_ang_vel_z_rms,
+    tracking_lin_vel_xy_rms,
+)

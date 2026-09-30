@@ -4,7 +4,18 @@ An installable downstream Isaac Lab task package generated with a standard uv `s
 
 The registered tasks are:
 
-- `ParallelTraining-Amp-Parallel`
+- `ParallelTraining-Amp-Parallel-Flat`
+- `ParallelTraining-Amp-Parallel-Rough`
+- `ParallelTraining-Velocity-Parallel`
+
+The AMP task uses the MJCF model in `src/parallel_training/assets/data/mjcf/` so PhysX imports the
+four ankle loop constraints. Policy actions and observations stay in a 12-DOF serial contract; the
+two rocker motor torques are produced by the virtual-to-real transpose map in
+`tasks/amp/mdp/parallel_interface.py`.
+
+The ankle Jacobian now comes from the MJCF rod-length constraints. See
+[ankle kinematics](docs/ankle_kinematics.md) for its derivation, mirror conventions,
+numerical forward kinematics and independent MuJoCo verification commands.
 
 ## Installation
 
@@ -14,6 +25,16 @@ environment uses the Newton backend and does not install Isaac Sim:
 ```bash
 uv sync
 ```
+
+For Isaac Lab 3.0 Early Access, install this project into the EA environment so the
+`isaaclab.tasks` entry point discovers the tasks automatically:
+
+```bash
+uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps -e .
+```
+
+Then run the commands below with `~/env_isaaclab_ea/bin/isaaclab`; no task-registration
+callback or manual `PYTHONPATH` is required.
 
 This project was generated from an Isaac Lab source checkout. Its `pyproject.toml` uses editable relative paths to that
 checkout, so regenerate the project or update `[tool.uv.sources]` if either directory moves.
@@ -54,6 +75,29 @@ uv run isaaclab train_multigpu --rl_library <RL_LIBRARY> --task <TASK_NAME> --nu
 uv run isaaclab benchmark runtime --task <TASK_NAME> --num_envs 16 --num_steps 1000
 uv run isaaclab benchmark training --rl_library <RL_LIBRARY> --task <TASK_NAME> --max_iterations 10
 ```
+
+For AMP, install the local `../rsl_rl` through the checked-in uv source override and point the
+runner at a target-compatible motion directory before training:
+
+```bash
+export PARALLEL_AMP_MOTION_DIR=/absolute/path/to/parallel_motion_npz
+uv run isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Flat
+```
+
+The motion directory must contain the 12 virtual-joint columns in the order defined by
+`VIRTUAL_JOINT_NAMES`; no target-compatible motion dataset is bundled with this repository.
+
+The initial velocity policy interface smoke test can be run with IsaacLab-EA as follows:
+
+```bash
+OMNI_KIT_ACCEPT_EULA=YES \
+PYTHONPATH=src:/home/jvwei/IsaacLab-EA/source/isaaclab \
+/home/jvwei/env_isaaclab_ea/bin/python scripts/smoke_parallel_velocity.py \
+  --visualizer none --num_envs 1 --steps 3 --device cuda:0
+```
+
+It checks the 45-dimensional policy observation and 12-dimensional virtual-joint action contract
+without starting a training run.
 
 Use `physics=<PRESET>` to select one of the presets shown by `list_envs.py`.
 

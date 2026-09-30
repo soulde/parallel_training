@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 import torch
 
 from isaaclab.managers import SceneEntityCfg
-from isaaclab.utils.math import wrap_to_pi
+from isaaclab.utils.math import quat_apply_inverse, wrap_to_pi
 
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation
@@ -25,3 +25,47 @@ def joint_pos_target_l2(env: ManagerBasedRLEnv, target: float, asset_cfg: SceneE
     joint_pos = wrap_to_pi(asset.data.joint_pos.torch[:, asset_cfg.joint_ids])
     # compute the reward
     return torch.sum(torch.square(joint_pos - target), dim=1)
+
+
+def track_lin_vel_xy_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float) -> torch.Tensor:
+    """Chocolate AMP linear-velocity tracking reward in the full base frame."""
+    asset = env.scene["robot"]
+    command = env.command_manager.get_command(command_name)
+    base_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_lin_vel_w.torch)
+    error = torch.sum(torch.square(command[:, :2] - base_velocity[:, :2]), dim=1)
+    return torch.exp(-error / sigma)
+
+
+def track_ang_vel_z_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float) -> torch.Tensor:
+    """Chocolate AMP yaw-rate tracking reward in the full base frame."""
+    asset = env.scene["robot"]
+    command = env.command_manager.get_command(command_name)
+    base_angular_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_ang_vel_w.torch)
+    error = torch.square(command[:, 2] - base_angular_velocity[:, 2])
+    return torch.exp(-error / sigma)
+
+
+def tracking_lin_vel_xy_rms(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
+    """Root-mean-square linear-velocity tracking error used by Chocolate AMP."""
+    asset = env.scene["robot"]
+    command = env.command_manager.get_command(command_name)
+    base_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_lin_vel_w.torch)
+    error = command[:, :2] - base_velocity[:, :2]
+    return torch.sqrt(torch.mean(torch.square(error), dim=1) + 1e-8)
+
+
+def tracking_ang_vel_z_rms(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
+    """Root-mean-square yaw-rate tracking error used by Chocolate AMP."""
+    asset = env.scene["robot"]
+    command = env.command_manager.get_command(command_name)
+    base_angular_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_ang_vel_w.torch)
+    error = command[:, 2] - base_angular_velocity[:, 2]
+    return torch.sqrt(torch.square(error) + 1e-8)
+
+
+def penalized_contacts(env: ManagerBasedRLEnv, threshold: float, sensor_cfg: SceneEntityCfg) -> torch.Tensor:
+    """Count penalized bodies whose recent contact force exceeds the threshold."""
+    contact_sensor = env.scene.sensors[sensor_cfg.name]
+    forces = contact_sensor.data.net_normal_forces_w_history.torch[:, :, sensor_cfg.body_ids, :]
+    peak_force = torch.linalg.vector_norm(forces, dim=-1).amax(dim=1)
+    return torch.sum(peak_force > threshold, dim=1)

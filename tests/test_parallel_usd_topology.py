@@ -147,21 +147,22 @@ def test_chain_constraints_target_rigid_bodies_at_the_original_site_anchors():
                 assert (actual - expected[(f"{side}_chain_{chain}", endpoint)]).GetLength() < 1e-8
 
 
-def test_rod_spherical_joints_are_excluded_without_changing_joint_type():
+def test_foot_closure_joints_are_excluded_while_rod_joints_remain_in_articulation():
     stage = _make_stage()
 
     apply_parallel_ankle_physx_topology(stage.GetPrimAtPath("/Robot"))
 
     for side in SIDES:
         for chain in CHAINS:
-            joint = UsdPhysics.SphericalJoint.Get(stage, f"/Robot/Physics/{side}_ankle_rod_{chain}_joint")
-            assert joint
-            assert joint.GetExcludeFromArticulationAttr().Get() is True
-            assert UsdPhysics.Joint(joint)
-            assert joint.GetPrim().GetTypeName() == "PhysicsSphericalJoint"
+            rod_joint = UsdPhysics.SphericalJoint.Get(stage, f"/Robot/Physics/{side}_ankle_rod_{chain}_joint")
+            closure_joint = UsdPhysics.SphericalJoint.Get(stage, f"/Robot/Physics/{side}_chain_{chain}")
+            assert rod_joint.GetExcludeFromArticulationAttr().Get() is False
+            assert closure_joint.GetExcludeFromArticulationAttr().Get() is True
+            assert rod_joint.GetPrim().GetTypeName() == "PhysicsSphericalJoint"
+            assert closure_joint.GetPrim().GetTypeName() == "PhysicsSphericalJoint"
 
 
-def test_converter_style_nested_rod_joints_are_found_and_excluded():
+def test_converter_style_nested_rod_joints_stay_in_articulation():
     stage = _make_stage(nested_rod_joints=True)
 
     apply_parallel_ankle_physx_topology(stage.GetPrimAtPath("/Robot"))
@@ -170,7 +171,32 @@ def test_converter_style_nested_rod_joints_are_found_and_excluded():
         for chain in CHAINS:
             path = f"/Robot/Geometry/{side}_ankle_rod_{chain}_link/{side}_ankle_rod_{chain}_joint"
             joint = UsdPhysics.SphericalJoint.Get(stage, path)
-            assert joint.GetExcludeFromArticulationAttr().Get() is True
+            assert joint.GetExcludeFromArticulationAttr().Get() is False
+            closure_joint = UsdPhysics.SphericalJoint.Get(stage, f"/Robot/Physics/{side}_chain_{chain}")
+            assert closure_joint.GetExcludeFromArticulationAttr().Get() is True
+
+
+def test_only_ball_joint_neighbors_get_explicit_pairwise_collision_filters():
+    stage = _make_stage()
+
+    apply_parallel_ankle_physx_topology(stage.GetPrimAtPath("/Robot"))
+    apply_parallel_ankle_physx_topology(stage.GetPrimAtPath("/Robot"))
+
+    filtered = {}
+    for prim in Usd.PrimRange(stage.GetPrimAtPath("/Robot")):
+        if prim.HasAPI(UsdPhysics.FilteredPairsAPI):
+            targets = UsdPhysics.FilteredPairsAPI(prim).GetFilteredPairsRel().GetTargets()
+            filtered[prim.GetName()] = [stage.GetPrimAtPath(path).GetName() for path in targets]
+
+    assert filtered == {
+        f"{side}_ankle_rocker_{chain}_link": [f"{side}_ankle_rod_{chain}_link"]
+        for side in SIDES
+        for chain in CHAINS
+    } | {
+        f"{side}_ankle_rod_{chain}_link": [f"{side}_ankle_roll_link"]
+        for side in SIDES
+        for chain in CHAINS
+    }
 
 
 def test_topology_edit_is_idempotent():

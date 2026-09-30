@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+import mujoco
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -81,6 +82,36 @@ def test_mjcf_structural_refinements_use_current_box_frame():
     assert all(
         float(geom.get("size").split()[2]) < 0.0426 for geom in foot.findall("geom") if geom.get("contype") == "1"
     )
+
+
+def test_refined_collisions_have_expected_world_layout():
+    model = mujoco.MjModel.from_xml_path(str(MJCF))
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+
+    def center(name: str):
+        return data.geom_xpos[model.geom(name).id]
+
+    def axis(name: str):
+        return data.geom_xmat[model.geom(name).id].reshape(3, 3)[:, 2]
+
+    pelvis_box = center("pelvis_refined_box_collision")
+    pelvis_cylinder = center("pelvis_refined_cylinder_collision")
+    assert pelvis_cylinder[2] < pelvis_box[2]
+    assert abs(axis("pelvis_refined_cylinder_collision")[1]) > 0.95
+
+    for side in ("left", "right"):
+        hip_pitch = model.geom(f"{side}_hip_pitch_refined_collision")
+        assert hip_pitch.type == mujoco.mjtGeom.mjGEOM_CYLINDER
+        assert abs(axis(hip_pitch.name)[1]) > 0.95
+
+        top = f"{side}_hip_yaw_refined_top_cylinder"
+        middle = f"{side}_hip_yaw_refined_box"
+        bottom = f"{side}_hip_yaw_refined_bottom_cylinder"
+        assert center(top)[2] > center(middle)[2] > center(bottom)[2]
+        assert abs(axis(top)[2]) > 0.95
+        assert abs(axis(bottom)[1]) > 0.95
+        assert model.geom(middle).size[1] > 0.044
 
 
 def test_euler_to_quat_matches_mujoco_xyz_convention():

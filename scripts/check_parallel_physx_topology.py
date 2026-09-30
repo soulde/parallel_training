@@ -36,6 +36,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--task", default="ParallelTraining-Velocity-Parallel")
     parser.add_argument("--side", choices=("left", "right"), required=True)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--pitch-delta", type=float, default=0.02)
+    parser.add_argument("--disable-self-collision", action="store_true")
     from isaaclab.app import AppLauncher
 
     AppLauncher.add_app_launcher_args(parser)
@@ -74,6 +76,7 @@ def main() -> None:
         import gymnasium as gym
         import omni.usd
         import torch
+        import warp as wp
         from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
         from isaaclab.utils.math import quat_apply
@@ -81,10 +84,13 @@ def main() -> None:
         import parallel_training.tasks.amp.config.parallel  # noqa: F401
         from parallel_training.assets.ankle_mapping import ankle_geometry
         from parallel_training.tasks.amp.config.parallel.env_cfg import VelocityEnvCfg
+        from parallel_training.tasks.amp.mdp.parallel_interface import VIRTUAL_JOINT_NAMES
 
         torch.manual_seed(args.seed)
         env_cfg = VelocityEnvCfg()
         configure_probe_env(env_cfg, seed=args.seed, device=args.device)
+        if args.disable_self_collision:
+            env_cfg.scene.robot.spawn.self_collision = False
         print("[probe] creating environment", flush=True)
         env = gym.make(args.task, cfg=env_cfg)
         print("[probe] environment created", flush=True)
@@ -141,12 +147,14 @@ def main() -> None:
                         len(rod_targets) != 2
                         or {prim.GetName() for prim in rod_targets} != {rocker_name, rod_name}
                         or any(not prim.HasAPI(UsdPhysics.RigidBodyAPI) for prim in rod_targets)
-                        or rod_joint.GetExcludeFromArticulationAttr().Get() is not True
+                        or rod_joint.GetExcludeFromArticulationAttr().Get() is not False
                     ):
-                        raise RuntimeError(f"Invalid detached rod spherical joint {rod_joint.GetPath()}")
+                        raise RuntimeError(f"Invalid articulation rod spherical joint {rod_joint.GetPath()}")
 
                     chain_name = f"{side}_chain_{chain}"
                     chain_joint = spherical_joint(chain_name)
+                    if chain_joint.GetExcludeFromArticulationAttr().Get() is not True:
+                        raise RuntimeError(f"Loop closure joint {chain_joint.GetPath()} must be excluded")
                     sites = (named_prim(f"{chain_name}_a_site"), named_prim(f"{chain_name}_b_site"))
                     for endpoint, site in enumerate(sites):
                         targets = (
@@ -185,6 +193,9 @@ def main() -> None:
 
             local_ball_centers = {}
             local_foot_anchors = {}
+            local_rod_anchors = {}
+            rod_views = {}
+            rod_paths = {}
             for side in ("left", "right"):
                 for chain in "ab":
                     rod_joint = spherical_joint(f"{side}_ankle_rod_{chain}_joint")
@@ -208,6 +219,16 @@ def main() -> None:
                         rod_joint.GetLocalPos0Attr() if rocker_endpoint == 0 else rod_joint.GetLocalPos1Attr()
                     ).Get()
                     local_foot_anchors[(side, chain)] = chain_joint.GetLocalPos1Attr().Get()
+                    rod_endpoint = 1 - rocker_endpoint
+                    local_rod_anchors[(side, chain)] = (
+                        (rod_joint.GetLocalPos0Attr() if rod_endpoint == 0 else rod_joint.GetLocalPos1Attr()).Get(),
+                        chain_joint.GetLocalPos0Attr().Get(),
+                    )
+                    rod_path = rod_body_targets[rod_endpoint][0]
+                    rod_paths[(side, chain)] = rod_path
+                    rod_views[(side, chain)] = robot._physics_sim_view.create_rigid_body_view(str(rod_path))
+                    if rod_views[(side, chain)].count != 1:
+                        raise RuntimeError(f"Expected one PhysX rigid body for {rod_path}")
 
             def measure_errors() -> dict[str, tuple[float, float]]:
                 body_pos = robot.data.body_pos_w.torch[0]
@@ -234,27 +255,111 @@ def main() -> None:
                     result[side] = rod_length_errors(balls, feet, lengths)
                 return result
 
+            def measure_joint_anchor_errors() -> dict[str, tuple[tuple[float, float], tuple[float, float]]]:
+                body_pos = robot.data.body_pos_w.torch[0]
+                body_quat = robot.data.body_quat_w.torch[0]
+                result = {}
+                for side in ("left", "right"):
+                    chain_errors = []
+                    for chain in "ab":
+                        rocker_idx = body_index[f"{side}_ankle_rocker_{chain}_link"]
+                        foot_idx = body_index[f"{side}_ankle_roll_link"]
+                        rod_pose = wp.to_torch(rod_views[(side, chain)].get_transforms())[0]
+                        rod_pos = rod_pose[:3]
+                        rod_quat_xyzw = rod_pose[3:7]
+                        rocker_anchor = body_pos[rocker_idx] + quat_apply(
+                            body_quat[rocker_idx],
+                            torch.tensor(local_ball_centers[(side, chain)], device=body_pos.device),
+                        )
+                        foot_anchor = body_pos[foot_idx] + quat_apply(
+                            body_quat[foot_idx],
+                            torch.tensor(local_foot_anchors[(side, chain)], device=body_pos.device),
+                        )
+                        rod_anchors = [
+                            rod_pos + quat_apply(
+                                rod_quat_xyzw,
+                                torch.tensor(local_anchor, device=body_pos.device),
+                            )
+                            for local_anchor in local_rod_anchors[(side, chain)]
+                        ]
+                        chain_errors.append(
+                            (
+                                float(torch.linalg.vector_norm(rod_anchors[0] - rocker_anchor)),
+                                float(torch.linalg.vector_norm(rod_anchors[1] - foot_anchor)),
+                            )
+                        )
+                    result[side] = tuple(chain_errors)
+                return result
+
             motor_names = [f"{side}_ankle_rocker_{chain}_joint" for side in ("left", "right") for chain in "ab"]
             motor_ids, _ = robot.find_joints(motor_names, preserve_order=True, as_proxy=True)
             limit_values = robot.data.joint_pos_limits.torch[0, motor_ids.torch]
             pitch_ids, _ = robot.find_joints(
                 ["left_ankle_pitch_joint", "right_ankle_pitch_joint"], preserve_order=True, as_proxy=True
             )
+            virtual_ids, _ = robot.find_joints(
+                list(VIRTUAL_JOINT_NAMES), preserve_order=True, as_proxy=True
+            )
             if abs(env_cfg.sim.dt * env_cfg.decimation - 0.02) > 1e-12:
                 raise RuntimeError("probe configuration must simulate exactly 20 ms per action")
 
+            def reset_default_articulation_state() -> None:
+                env.reset(seed=args.seed)
+                default_root_pose = robot.data.default_root_pose.torch.clone()
+                default_root_pose[:, :3] += env.unwrapped.scene.env_origins
+                robot.write_root_pose_to_sim_index(root_pose=default_root_pose)
+                robot.write_root_velocity_to_sim_index(root_velocity=robot.data.default_root_vel.torch.clone())
+                robot.write_joint_position_to_sim_index(position=robot.data.default_joint_pos.torch.clone())
+                robot.write_joint_velocity_to_sim_index(velocity=robot.data.default_joint_vel.torch.clone())
+                env.unwrapped.scene.write_data_to_sim()
+                env.unwrapped.sim.forward()
+
             failures = []
             for active_side in (args.side,):
-                env.reset(seed=args.seed)
+                # This probe disables reset events to avoid randomization. Isaac Lab's
+                # articulation init_state is not applied by env.reset() on its own,
+                # so explicitly restore the deterministic configured state here.
+                reset_default_articulation_state()
+                print(f"[probe] articulation_reset_anchor_errors_m={measure_joint_anchor_errors()}", flush=True)
+                print(
+                    f"[probe] configured_default_joint_pos={robot.data.default_joint_pos.torch[0].tolist()} "
+                    f"applied_joint_pos={robot.data.joint_pos.torch[0].tolist()}",
+                    flush=True,
+                )
                 reset_errors = measure_errors()
-                action = torch.zeros((1, env.action_space.shape[-1]), device=robot.device)
+                reset_anchor_errors = measure_joint_anchor_errors()
+                max_anchor_error = max(
+                    error for side_errors in reset_anchor_errors.values() for chain in side_errors for error in chain
+                )
+                if max_anchor_error >= 1e-4:
+                    raise RuntimeError(f"Rod loop joints are open after reset: {reset_anchor_errors}")
+                sample_rod_pose = wp.to_torch(rod_views[("left", "a")].get_transforms())[0].tolist()
+                authored_rod_xform = cache.GetLocalToWorldTransform(stage.GetPrimAtPath(rod_paths[("left", "a")]))
+                authored_rod_pos = authored_rod_xform.ExtractTranslation()
+                authored_rod_quat = authored_rod_xform.ExtractRotationQuat()
+                print(
+                    f"[probe] left_a_rod_physx_pose_xyzw={sample_rod_pose} "
+                    f"usd_authored_pos={tuple(authored_rod_pos)} "
+                    f"usd_authored_quat_wxyz={(authored_rod_quat.GetReal(), *authored_rod_quat.GetImaginary())} "
+                    f"rod_anchor_local={local_rod_anchors[('left', 'a')]} "
+                    f"foot_anchor_local={local_foot_anchors[('left', 'a')]} ",
+                    flush=True,
+                )
+                # The action is a position target for every virtual DOF, not a
+                # torque/velocity command. Hold the other 11 DOFs at their current
+                # positions so this is genuinely an isolated ankle-pitch step.
+                hold_action = robot.data.joint_pos.torch[0, virtual_ids.torch].clone().unsqueeze(0)
+                hold_action /= env_cfg.actions.virtual_joint_pd.scale
+                action = hold_action.clone()
                 action_index = 4 if active_side == "left" else 10
-                action[0, action_index] = 0.02 / env_cfg.actions.virtual_joint_pd.scale
-                if int(torch.count_nonzero(action)) != 1:
+                action[0, action_index] += args.pitch_delta / env_cfg.actions.virtual_joint_pd.scale
+                expected_changed = 1 if args.pitch_delta else 0
+                if int(torch.count_nonzero(action - hold_action)) != expected_changed:
                     raise RuntimeError("ankle-pitch excitation must command exactly one virtual joint")
                 pitch_before = robot.data.joint_pos.torch[0, pitch_ids.torch].clone()
                 _, reward, terminated, truncated, _ = env.step(action)
                 post_errors = measure_errors()
+                post_anchor_errors = measure_joint_anchor_errors()
                 pitch_after = robot.data.joint_pos.torch[0, pitch_ids.torch]
                 pitch_delta = (pitch_after - pitch_before).tolist()
                 active_pitch_index = 0 if active_side == "left" else 1
@@ -269,7 +374,8 @@ def main() -> None:
                 finite = bool(torch.isfinite(robot.data.joint_pos.torch).all() and torch.isfinite(reward).all())
                 print(
                     f"excited={active_side} reset_rod_errors_m={reset_errors} post_rod_errors_m={post_errors} "
-                    f"pitch_target_rad=0.02 pitch_delta_rad={pitch_delta} "
+                    f"reset_anchor_errors_m={reset_anchor_errors} post_anchor_errors_m={post_anchor_errors} "
+                    f"pitch_target_rad={args.pitch_delta} pitch_delta_rad={pitch_delta} "
                     f"motor_torque_nm={motor_torque.tolist()} "
                     f"joint_pos={robot.data.joint_pos.torch[0].tolist()} finite={finite} "
                     f"motor_near_limit={near_limit} terminated={bool(terminated.any())} "
@@ -277,9 +383,9 @@ def main() -> None:
                 )
                 if not finite:
                     raise RuntimeError("non-finite PhysX state or reward")
-                if abs(pitch_delta[active_pitch_index]) < 1e-7:
+                if args.pitch_delta and abs(pitch_delta[active_pitch_index]) < 1e-7:
                     raise RuntimeError(f"{active_side} ankle pitch did not respond to its isolated target")
-                if float(active_motor_torque.abs().max()) < 1e-4:
+                if args.pitch_delta and float(active_motor_torque.abs().max()) < 1e-4:
                     raise RuntimeError(f"{active_side} ankle motor received no torque")
                 max_reset_error = max(max(errors) for errors in reset_errors.values())
                 max_post_error = max(max(errors) for errors in post_errors.values())
@@ -291,6 +397,21 @@ def main() -> None:
                     )
                 if near_limit:
                     failures.append(f"{active_side}: an ankle motor reached within 1 mrad of a position limit")
+                reset_default_articulation_state()
+                repeat_reset_anchor_errors = measure_joint_anchor_errors()
+                max_repeat_error = max(
+                    error
+                    for side_errors in repeat_reset_anchor_errors.values()
+                    for chain in side_errors
+                    for error in chain
+                )
+                print(
+                    f"[probe] repeat_reset_anchor_errors_m={repeat_reset_anchor_errors} "
+                    f"max={max_repeat_error:.9e}",
+                    flush=True,
+                )
+                if max_repeat_error >= 1e-4:
+                    failures.append(f"{active_side}: repeat reset joint anchor error {max_repeat_error:.3e} m")
             if failures:
                 raise RuntimeError("; ".join(failures))
         finally:

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from pxr import Gf, Usd, UsdGeom, UsdPhysics
-
-from isaaclab.sim.spawners.from_files.from_files import clone, spawn_from_mjcf
 from isaaclab.sim.spawners.from_files.from_files_cfg import MjcfFileCfg
+from isaaclab.sim.utils.prims import clone
+
+if TYPE_CHECKING:
+    from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
 _SIDES = ("left", "right")
 _CHAINS = ("a", "b")
@@ -25,6 +27,8 @@ class _ChainEdit:
 
 
 def _find_unique_descendant(root: Usd.Prim, name: str) -> Usd.Prim:
+    from pxr import Usd  # noqa: PLC0415
+
     matches = [prim for prim in Usd.PrimRange(root) if prim.GetName() == name]
     if len(matches) != 1:
         raise ValueError(f"Expected one prim named {name!r} below {root.GetPath()}, found {len(matches)}")
@@ -32,12 +36,16 @@ def _find_unique_descendant(root: Usd.Prim, name: str) -> Usd.Prim:
 
 
 def _require_rigid_body(prim: Usd.Prim, description: str) -> Usd.Prim:
+    from pxr import UsdPhysics  # noqa: PLC0415
+
     if not prim or not prim.HasAPI(UsdPhysics.RigidBodyAPI):
         raise ValueError(f"{description} {prim.GetPath() if prim else '<invalid>'} has no RigidBodyAPI")
     return prim
 
 
 def _owning_rigid_body(site: Usd.Prim, robot_root: Usd.Prim) -> Usd.Prim:
+    from pxr import UsdPhysics  # noqa: PLC0415
+
     prim = site
     while prim and prim.GetPath().HasPrefix(robot_root.GetPath()):
         if prim.HasAPI(UsdPhysics.RigidBodyAPI):
@@ -48,7 +56,22 @@ def _owning_rigid_body(site: Usd.Prim, robot_root: Usd.Prim) -> Usd.Prim:
     raise ValueError(f"Site {site.GetPath()} has no owning rigid body below {robot_root.GetPath()}")
 
 
+def _collision_shapes_owned_by(body: Usd.Prim, robot_root: Usd.Prim) -> list[Usd.Prim]:
+    from pxr import Usd, UsdPhysics  # noqa: PLC0415
+
+    shapes = [
+        prim
+        for prim in Usd.PrimRange(body)
+        if prim.HasAPI(UsdPhysics.CollisionAPI) and _owning_rigid_body(prim, robot_root) == body
+    ]
+    if not shapes:
+        raise ValueError(f"Rigid body {body.GetPath()} has no collision shapes")
+    return shapes
+
+
 def _require_spherical_joint(root: Usd.Prim, name: str) -> UsdPhysics.SphericalJoint:
+    from pxr import Usd, UsdPhysics  # noqa: PLC0415
+
     matches = [
         UsdPhysics.SphericalJoint(prim)
         for prim in Usd.PrimRange(root)
@@ -81,6 +104,8 @@ def _validate_pair_target(
 
 
 def _local_anchor(cache: UsdGeom.XformCache, site: Usd.Prim, body: Usd.Prim) -> Gf.Vec3f:
+    from pxr import Gf  # noqa: PLC0415
+
     world_point = cache.GetLocalToWorldTransform(site).Transform(Gf.Vec3d(0.0))
     body_from_world = cache.GetLocalToWorldTransform(body).GetInverse()
     point = body_from_world.Transform(world_point)
@@ -88,18 +113,22 @@ def _local_anchor(cache: UsdGeom.XformCache, site: Usd.Prim, body: Usd.Prim) -> 
 
 
 def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
-    """Detach rod links from the main articulation and rebind loop anchors to rigid bodies.
+    """Keep rods in the articulation and exclude each rod-to-foot loop joint.
 
     The MJCF converter represents equality-connect endpoint frames as site prims. PhysX joint body
     relationships must identify rigid bodies, with local positions carrying the site anchor offsets.
     This stage-local edit leaves the source MJCF and spherical joint types unchanged.
     """
+    from pxr import Usd, UsdGeom, UsdPhysics  # noqa: PLC0415
+
     if not robot_prim or not robot_prim.IsValid():
         raise ValueError("robot_prim must be a valid spawned robot prim")
 
     cache = UsdGeom.XformCache(Usd.TimeCode.Default())
     rod_joints: list[UsdPhysics.SphericalJoint] = []
     chain_edits: list[_ChainEdit] = []
+    collision_pairs: list[tuple[Usd.Prim, Usd.Prim]] = []
+    knee_foot_shape_pairs: list[tuple[Usd.Prim, Usd.Prim]] = []
 
     # Preflight every rod and chain endpoint before writing any USD attribute.
     for side in _SIDES:
@@ -119,6 +148,7 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
                     f"Unexpected bodies on {rod_joint_name}: {rod_body0.GetPath()}, {rod_body1.GetPath()}"
                 )
             rod_joints.append(rod_joint)
+            collision_pairs.append((rocker, rod))
 
             chain_name = f"{side}_chain_{chain}"
             joint = _require_spherical_joint(robot_prim, chain_name)
@@ -139,9 +169,20 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
                     local_pos1=_local_anchor(cache, site1, body1),
                 )
             )
+            collision_pairs.append((body0, body1))
+
+        knee = _require_rigid_body(_find_unique_descendant(robot_prim, f"{side}_knee_link"), "Knee body")
+        ankle_roll = _require_rigid_body(
+            _find_unique_descendant(robot_prim, f"{side}_ankle_roll_link"), "Ankle roll body"
+        )
+        knee_shapes = _collision_shapes_owned_by(knee, robot_prim)
+        ankle_roll_shapes = _collision_shapes_owned_by(ankle_roll, robot_prim)
+        knee_foot_shape_pairs.extend(
+            (knee_shape, foot_shape) for knee_shape in knee_shapes for foot_shape in ankle_roll_shapes
+        )
 
     for joint in rod_joints:
-        joint.CreateExcludeFromArticulationAttr().Set(True)
+        joint.CreateExcludeFromArticulationAttr().Set(False)
         joint.CreateCollisionEnabledAttr().Set(False)
 
     for edit in chain_edits:
@@ -149,7 +190,18 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
         edit.joint.GetBody1Rel().SetTargets([edit.body1.GetPath()])
         edit.joint.CreateLocalPos0Attr().Set(edit.local_pos0)
         edit.joint.CreateLocalPos1Attr().Set(edit.local_pos1)
+        edit.joint.CreateExcludeFromArticulationAttr().Set(True)
         edit.joint.CreateCollisionEnabledAttr().Set(False)
+
+    for body0, body1 in collision_pairs:
+        filtered_pairs = UsdPhysics.FilteredPairsAPI.Apply(body0).CreateFilteredPairsRel()
+        if body1.GetPath() not in filtered_pairs.GetTargets():
+            filtered_pairs.AddTarget(body1.GetPath())
+
+    for knee_shape, foot_shape in knee_foot_shape_pairs:
+        filtered_pairs = UsdPhysics.FilteredPairsAPI.Apply(knee_shape).CreateFilteredPairsRel()
+        if foot_shape.GetPath() not in filtered_pairs.GetTargets():
+            filtered_pairs.AddTarget(foot_shape.GetPath())
 
 
 @clone
@@ -160,6 +212,8 @@ def spawn_parallel_mjcf(
     orientation: tuple[float, float, float, float] | None = None,
 ) -> Usd.Prim:
     """Spawn the converted MJCF and apply the PhysX-only parallel ankle topology."""
+    from isaaclab.sim.spawners.from_files.from_files import spawn_from_mjcf  # noqa: PLC0415
+
     robot_prim = spawn_from_mjcf(prim_path, cfg, translation=translation, orientation=orientation)
     apply_parallel_ankle_physx_topology(robot_prim)
     return robot_prim

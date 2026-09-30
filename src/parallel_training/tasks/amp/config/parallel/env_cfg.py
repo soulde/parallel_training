@@ -1,9 +1,8 @@
-# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
+"""Flat-ground AMP task for the X-Pang parallel-ankle humanoid."""
 
-import math
+from __future__ import annotations
+
+import torch
 
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
@@ -14,204 +13,331 @@ from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.managers import TerminationTermCfg as DoneTerm
-from isaaclab.physics import PhysxAutoCfg
 from isaaclab.scene import InteractiveSceneCfg
+from isaaclab.sensors import ContactSensorCfg, RayCasterCfg, patterns
+from isaaclab.sim import SimulationCfg
+from isaaclab.terrains import TerrainImporterCfg
+from isaaclab.terrains.config.rough import ROUGH_TERRAINS_CFG
 from isaaclab.utils import configclass
-from isaaclab.visualizers import VisualizerCfg
-from isaaclab_newton.physics import KaminoPADMMSolverCfg, MJWarpSolverCfg, NewtonCfg
-from isaaclab_ov.physics import OvPhysxCfg
+from isaaclab.utils.noise import UniformNoiseCfg as Unoise
 from isaaclab_physx.physics import PhysxCfg
 
-from isaaclab_tasks.utils import PresetCfg
+import isaaclab_tasks.core.velocity.mdp as velocity_mdp
+
+from parallel_training.assets.parallel import PARALLEL_ROBOT_CFG
 
 from ... import mdp
+from ...mdp.parallel_interface import DIRECT_JOINT_NAMES, MOTOR_JOINT_NAMES, VIRTUAL_JOINT_NAMES
 
-##
-# Pre-defined configs
-##
-
-from isaaclab_assets.robots.cartpole import CARTPOLE_CFG  # isort:skip
-
-
-@configclass
-class AmpPhysicsCfg(PresetCfg):
-    """Physics presets for the generated cart-pole environment."""
-
-    isaacsim_physx: PhysxCfg = PhysxCfg()
-    ovphysx: OvPhysxCfg = OvPhysxCfg()
-    physx: PhysxAutoCfg = PhysxAutoCfg(isaacsim_physx=isaacsim_physx, ovphysx=ovphysx)
-    newton_mjwarp: NewtonCfg = NewtonCfg(
-        solver_cfg=MJWarpSolverCfg(
-            njmax=5,
-            nconmax=3,
-            cone="pyramidal",
-            impratio=1,
-            integrator="implicitfast",
-        ),
-        num_substeps=1,
-        debug_mode=False,
-        use_cuda_graph=True,
-    )
-    newton_kamino: NewtonCfg = NewtonCfg(
-        solver_cfg=KaminoPADMMSolverCfg(sparse_jacobian=True),
-        debug_mode=False,
-        use_cuda_graph=True,
-    )
-    default: NewtonCfg = newton_mjwarp
-
-
-##
-# Scene definition
-##
+# Policy-only uniform noise half-widths, before observation scaling.
+# Approximate estimation error; these are not measured Newton solver residuals.
+DIRECT_JOINT_POSITION_NOISE_RAD = 0.01
+DIRECT_JOINT_VELOCITY_NOISE_RAD_S = 0.5
+VIRTUAL_ANKLE_POSITION_NOISE_RAD = 0.02
+VIRTUAL_ANKLE_VELOCITY_NOISE_RAD_S = 1.0
+JOINT_POSITION_NOISE = torch.tensor(
+    [
+        VIRTUAL_ANKLE_POSITION_NOISE_RAD if "ankle" in name else DIRECT_JOINT_POSITION_NOISE_RAD
+        for name in VIRTUAL_JOINT_NAMES
+    ]
+)
+JOINT_VELOCITY_NOISE = torch.tensor(
+    [
+        VIRTUAL_ANKLE_VELOCITY_NOISE_RAD_S if "ankle" in name else DIRECT_JOINT_VELOCITY_NOISE_RAD_S
+        for name in VIRTUAL_JOINT_NAMES
+    ]
+)
 
 
 @configclass
-class AmpSceneCfg(InteractiveSceneCfg):
-    """Configuration for a cart-pole scene."""
-
-    # ground plane
-    ground = AssetBaseCfg(
+class ParallelAMPSceneCfg(InteractiveSceneCfg):
+    terrain = TerrainImporterCfg(
         prim_path="/World/ground",
-        spawn=sim_utils.GroundPlaneCfg(size=(100.0, 100.0)),
+        terrain_type="plane",
+        collision_group=-1,
+        physics_material=sim_utils.RigidBodyMaterialCfg(
+            friction_combine_mode="multiply",
+            restitution_combine_mode="multiply",
+            static_friction=1.0,
+            dynamic_friction=1.0,
+        ),
     )
-
-    # robot
-    robot: ArticulationCfg = CARTPOLE_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
-
-    # lights
-    dome_light = AssetBaseCfg(
-        prim_path="/World/DomeLight",
-        spawn=sim_utils.DomeLightCfg(color=(0.9, 0.9, 0.9), intensity=500.0),
+    robot: ArticulationCfg = PARALLEL_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    contact_forces = ContactSensorCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/.*", history_length=3, track_air_time=True, force_threshold=10.0
     )
-
-
-##
-# MDP settings
-##
+    height_scanner: RayCasterCfg | None = None
+    light = AssetBaseCfg(
+        prim_path="/World/light", spawn=sim_utils.DistantLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0)
+    )
 
 
 @configclass
-class ActionsCfg:
-    """Action specifications for the MDP."""
-
-    joint_effort = mdp.JointEffortActionCfg(asset_name="robot", joint_names=["slider_to_cart"], scale=100.0)
+class ParallelAMPActionsCfg:
+    virtual_joint_pd = mdp.ParallelVirtualJointPDActionCfg(asset_name="robot")
 
 
 @configclass
-class ObservationsCfg:
-    """Observation specifications for the MDP."""
-
+class ParallelAMPObservationsCfg:
     @configclass
     class PolicyCfg(ObsGroup):
-        """Observations for policy group."""
+        base_ang_vel = ObsTerm(func=velocity_mdp.base_ang_vel, noise=Unoise(n_min=-0.2, n_max=0.2), scale=0.25)
+        projected_gravity = ObsTerm(func=velocity_mdp.projected_gravity, noise=Unoise(n_min=-0.05, n_max=0.05))
+        velocity_commands = ObsTerm(func=velocity_mdp.generated_commands, params={"command_name": "base_velocity"})
+        joint_pos = ObsTerm(
+            func=mdp.parallel_virtual_joint_pos,
+            params={"asset_cfg": SceneEntityCfg("robot")},
+            noise=Unoise(n_min=-JOINT_POSITION_NOISE, n_max=JOINT_POSITION_NOISE),
+        )
+        joint_vel = ObsTerm(
+            func=mdp.parallel_virtual_joint_vel,
+            params={"asset_cfg": SceneEntityCfg("robot")},
+            noise=Unoise(n_min=-JOINT_VELOCITY_NOISE, n_max=JOINT_VELOCITY_NOISE),
+            scale=0.05,
+        )
+        actions = ObsTerm(func=velocity_mdp.last_action)
 
-        # observation terms (order preserved)
-        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel)
-        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel)
+        def __post_init__(self):
+            self.enable_corruption = True
+            self.concatenate_terms = True
 
-        def __post_init__(self) -> None:
+    @configclass
+    class CriticCfg(ObsGroup):
+        base_lin_vel = ObsTerm(func=velocity_mdp.base_lin_vel)
+        base_ang_vel = ObsTerm(func=velocity_mdp.base_ang_vel)
+        projected_gravity = ObsTerm(func=velocity_mdp.projected_gravity)
+        velocity_commands = ObsTerm(func=velocity_mdp.generated_commands, params={"command_name": "base_velocity"})
+        joint_pos = ObsTerm(func=mdp.parallel_virtual_joint_pos, params={"asset_cfg": SceneEntityCfg("robot")})
+        joint_vel = ObsTerm(func=mdp.parallel_virtual_joint_vel, params={"asset_cfg": SceneEntityCfg("robot")})
+        actions = ObsTerm(func=velocity_mdp.last_action)
+
+    @configclass
+    class AMPCfg(ObsGroup):
+        motion_features = ObsTerm(
+            func=mdp.chocolate_amp_observation,
+            params={
+                "asset_cfg": SceneEntityCfg("robot"),
+                "key_body_names": (
+                    "left_toe",
+                    "right_toe",
+                    "left_ankle_roll_link",
+                    "right_ankle_roll_link",
+                ),
+            },
+        )
+
+        def __post_init__(self):
             self.enable_corruption = False
             self.concatenate_terms = True
 
-    # observation groups
     policy: PolicyCfg = PolicyCfg()
+    critic: CriticCfg = CriticCfg()
+    amp: AMPCfg = AMPCfg()
 
 
 @configclass
-class EventCfg:
-    """Configuration for events."""
+class ParallelAMPRoughObservationsCfg(ParallelAMPObservationsCfg):
+    @configclass
+    class CriticCfg(ParallelAMPObservationsCfg.CriticCfg):
+        # Terrain perception is privileged: keep it out of policy and AMP inputs.
+        height_scan = ObsTerm(
+            func=velocity_mdp.height_scan,
+            params={"sensor_cfg": SceneEntityCfg("height_scanner")},
+            clip=(-1.0, 1.0),
+            scale=2.5,
+        )
 
-    # reset
-    reset_cart_position = EventTerm(
-        func=mdp.reset_joints_by_offset,
-        mode="reset",
+    critic: CriticCfg = CriticCfg()
+
+
+@configclass
+class ParallelAMPCommandsCfg:
+    base_velocity = velocity_mdp.UniformVelocityCommandCfg(
+        asset_name="robot",
+        resampling_time_range=(10.0, 10.0),
+        rel_standing_envs=0.02,
+        rel_heading_envs=0.0,
+        heading_command=False,
+        debug_vis=True,
+        ranges=velocity_mdp.UniformVelocityCommandCfg.Ranges(
+            lin_vel_x=(-1.0, 2.0), lin_vel_y=(-0.5, 0.5), ang_vel_z=(-1.0, 1.0), heading=(0.0, 0.0)
+        ),
+    )
+
+
+@configclass
+class ParallelAMPEventsCfg:
+    randomize_contact_material = EventTerm(
+        func=velocity_mdp.randomize_rigid_body_material,
+        mode="startup",
         params={
-            "asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]),
-            "position_range": (-1.0, 1.0),
-            "velocity_range": (-0.5, 0.5),
+            "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
+            "static_friction_range": (0.0, 2.0),
+            "dynamic_friction_range": (0.0, 2.0),
+            "restitution_range": (0.0, 0.5),
+            "num_buckets": 64,
+            "make_consistent": True,
+        },
+    )
+    randomize_base_mass = EventTerm(
+        func=velocity_mdp.randomize_rigid_body_mass,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
+            # amp_go2-main uses an additive +/-1 kg base-mass perturbation.
+            "mass_distribution_params": (-1.0, 1.0),
+            "operation": "add",
+            "distribution": "uniform",
+        },
+    )
+    randomize_link_mass = EventTerm(
+        func=velocity_mdp.randomize_rigid_body_mass,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names="(?!pelvis).*"),
+            "mass_distribution_params": (0.9, 1.1),
+            "operation": "scale",
+            "distribution": "uniform",
+        },
+    )
+    randomize_base_com = EventTerm(
+        func=velocity_mdp.randomize_rigid_body_com,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
+            "com_range": {"x": (-0.03, 0.03), "y": (-0.03, 0.03), "z": (-0.03, 0.03)},
+        },
+    )
+    reset_from_reference = EventTerm(
+        func=mdp.reset_from_amp_reference,
+        mode="reset",
+        params={"asset_cfg": SceneEntityCfg("robot"), "terrain_clearance": 0.03},
+    )
+    push_robot = EventTerm(
+        func=velocity_mdp.push_by_setting_velocity,
+        mode="interval",
+        interval_range_s=(15.0, 15.0),
+        params={
+            "asset_cfg": SceneEntityCfg("robot"),
+            "velocity_range": {"x": (-1.0, 1.0), "y": (-1.0, 1.0)},
         },
     )
 
-    reset_pole_position = EventTerm(
-        func=mdp.reset_joints_by_offset,
-        mode="reset",
+
+@configclass
+class ParallelAMPRewardsCfg:
+    # Match Chocolate AMP's task-reward terms. Pose/gait shaping terms are
+    # intentionally omitted (zero), so AMP supplies the gait/style objective.
+    track_lin_vel_xy_exp = RewTerm(
+        func=mdp.track_lin_vel_xy_exp,
+        weight=4.0,
+        params={"command_name": "base_velocity", "sigma": 0.25},
+    )
+    track_ang_vel_z_exp = RewTerm(
+        func=mdp.track_ang_vel_z_exp, weight=2.0, params={"command_name": "base_velocity", "sigma": 0.25}
+    )
+    track_lin_vel_rms = RewTerm(
+        func=mdp.tracking_lin_vel_xy_rms, weight=-0.02, params={"command_name": "base_velocity"}
+    )
+    track_ang_vel_rms = RewTerm(
+        func=mdp.tracking_ang_vel_z_rms, weight=-0.01, params={"command_name": "base_velocity"}
+    )
+    termination = RewTerm(func=velocity_mdp.is_terminated, weight=-300.0)
+    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.1)
+    joint_acc = RewTerm(
+        func=velocity_mdp.joint_acc_l2,
+        weight=-2.5e-7,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=VIRTUAL_JOINT_NAMES)},
+    )
+    joint_torque = RewTerm(
+        func=velocity_mdp.joint_torques_l2,
+        weight=-1.0e-4,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=DIRECT_JOINT_NAMES + MOTOR_JOINT_NAMES)},
+    )
+    collision = RewTerm(
+        func=mdp.penalized_contacts,
+        weight=-5.0,
         params={
-            "asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"]),
-            "position_range": (-0.25 * math.pi, 0.25 * math.pi),
-            "velocity_range": (-0.25 * math.pi, 0.25 * math.pi),
+            "sensor_cfg": SceneEntityCfg(
+                "contact_forces",
+                body_names=(
+                    "pelvis",
+                    "left_hip_pitch_link",
+                    "right_hip_pitch_link",
+                    "left_knee_link",
+                    "right_knee_link",
+                ),
+            ),
+            "threshold": 10.0,
+        },
+    )
+    joint_pos_limits = RewTerm(
+        func=velocity_mdp.joint_pos_limits,
+        weight=-2.0,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=VIRTUAL_JOINT_NAMES)},
+    )
+    feet_air_time = RewTerm(
+        func=velocity_mdp.feet_air_time_positive_biped,
+        weight=0.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*ankle_roll_link"),
+            "threshold": 0.4,
         },
     )
 
 
 @configclass
-class RewardsCfg:
-    """Reward terms for the MDP."""
-
-    # (1) Constant running reward
-    alive = RewTerm(func=mdp.is_alive, weight=1.0)
-    # (2) Failure penalty
-    terminating = RewTerm(func=mdp.is_terminated, weight=-2.0)
-    # (3) Primary task: keep pole upright
-    pole_pos = RewTerm(
-        func=mdp.joint_pos_target_l2,
-        weight=-1.0,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"]), "target": 0.0},
-    )
-    # (4) Shaping tasks: lower cart velocity
-    cart_vel = RewTerm(
-        func=mdp.joint_vel_l1,
-        weight=-0.01,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"])},
-    )
-    # (5) Shaping tasks: lower pole angular velocity
-    pole_vel = RewTerm(
-        func=mdp.joint_vel_l1,
-        weight=-0.005,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"])},
+class ParallelAMPTerminationsCfg:
+    time_out = DoneTerm(func=velocity_mdp.time_out, time_out=True)
+    torso_contact = DoneTerm(
+        func=velocity_mdp.illegal_contact,
+        params={"sensor_cfg": SceneEntityCfg("contact_forces", body_names="pelvis"), "threshold": 10.0},
     )
 
 
 @configclass
-class TerminationsCfg:
-    """Termination terms for the MDP."""
+class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
+    scene: ParallelAMPSceneCfg = ParallelAMPSceneCfg(num_envs=4096, env_spacing=2.5)
+    observations: ParallelAMPObservationsCfg = ParallelAMPObservationsCfg()
+    actions: ParallelAMPActionsCfg = ParallelAMPActionsCfg()
+    commands: ParallelAMPCommandsCfg = ParallelAMPCommandsCfg()
+    events: ParallelAMPEventsCfg = ParallelAMPEventsCfg()
+    rewards: ParallelAMPRewardsCfg = ParallelAMPRewardsCfg()
+    terminations: ParallelAMPTerminationsCfg = ParallelAMPTerminationsCfg()
+    sim: SimulationCfg = SimulationCfg(dt=1 / 200, physics=PhysxCfg())
 
-    # (1) Time out
-    time_out = DoneTerm(func=mdp.time_out, time_out=True)
-    # (2) Cart out of bounds
-    cart_out_of_bounds = DoneTerm(
-        func=mdp.joint_pos_out_of_manual_limit,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]), "bounds": (-3.0, 3.0)},
-    )
-
-
-##
-# Environment configuration
-##
-
-
-@configclass
-class AmpEnvCfg(ManagerBasedRLEnvCfg):
-    """Configuration for the generated cart-pole environment."""
-
-    # Scene settings
-    scene: AmpSceneCfg = AmpSceneCfg(num_envs=4096, env_spacing=4.0)
-    # Basic settings
-    observations: ObservationsCfg = ObservationsCfg()
-    actions: ActionsCfg = ActionsCfg()
-    events: EventCfg = EventCfg()
-    # MDP settings
-    rewards: RewardsCfg = RewardsCfg()
-    terminations: TerminationsCfg = TerminationsCfg()
-
-    # Post initialization
-    def __post_init__(self) -> None:
-        """Post initialization."""
-        # general settings
-        self.decimation = 2
-        self.episode_length_s = 5
-        # visualizer camera settings
-        self.sim.default_visualizer_cfg = VisualizerCfg(eye=(8.0, 0.0, 5.0))
-        # simulation settings
-        self.sim.dt = 1 / 120
+    def __post_init__(self):
+        self.decimation = 4
+        self.episode_length_s = 20.0
         self.sim.render_interval = self.decimation
-        self.sim.physics = AmpPhysicsCfg()
+        self.compute_final_obs = True
+
+
+@configclass
+class AmpRoughEnvCfg(AmpFlatEnvCfg):
+    """Rough-terrain AMP configuration using Isaac Lab's standard terrain generator."""
+
+    observations: ParallelAMPRoughObservationsCfg = ParallelAMPRoughObservationsCfg()
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.scene.terrain.terrain_type = "generator"
+        self.scene.terrain.terrain_generator = ROUGH_TERRAINS_CFG
+        self.scene.terrain.max_init_terrain_level = 5
+        self.scene.height_scanner = RayCasterCfg(
+            prim_path="{ENV_REGEX_NS}/Robot/pelvis",
+            offset=RayCasterCfg.OffsetCfg(pos=(0.0, 0.0, 20.0)),
+            ray_alignment="yaw",
+            pattern_cfg=patterns.GridPatternCfg(resolution=0.1, size=[1.6, 1.0]),
+            debug_vis=False,
+            mesh_prim_paths=["/World/ground"],
+        )
+        self.scene.height_scanner.update_period = self.decimation * self.sim.dt
+
+
+@configclass
+class VelocityEnvCfg(AmpFlatEnvCfg):
+    """Velocity-control version used for the initial policy interface smoke test."""
+
+    pass
