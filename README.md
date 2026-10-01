@@ -93,6 +93,55 @@ uv run isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-F
 The motion directory must contain the 12 virtual-joint columns in the order defined by
 `VIRTUAL_JOINT_NAMES`; no target-compatible motion dataset is bundled with this repository.
 
+## Docker training (Isaac Lab 3.0.0-rc1)
+
+The project provides a headless Docker workflow based on `nvcr.io/nvidia/isaac-lab:3.0.0-rc1`. The host needs Docker
+Engine, Docker Buildx/BuildKit, NVIDIA Container Toolkit, a compatible NVIDIA driver, and access to the NGC image.
+This workflow uses Docker CLI directly; it does not require Compose. Run the commands below from the repository root.
+
+The image installs the exact private `soulde/rsl_rl` revision pinned in `pyproject.toml` and `uv.lock`. Before building,
+make sure your SSH agent has a GitHub key with read access to that private repository. For example, start an agent and
+add your key using your system's normal SSH-key path:
+
+```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+scripts/docker_train.sh build
+```
+
+The build uses BuildKit SSH forwarding; it does not copy your private key into the image. The image includes this task
+package and its registration, so no host Isaac Lab source checkout or runtime project mount is needed.
+
+Run the minimal GPU smoke before training. Provide a motion directory available on the Docker host and a new output
+directory; motion files are mounted read-only, while logs and checkpoints are written to the host output directory:
+
+```bash
+MOTION_DIR=../motions/parallel_npz
+OUTPUT_DIR=./runs/docker-amp-smoke
+ACCEPT_EULA=Y scripts/docker_train.sh smoke \
+  --motion-dir "$MOTION_DIR" \
+  --output-dir "$OUTPUT_DIR"
+```
+
+Once smoke succeeds, start AMP training with the same task and a fresh output directory:
+
+```bash
+MOTION_DIR=../motions/parallel_npz
+OUTPUT_DIR=./runs/docker-amp-training
+ACCEPT_EULA=Y scripts/docker_train.sh train \
+  --motion-dir "$MOTION_DIR" \
+  --output-dir "$OUTPUT_DIR" \
+  -- --num_envs 4096
+```
+
+The launcher maps the current host user's UID/GID automatically so output files remain writable by that user; use
+`--uid` and `--gid` only when you intentionally need to override them. It also forwards `OMNI_KIT_ACCEPT_EULA` when
+that variable is already set in your shell. Set `ACCEPT_EULA=Y` explicitly for runtime to accept the NVIDIA container
+EULA. Do not run the launcher through `sudo`, which would map output ownership to root.
+
+If the build cannot access `soulde/rsl_rl`, check `ssh-add -l` and confirm the key can read the private fork. If the
+container cannot access the GPU, verify that `docker run --gpus all` works with the host's NVIDIA Container Toolkit.
+
 The initial velocity policy interface smoke test can be run with IsaacLab-EA as follows:
 
 ```bash
