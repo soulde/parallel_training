@@ -30,8 +30,14 @@ For Isaac Lab 3.0 Early Access, install this project into the EA environment so 
 `isaaclab.tasks` entry point discovers the tasks automatically:
 
 ```bash
+uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps \
+  'rsl-rl-lib @ git+https://github.com/soulde/rsl_rl.git@d5383ef07c09272ba17abe20a2f283c76b7afe38'
 uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps -e .
 ```
+
+The AMP runner uses the `soulde/rsl_rl` fork pinned in `pyproject.toml` and `uv.lock`; the EA install command
+above installs that same commit into the simulator environment. The fork is private, so the server needs GitHub
+access when installing it.
 
 Then run the commands below with `~/env_isaaclab_ea/bin/isaaclab`; no task-registration
 callback or manual `PYTHONPATH` is required.
@@ -76,8 +82,8 @@ uv run isaaclab benchmark runtime --task <TASK_NAME> --num_envs 16 --num_steps 1
 uv run isaaclab benchmark training --rl_library <RL_LIBRARY> --task <TASK_NAME> --max_iterations 10
 ```
 
-For AMP, install the local `../rsl_rl` through the checked-in uv source override and point the
-runner at a target-compatible motion directory before training:
+For AMP, point the runner at a target-compatible motion directory before training. `uv sync` resolves the pinned
+fork revision from the checked-in lock file:
 
 ```bash
 export PARALLEL_AMP_MOTION_DIR=/absolute/path/to/parallel_motion_npz

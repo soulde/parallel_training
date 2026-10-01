@@ -49,10 +49,11 @@ override-dependencies = [
     "torchvision==0.26.0",
     "torchaudio==2.11.0",
     "packaging>=20,<27",
+    "rsl-rl-lib==5.4.2",
 ]
 
 [tool.uv.sources]
-"rsl-rl-lib" = { path = "../rsl_rl", editable = true }
+"rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "d5383ef07c09272ba17abe20a2f283c76b7afe38" }
 "isaaclab" = { path = "../IsaacLab/source/isaaclab", editable = true }
 "isaaclab-assets" = { path = "../IsaacLab/source/isaaclab_assets", editable = true }
 "isaaclab-contrib" = { path = "../IsaacLab/source/isaaclab_contrib", editable = true }
