@@ -14,11 +14,10 @@ register_importer_schemas()
 from isaaclab.app import launch_simulation  # noqa: E402
 from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
 from isaaclab.sim import SimulationCfg, SimulationContext
-from isaaclab.sim.spawners.from_files.from_files import spawn_from_mjcf
 from isaaclab.utils import configclass
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg, NewtonManager
 
-from parallel_training.assets.parallel import PARALLEL_ROBOT_CFG
+from parallel_training.assets.parallel import PARALLEL_NEWTON_ROBOT_CFG
 from parallel_training.tasks.amp.mdp.parallel_interface import (
     MOTOR_JOINT_NAMES,
     VIRTUAL_JOINT_NAMES,
@@ -33,10 +32,8 @@ def main():
     parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--dynamic", action="store_true")
     args = parser.parse_args()
-    robot_cfg = PARALLEL_ROBOT_CFG.copy()
+    robot_cfg = PARALLEL_NEWTON_ROBOT_CFG.copy()
     robot_cfg.prim_path = "{ENV_REGEX_NS}/Robot"
-    robot_cfg.spawn.func = spawn_from_mjcf
-    robot_cfg.spawn.articulation_props = None
     robot_cfg.spawn.force_usd_conversion = True
     robot_cfg.init_state.joint_pos = {".*": 0.0}
 

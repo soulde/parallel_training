@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import torch
@@ -16,12 +17,6 @@ from parallel_training.assets.ankle_mapping import (
     virtual_to_actual_ankle,
     virtual_to_actual_ankle_torque,
     virtual_to_actual_ankle_velocity,
-)
-from parallel_training.assets.newton_joint_state import (
-    is_newton_asset,
-    read_positions,
-    reset_zero_ankle_rods,
-    write_positions,
 )
 
 if TYPE_CHECKING:
@@ -59,9 +54,79 @@ MOTOR_JOINT_NAMES = (
 )
 
 
+def _native_joint_layout(asset):
+    """Resolve named joints to Newton's flattened q/qd offsets after model creation."""
+    from isaaclab_newton.physics import NewtonManager
+
+    model = NewtonManager.get_model()
+    cached = getattr(asset, "_parallel_native_layout", None)
+    if cached is None or cached[0] is not model:
+        q_starts = model.joint_q_start.numpy()
+        qd_starts = model.joint_qd_start.numpy()
+        layout = {}
+        for index, label in enumerate(model.joint_label):
+            match = re.search(r"/env_(\d+)/Robot/", label)
+            if match:
+                name = label.rsplit("/", 1)[-1]
+                layout[(int(match[1]), name)] = (int(q_starts[index]), int(qd_starts[index]))
+        cached = (model, layout, {})
+        asset._parallel_native_layout = cached
+    return NewtonManager, cached
+
+
+def _native_joint_indices(asset, names: tuple[str, ...], field: str) -> torch.Tensor:
+    _, (_, layout, tensors) = _native_joint_layout(asset)
+    key = (names, field)
+    if key not in tensors:
+        offset = 0 if field == "joint_pos" else 1
+        tensors[key] = torch.tensor(
+            [[layout[(env, name)][offset] for name in names] for env in range(asset.num_instances)],
+            dtype=torch.long,
+            device=asset.device,
+        )
+    return tensors[key]
+
+
+def _read_newton_joint_positions(asset, names: tuple[str, ...]) -> torch.Tensor:
+    import warp as wp
+
+    manager, _ = _native_joint_layout(asset)
+    return wp.to_torch(manager.get_state_0().joint_q)[_native_joint_indices(asset, names, "joint_pos")]
+
+
+def _write_newton_joint_positions(
+    asset, names: tuple[str, ...], positions: torch.Tensor, env_ids: torch.Tensor
+) -> None:
+    import warp as wp
+
+    manager, _ = _native_joint_layout(asset)
+    indices = _native_joint_indices(asset, names, "joint_pos")
+    wp.to_torch(manager.get_state_0().joint_q)[indices[env_ids]] = positions
+    asset.data._reset_pose()
+
+
+def _reset_zero_ankle_rods(asset, env_ids: torch.Tensor) -> None:
+    """Reset the four native ball-joint quaternions/rates for the zero-ankle baseline."""
+    import warp as wp
+
+    names = tuple(f"{side}_ankle_rod_{chain}_joint" for side in ("left", "right") for chain in "ab")
+    manager, _ = _native_joint_layout(asset)
+    q_indices = _native_joint_indices(asset, names, "joint_pos")[env_ids]
+    qd_indices = _native_joint_indices(asset, names, "joint_vel")[env_ids]
+    state = manager.get_state_0()
+    q = wp.to_torch(state.joint_q)
+    qd = wp.to_torch(state.joint_qd)
+    q[q_indices[..., None] + torch.arange(4, device=asset.device)] = torch.tensor(
+        [0.0, 0.0, 0.0, 1.0], device=asset.device, dtype=q.dtype
+    )
+    qd[qd_indices[..., None] + torch.arange(3, device=asset.device)] = 0.0
+    asset.data._reset_pose()
+    asset.data._reset_velocity()
+
+
 def _joint_tensor(asset: Articulation, names: tuple[str, ...], field: str) -> torch.Tensor:
-    if field == "joint_pos" and is_newton_asset(asset):
-        return read_positions(asset, names)
+    if field == "joint_pos":
+        return _read_newton_joint_positions(asset, names)
     ids, _ = asset.find_joints(list(names), preserve_order=True, as_proxy=True)
     return getattr(asset.data, field).torch[:, ids.torch]
 
@@ -85,39 +150,34 @@ def set_articulation_joint_state(
 
     joint_ids = asset.find_joints(list(joint_names), preserve_order=True, as_proxy=True)[0].torch
     reset_rods = False
-    if is_newton_asset(asset):
-        ankle_names = tuple(name for name in VIRTUAL_JOINT_NAMES if "ankle" in name)
-        if all(name in joint_names for name in ankle_names):
-            columns = [joint_names.index(name) for name in ankle_names]
-            if (joint_positions[:, columns].abs() > 1e-6).any() or (joint_velocities[:, columns].abs() > 1e-6).any():
-                raise ValueError("Newton RSI currently supports only zero ankle positions and velocities")
-            for cached in (motor_joint_positions, motor_joint_velocities):
-                if cached is not None and (cached.abs() > 1e-6).any():
-                    raise ValueError("Newton zero-ankle RSI requires zero cached motor states")
-            reset_rods = True
-        write_positions(asset, joint_names, joint_positions, env_ids)
-    else:
-        asset.write_joint_position_to_sim_index(position=joint_positions, joint_ids=joint_ids, env_ids=env_ids)
-    asset.write_joint_velocity_to_sim_index(velocity=joint_velocities, joint_ids=joint_ids, env_ids=env_ids)
+    ankle_names = tuple(name for name in VIRTUAL_JOINT_NAMES if "ankle" in name)
+    if all(name in joint_names for name in ankle_names):
+        columns = [joint_names.index(name) for name in ankle_names]
+        if (joint_positions[:, columns].abs() > 1e-6).any() or (joint_velocities[:, columns].abs() > 1e-6).any():
+            raise ValueError("Newton RSI currently supports only zero ankle positions and velocities")
+        for cached in (motor_joint_positions, motor_joint_velocities):
+            if cached is not None and (cached.abs() > 1e-6).any():
+                raise ValueError("Newton zero-ankle RSI requires zero cached motor states")
+        reset_rods = True
 
-    if motor_joint_positions is not None or motor_joint_velocities is not None:
-        if motor_joint_positions is None or motor_joint_velocities is None:
-            raise ValueError("Cached motor joint positions and velocities must be supplied together")
+    if (motor_joint_positions is None) != (motor_joint_velocities is None):
+        raise ValueError("Cached motor joint positions and velocities must be supplied together")
+    if motor_joint_positions is not None:
         expected_shape = (len(env_ids), len(MOTOR_JOINT_NAMES))
         if motor_joint_positions.shape != expected_shape or motor_joint_velocities.shape != expected_shape:
             raise ValueError(f"Cached motor joint state tensors must have shape {expected_shape}")
+
+    _write_newton_joint_positions(asset, joint_names, joint_positions, env_ids)
+    asset.write_joint_velocity_to_sim_index(velocity=joint_velocities, joint_ids=joint_ids, env_ids=env_ids)
+
+    if motor_joint_positions is not None or motor_joint_velocities is not None:
+        _write_newton_joint_positions(asset, MOTOR_JOINT_NAMES, motor_joint_positions, env_ids)
         motor_joint_ids = asset.find_joints(list(MOTOR_JOINT_NAMES), preserve_order=True, as_proxy=True)[0].torch
-        if is_newton_asset(asset):
-            write_positions(asset, MOTOR_JOINT_NAMES, motor_joint_positions, env_ids)
-        else:
-            asset.write_joint_position_to_sim_index(
-                position=motor_joint_positions, joint_ids=motor_joint_ids, env_ids=env_ids
-            )
         asset.write_joint_velocity_to_sim_index(
             velocity=motor_joint_velocities, joint_ids=motor_joint_ids, env_ids=env_ids
         )
         if reset_rods:
-            reset_zero_ankle_rods(asset, env_ids)
+            _reset_zero_ankle_rods(asset, env_ids)
         return
 
     name_to_column = {name: index for index, name in enumerate(joint_names)}
@@ -146,17 +206,12 @@ def set_articulation_joint_state(
 
     if motor_names:
         motor_joint_ids = asset.find_joints(motor_names, preserve_order=True, as_proxy=True)[0].torch
-        if is_newton_asset(asset):
-            write_positions(asset, motor_names, torch.cat(motor_positions, dim=-1), env_ids)
-        else:
-            asset.write_joint_position_to_sim_index(
-                position=torch.cat(motor_positions, dim=-1), joint_ids=motor_joint_ids, env_ids=env_ids
-            )
+        _write_newton_joint_positions(asset, motor_names, torch.cat(motor_positions, dim=-1), env_ids)
         asset.write_joint_velocity_to_sim_index(
             velocity=torch.cat(motor_velocities, dim=-1), joint_ids=motor_joint_ids, env_ids=env_ids
         )
     if reset_rods:
-        reset_zero_ankle_rods(asset, env_ids)
+        _reset_zero_ankle_rods(asset, env_ids)
 
 
 def set_validate(motion_dataset) -> torch.Tensor:
@@ -206,8 +261,8 @@ def set_validate(motion_dataset) -> torch.Tensor:
 def parallel_virtual_joint_pos(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
     """Return the 12-DOF virtual serial position contract."""
     asset: Articulation = env.scene[asset_cfg.name]
-    # PhysX already solves the loop: passive serial hinges are the physical
-    # virtual coordinates, without a second numerical FK solve or branch choice.
+    # Read the model's passive serial hinges directly; do not introduce another
+    # numerical FK solve or assembly-branch choice for these coordinates.
     return _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_pos")
 
 

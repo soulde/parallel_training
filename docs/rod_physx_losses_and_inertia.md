@@ -27,9 +27,15 @@ inertia or collision geometry was changed by the passive-loss fix.
 
 ## Passive-loss implementation
 
+The following records the former PhysX experiment only. The project has since
+selected Newton/MJWarp as its training backend; `parallel_usd.py` and its
+PhysX-only USD post-processing path have been removed. Newton imports MJCF
+directly, so these PhysX loss edits are not part of the current training path.
+
 Converted spherical joints preserve `mjc:damping=0.0001` and
 `mjc:frictionloss=0.001` but did not author corresponding PhysX losses.
-`parallel_usd.py` now restores losses on the four rod-to-rocker ball joints:
+The former `parallel_usd.py` implementation restored losses on the four
+rod-to-rocker ball joints:
 
 - Runtimes with `PhysxJointAxisAPI` use static/dynamic friction effort of
   0.001 N·m and viscous friction of 0.0001 N·m·s/rad on rotX, rotY, and rotZ.

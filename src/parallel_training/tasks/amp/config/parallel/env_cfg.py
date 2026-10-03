@@ -20,14 +20,14 @@ from isaaclab.terrains import TerrainImporterCfg
 from isaaclab.terrains.config.rough import ROUGH_TERRAINS_CFG
 from isaaclab.utils import configclass
 from isaaclab.utils.noise import UniformNoiseCfg as Unoise
-from isaaclab_physx.physics import PhysxCfg
+from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
 import isaaclab_tasks.core.velocity.mdp as velocity_mdp
 
-from parallel_training.assets.parallel import PARALLEL_ROBOT_CFG
+from parallel_training.assets.parallel import PARALLEL_NEWTON_ROBOT_CFG
 
 from ... import mdp
-from ...mdp.parallel_interface import DIRECT_JOINT_NAMES, MOTOR_JOINT_NAMES, VIRTUAL_JOINT_NAMES
+from ...mdp.parallel_interface import DIRECT_JOINT_NAMES, MOTOR_JOINT_NAMES, VIRTUAL_JOINT_NAMES, _joint_tensor
 
 # Policy-only uniform noise half-widths, before observation scaling.
 # Approximate estimation error; these are not measured Newton solver residuals.
@@ -41,6 +41,19 @@ JOINT_POSITION_NOISE = torch.tensor(
         for name in VIRTUAL_JOINT_NAMES
     ]
 )
+
+
+def serializable_uniform_noise(data, cfg):
+    low = torch.as_tensor(cfg.n_min, device=data.device, dtype=data.dtype)
+    high = torch.as_tensor(cfg.n_max, device=data.device, dtype=data.dtype)
+    return data + torch.rand_like(data) * (high - low) + low
+
+
+def newton_joint_pos_limits(env, asset_cfg):
+    asset = env.scene[asset_cfg.name]
+    pos = _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_pos")
+    limits = asset.data.soft_joint_pos_limits.torch[:, asset_cfg.joint_ids]
+    return ((limits[..., 0] - pos).clamp_min(0) + (pos - limits[..., 1]).clamp_min(0)).sum(dim=-1)
 JOINT_VELOCITY_NOISE = torch.tensor(
     [
         VIRTUAL_ANKLE_VELOCITY_NOISE_RAD_S if "ankle" in name else DIRECT_JOINT_VELOCITY_NOISE_RAD_S
@@ -62,7 +75,7 @@ class ParallelAMPSceneCfg(InteractiveSceneCfg):
             dynamic_friction=1.0,
         ),
     )
-    robot: ArticulationCfg = PARALLEL_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    robot: ArticulationCfg = PARALLEL_NEWTON_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
     contact_forces = ContactSensorCfg(
         prim_path="{ENV_REGEX_NS}/Robot/.*", history_length=3, track_air_time=True, force_threshold=10.0
     )
@@ -304,13 +317,22 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
     events: ParallelAMPEventsCfg = ParallelAMPEventsCfg()
     rewards: ParallelAMPRewardsCfg = ParallelAMPRewardsCfg()
     terminations: ParallelAMPTerminationsCfg = ParallelAMPTerminationsCfg()
-    sim: SimulationCfg = SimulationCfg(dt=1 / 200, physics=PhysxCfg())
+    sim: SimulationCfg = SimulationCfg(
+        dt=0.005, physics=NewtonCfg(solver_cfg=MJWarpSolverCfg(iterations=32, integrator="implicitfast"))
+    )
 
     def __post_init__(self):
         self.decimation = 4
         self.episode_length_s = 20.0
         self.sim.render_interval = self.decimation
         self.compute_final_obs = True
+        self.commands.base_velocity.debug_vis = False
+        self.rewards.joint_pos_limits.func = newton_joint_pos_limits
+        for name in ("joint_pos", "joint_vel"):
+            noise = getattr(self.observations.policy, name).noise
+            noise.n_min = noise.n_min.tolist()
+            noise.n_max = noise.n_max.tolist()
+            noise.func = serializable_uniform_noise
 
 
 @configclass

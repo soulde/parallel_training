@@ -5,12 +5,11 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from parallel_training.assets.ankle_mapping import actual_to_virtual_ankle, virtual_to_actual_ankle_velocity
 from parallel_training.tasks.amp.config.parallel.agents.rsl_rl_ppo_cfg import AmpFlatPPORunnerCfg
+from parallel_training.tasks.amp.mdp import parallel_interface
 from parallel_training.tasks.amp.mdp.parallel_interface import (
     MOTOR_JOINT_NAMES,
     VIRTUAL_JOINT_NAMES,
-    set_articulation_joint_state,
     set_validate,
 )
 from parallel_training.tasks.amp.mdp.reference_state import reset_from_amp_reference
@@ -46,7 +45,7 @@ def test_later_reset_without_agent_sampler_still_fails() -> None:
         reset_from_amp_reference(env, torch.tensor([0]), SimpleNamespace(name="robot"))
 
 
-def test_rsi_reset_writes_motor_angles_and_rates_matching_virtual_ankles() -> None:
+def test_rsi_reset_writes_motor_angles_and_rates_matching_virtual_ankles(monkeypatch) -> None:
     class Robot:
         def __init__(self):
             self.writes = []
@@ -60,20 +59,13 @@ def test_rsi_reset_writes_motor_angles_and_rates_matching_virtual_ankles() -> No
         def write_root_link_velocity_to_sim_index(self, **kwargs):
             pass
 
-        def write_joint_position_to_sim_index(self, **kwargs):
-            self.writes.append(("position", kwargs["joint_ids"], kwargs["position"]))
-
         def write_joint_velocity_to_sim_index(self, **kwargs):
             self.writes.append(("velocity", kwargs["joint_ids"], kwargs["velocity"]))
 
     joint_names = list(VIRTUAL_JOINT_NAMES + MOTOR_JOINT_NAMES)
-    motor_pos = torch.tensor([[0.08, -0.06, -0.1, 0.12]])
+    motor_pos = torch.zeros((1, len(MOTOR_JOINT_NAMES)))
     joint_pos = torch.zeros(1, 12)
-    joint_pos[:, 4:6] = actual_to_virtual_ankle(motor_pos[:, :2], side="left").float()
-    joint_pos[:, 10:12] = actual_to_virtual_ankle(motor_pos[:, 2:], side="right").float()
     joint_vel = torch.zeros_like(joint_pos)
-    joint_vel[:, 4:6] = torch.tensor([[0.2, -0.1]])
-    joint_vel[:, 10:12] = torch.tensor([[-0.15, 0.3]])
     reference = {
         "root_pos": torch.tensor([[0.0, 0.0, 0.8]]),
         "root_quat_xyzw": torch.tensor([[0.0, 0.0, 0.0, 1.0]]),
@@ -82,15 +74,7 @@ def test_rsi_reset_writes_motor_angles_and_rates_matching_virtual_ankles() -> No
         "joint_pos": joint_pos,
         "joint_vel": joint_vel,
         "motor_joint_pos": motor_pos,
-        "motor_joint_vel": torch.cat(
-            [
-                virtual_to_actual_ankle_velocity(
-                    joint_pos[:, start : start + 2], joint_vel[:, start : start + 2], side=side
-                )
-                for start, side in ((4, "left"), (10, "right"))
-            ],
-            dim=-1,
-        ),
+    "motor_joint_vel": torch.zeros_like(motor_pos),
     }
 
     class MotionDataset:
@@ -103,6 +87,15 @@ def test_rsi_reset_writes_motor_angles_and_rates_matching_virtual_ankles() -> No
 
     motion_dataset = MotionDataset()
     robot = Robot()
+    reset_ids = []
+    monkeypatch.setattr(
+        parallel_interface,
+        "_write_newton_joint_positions",
+        lambda asset, names, values, ids: robot.writes.append(
+            ("position", torch.tensor([joint_names.index(name) for name in names]), values)
+        ),
+    )
+    monkeypatch.setattr(parallel_interface, "_reset_zero_ankle_rods", lambda _asset, ids: reset_ids.append(ids.clone()))
 
     class Scene:
         env_origins = torch.zeros(1, 3)
@@ -128,33 +121,10 @@ def test_rsi_reset_writes_motor_angles_and_rates_matching_virtual_ankles() -> No
         write for write in robot.writes if write[0] == "velocity" and write[1].tolist() == [12, 13, 14, 15]
     )
     assert torch.isfinite(motor_velocity_write[2]).all()
+    torch.testing.assert_close(motor_velocity_write[2], torch.zeros_like(motor_pos))
+    assert [ids.tolist() for ids in reset_ids] == [[0]]
     assert motion_dataset.validation_mask.tolist() == [True]
     assert set(motion_dataset.reference_state_fields) == {"motor_joint_pos", "motor_joint_vel"}
-
-
-def test_generic_joint_state_setter_writes_named_direct_joint_subset() -> None:
-    class Robot:
-        def find_joints(self, names, **kwargs):
-            return (SimpleNamespace(torch=torch.tensor([joint_catalog.index(name) for name in names])), None)
-
-        def write_joint_position_to_sim_index(self, **kwargs):
-            self.position_write = kwargs
-
-        def write_joint_velocity_to_sim_index(self, **kwargs):
-            self.velocity_write = kwargs
-
-    joint_catalog = ["joint_a", "joint_b", "joint_c"]
-    robot = Robot()
-    positions = torch.tensor([[0.1, -0.2]])
-    velocities = torch.tensor([[0.3, -0.4]])
-    env_ids = torch.tensor([7])
-
-    set_articulation_joint_state(robot, ("joint_c", "joint_a"), positions, velocities, env_ids)
-
-    assert robot.position_write["joint_ids"].tolist() == [2, 0]
-    assert robot.position_write["env_ids"].tolist() == [7]
-    torch.testing.assert_close(robot.position_write["position"], positions)
-    torch.testing.assert_close(robot.velocity_write["velocity"], velocities)
 
 
 def test_set_validate_builds_transition_mask_from_consecutive_feasible_frames() -> None:

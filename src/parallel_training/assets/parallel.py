@@ -1,12 +1,10 @@
-"""Isaac Lab asset configuration for the X-Pang parallel-ankle humanoid."""
+"""Newton/MJWarp robot asset configuration for the X-Pang humanoid."""
 
 from pathlib import Path
 
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import DCMotorCfg
 from isaaclab.assets import ArticulationCfg
-
-from parallel_training.assets.parallel_usd import spawn_parallel_mjcf
 
 ASSET_ROOT = Path(__file__).resolve().parent / "data"
 MJCF_PATH = ASSET_ROOT / "mjcf" / "xpang_urdf_aligned.xml"
@@ -26,9 +24,8 @@ PARALLEL_ROBOT_JOINT_NAMES = (
     "right_ankle_roll_joint",
 )
 
-PARALLEL_ROBOT_CFG = ArticulationCfg(
+PARALLEL_NEWTON_ROBOT_CFG = ArticulationCfg(
     spawn=sim_utils.MjcfFileCfg(
-        func=spawn_parallel_mjcf,
         asset_path=str(MJCF_PATH),
         fix_base=False,
         merge_mesh=False,
@@ -37,28 +34,11 @@ PARALLEL_ROBOT_CFG = ArticulationCfg(
         import_physics_scene=False,
         run_asset_transformer=False,
         run_multi_physics_conversion=True,
-        articulation_props=sim_utils.ArticulationRootPropertiesCfg(
-            solver_position_iteration_count=100,
-            solver_velocity_iteration_count=1,
-        ),
+        articulation_props=None,
     ),
     init_state=ArticulationCfg.InitialStateCfg(
         pos=(0.0, 0.0, 0.82),
-        joint_pos={
-            "left_hip_pitch_joint": 0.0,
-            "left_hip_roll_joint": 0.0,
-            "left_hip_yaw_joint": 0.0,
-            "left_knee_joint": 0.45,
-            "left_ankle_pitch_joint": 0.0,
-            "left_ankle_roll_joint": 0.0,
-            "right_hip_pitch_joint": 0.0,
-            "right_hip_roll_joint": 0.0,
-            "right_hip_yaw_joint": 0.0,
-            "right_knee_joint": 0.45,
-            "right_ankle_pitch_joint": 0.0,
-            "right_ankle_roll_joint": 0.0,
-            ".*ankle_rocker_[ab]_joint": 0.0,
-        },
+        joint_pos={".*": 0.0},
         joint_vel={".*": 0.0},
     ),
     soft_joint_pos_limit_factor=0.9,
