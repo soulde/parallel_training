@@ -97,6 +97,7 @@ env ACCEPT_EULA=Y OMNI_KIT_ACCEPT_EULA=YES \
     "$LAUNCHER" smoke --motion-dir "motion data" --rsi-motion-dir "rsi data" --output-dir "output files" --uid 2301 --gid 3402
 [[ -d "$TMP_DIR/output files" ]] || fail "output directory was not created"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=2301:3402"
+assert_contains "$(<"$DOCKER_LOG")" "ARG=OMNI_KIT_ACCEPT_EULA=YES"
 assert_contains "$(<"$DOCKER_LOG")" "ACCEPT_EULA=Y"
 assert_contains "$(<"$DOCKER_LOG")" "OMNI_KIT_ACCEPT_EULA=YES"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=run"
@@ -121,10 +122,11 @@ assert_contains "$(<"$DOCKER_LOG")" "ARG=--max_iterations"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=PARALLEL_AMP_MOTION_DIR=/motion"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=PARALLEL_AMP_RSI_MOTION_DIR=/rsi_motion"
 rm -f "$DOCKER_LOG"
-env ACCEPT_EULA=Y HOME="$TMP_DIR/home" PATH="$STUB_BIN:$PATH" DOCKER_STUB_LOG="$DOCKER_LOG" \
+env -u OMNI_KIT_ACCEPT_EULA ACCEPT_EULA=Y HOME="$TMP_DIR/home" PATH="$STUB_BIN:$PATH" DOCKER_STUB_LOG="$DOCKER_LOG" \
     "$LAUNCHER" train --motion-dir "$TMP_DIR/motion data" --rsi-motion-dir "$TMP_DIR/rsi data" \
     --output-dir "$TMP_DIR/train output" -- --num_envs 7
 assert_contains "$(<"$DOCKER_LOG")" "ARG=$(id -u):$(id -g)"
+assert_contains "$(<"$DOCKER_LOG")" "ARG=OMNI_KIT_ACCEPT_EULA=YES"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=--num_envs"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=7"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=$TMP_DIR/motion data:/motion:ro"

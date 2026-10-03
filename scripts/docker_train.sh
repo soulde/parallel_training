@@ -129,9 +129,8 @@ case "$command_name" in
             --volume "$rsl_rl_dir:/opt/rsl_rl:ro"
             --volume "$output_dir:/workspace/parallel_training/logs:rw"
         )
-        if [[ -n "${OMNI_KIT_ACCEPT_EULA:-}" ]]; then
-            docker_args+=(--env "OMNI_KIT_ACCEPT_EULA=$OMNI_KIT_ACCEPT_EULA")
-        fi
+        # ACCEPT_EULA=Y above is the explicit consent for both NVIDIA launchers.
+        docker_args+=(--env "OMNI_KIT_ACCEPT_EULA=${OMNI_KIT_ACCEPT_EULA:-YES}")
         if [[ -n "$rsi_motion_dir" ]]; then
             docker_args+=(
                 --env "PARALLEL_AMP_RSI_MOTION_DIR=/rsi_motion"

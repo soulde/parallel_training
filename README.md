@@ -8,7 +8,7 @@ The registered tasks are:
 - `ParallelTraining-Amp-Parallel-Rough`
 - `ParallelTraining-Velocity-Parallel`
 
-The AMP task uses the MJCF model in `src/parallel_training/assets/data/mjcf/` so PhysX imports the
+The AMP task uses the MJCF model in `src/parallel_training/assets/data/mjcf/` so Newton/MJWarp imports the
 four ankle loop constraints. Policy actions and observations stay in a 12-DOF serial contract; the
 two rocker motor torques are produced by the virtual-to-real transpose map in
 `tasks/amp/mdp/parallel_interface.py`.
@@ -31,7 +31,7 @@ For Isaac Lab 3.0 Early Access, install this project into the EA environment so 
 
 ```bash
 uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps \
-  'rsl-rl-lib @ git+https://github.com/soulde/rsl_rl.git@d5383ef07c09272ba17abe20a2f283c76b7afe38'
+  'rsl-rl-lib @ git+https://github.com/soulde/rsl_rl.git@964dfcae803485cbd7f10d67e7752843ebc7ebaf'
 uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps -e .
 ```
 
@@ -114,9 +114,9 @@ commit pinned in `pyproject.toml`, then reuses a clean matching `~/rsl_rl` check
 that commit over HTTPS into `${XDG_CACHE_HOME:-~/.cache}/parallel_training/rsl_rl/<commit>`. A host-side lock protects
 first-time setup so concurrent launches share one checkout. The source is bind-mounted read-only into each container;
 each container installs it without dependencies into its own writable temporary target so both Python imports and
-Isaac Lab's distribution-version check work. The entrypoint also puts the image's matching `omni.usd.libs` Python
-modules and shared libraries first on the runtime search paths, avoiding a mismatch between Kit's USD 25.11 extensions
-and the older USD modules otherwise found by the bundled Python. No SSH login or agent is used.
+Isaac Lab's distribution-version check work. The image installs the standalone MJCF importer and registers its
+schema paths before USD initialization. Newton uses the standalone `usd-exchange` runtime; the entrypoint does not
+inject Kit USD modules or shared libraries. No SSH login or agent is used.
 
 Build the image with Docker Buildx:
 
@@ -127,6 +127,26 @@ scripts/docker_train.sh build
 The image includes this task package and its registration, so no host Isaac Lab source checkout or runtime project
 mount is needed. Only the pinned `rsl_rl` checkout, motion data, and outputs are mounted at runtime; source and motion
 mounts are read-only.
+
+On another Linux NVIDIA host, clone this repository's `develop` branch, build the image, and provide your motion
+directory. No host Python environment, Isaac Lab checkout, `.env` file, or fixed host username is required.
+The launcher defaults to the current user's UID/GID; the output directory must be writable by that user. Private
+repository access is handled by host Git credentials, not by container SSH. `ACCEPT_EULA=Y` also supplies
+`OMNI_KIT_ACCEPT_EULA=YES` unless explicitly overridden.
+
+Transfer the **training-compatible NPZ** directory as well as the repository: canonical `joint_names`, `joint_pos`,
+and `joint_vel` must describe the 12 virtual joints, and body arrays must include the toe marker entries expected by
+AMP. Raw retargeting exports with actual motor joints in those canonical fields are not directly interchangeable.
+Data and checkpoints are intentionally excluded from the image and Git. For full expert RSI, omit
+`--rsi-motion-dir` so AMP and RSI use the same validated motion directory.
+
+```bash
+scripts/docker_train.sh build
+bash tests/test_docker_usd_schema.sh
+ACCEPT_EULA=Y scripts/docker_train.sh smoke --motion-dir ../motions/parallel_npz --output-dir ./runs/smoke
+ACCEPT_EULA=Y scripts/docker_train.sh train --motion-dir ../motions/parallel_npz --output-dir ./runs/4096x100 \
+  -- --num_envs 4096 --max_iterations 100 --seed 42 --device cuda:0
+```
 
 Run the minimal GPU smoke before training. Provide a motion directory available on the Docker host and a new output
 directory; motion files are mounted read-only, while logs and checkpoints are written to the host output directory:
