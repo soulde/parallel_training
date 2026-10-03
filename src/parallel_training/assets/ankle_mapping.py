@@ -142,6 +142,55 @@ def actual_to_virtual_ankle(actual_position, *, side="left", initial_position=No
     return q
 
 
+def try_virtual_to_actual_ankle(
+    virtual_position, *, side="left", initial_position=None, max_iterations=30, tolerance=1e-7
+):
+    """Return rocker positions and a per-pose mask indicating successful inverse kinematics."""
+    original_shape = virtual_position.shape[:-1]
+    q = virtual_position.reshape(-1, 2)
+    m = torch.zeros_like(q) if initial_position is None else initial_position.reshape(-1, 2).clone()
+    g = ankle_geometry(side, str(virtual_position.device), virtual_position.dtype)
+    limits = g["motor_limits_rad"]
+    valid = torch.isfinite(q).all(dim=-1) & (q >= g["virtual_limits_rad"][:, 0]).all(dim=-1)
+    valid &= (q <= g["virtual_limits_rad"][:, 1]).all(dim=-1)
+    for _ in range(max_iterations):
+        f, fm, _ = ankle_constraint_terms(m, q, side)
+        converged = f.abs().amax(dim=-1) < tolerance
+        active = valid & ~converged
+        if not active.any():
+            break
+        derivative = fm.diagonal(dim1=-2, dim2=-1)
+        solvable = torch.isfinite(derivative).all(dim=-1) & (derivative.abs() > 1e-12).all(dim=-1)
+        valid &= ~active | solvable
+        active &= solvable
+        step = (f[active] / derivative[active]).clamp(-0.15, 0.15)
+        m[active] = (m[active] - step).clamp(limits[:, 0], limits[:, 1])
+    f, _, _ = ankle_constraint_terms(m, q, side)
+    valid &= torch.isfinite(m).all(dim=-1) & torch.isfinite(f).all(dim=-1)
+    valid &= f.abs().amax(dim=-1) < tolerance
+    valid &= (m >= limits[:, 0]).all(dim=-1) & (m <= limits[:, 1]).all(dim=-1)
+    return m.reshape(*original_shape, 2), valid.reshape(original_shape)
+
+
+def virtual_to_actual_ankle(virtual_position, *, side="left", initial_position=None, max_iterations=30, tolerance=1e-7):
+    """Solve rocker positions for a virtual ankle pose on the local assembly branch."""
+    motor_position, valid = try_virtual_to_actual_ankle(
+        virtual_position,
+        side=side,
+        initial_position=initial_position,
+        max_iterations=max_iterations,
+        tolerance=tolerance,
+    )
+    if not valid.all():
+        g = ankle_geometry(side, str(virtual_position.device), virtual_position.dtype)
+        in_limits = (virtual_position >= g["virtual_limits_rad"][:, 0]).all(dim=-1)
+        in_limits &= (virtual_position <= g["virtual_limits_rad"][:, 1]).all(dim=-1)
+        if not in_limits.all():
+            raise ValueError("Virtual ankle position outside MJCF limits")
+        raise RuntimeError("Ankle IK failed: unreachable pose, branch mismatch or singularity")
+    return motor_position
+
+
 def ankle_jacobian(actual_position, virtual_position=None, *, side="left"):
     """J=dq_virtual/dq_motor=-solve(F_virtual,F_motor), shape [...,2,2].
 
@@ -155,8 +204,56 @@ def ankle_jacobian(actual_position, virtual_position=None, *, side="left"):
     return -torch.linalg.solve(fv, fm)
 
 
+def try_ankle_jacobian(actual_position, virtual_position, *, side="left"):
+    """Return the local ankle Jacobian and per-row mask for finite, solvable poses."""
+    if actual_position.shape != virtual_position.shape or actual_position.shape[-1] != 2:
+        raise ValueError("Ankle coordinates must have matching [..., 2] shapes")
+    _, fm, fv = ankle_constraint_terms(actual_position, virtual_position, side)
+    solution, info = torch.linalg.solve_ex(fv, fm, check_errors=False)
+    valid = (info == 0) & torch.isfinite(solution).all(dim=(-2, -1))
+    jacobian = torch.where(valid[..., None, None], -solution, 0.0)
+    return jacobian, valid
+
+
 def actual_to_virtual_ankle_velocity(actual_position, actual_velocity, virtual_position=None, *, side="left"):
     return (ankle_jacobian(actual_position, virtual_position, side=side) @ actual_velocity.unsqueeze(-1)).squeeze(-1)
+
+
+def try_virtual_to_actual_ankle_velocity(virtual_position, virtual_velocity, actual_position=None, *, side="left"):
+    """Return rocker rates and a per-pose mask for finite, nonsingular rate mappings."""
+    if virtual_position.shape != virtual_velocity.shape or virtual_position.shape[-1] != 2:
+        raise ValueError("Virtual ankle position and velocity tensors must have matching [..., 2] shapes")
+    original_shape = virtual_position.shape[:-1]
+    q = virtual_position.reshape(-1, 2)
+    qd = virtual_velocity.reshape(-1, 2)
+    if actual_position is None:
+        motor_position, valid = try_virtual_to_actual_ankle(virtual_position, side=side)
+    else:
+        motor_position = actual_position
+        _, valid = try_virtual_to_actual_ankle(virtual_position, initial_position=actual_position, side=side)
+    motor_position = motor_position.reshape(-1, 2)
+    valid = valid.reshape(-1) & torch.isfinite(qd).all(dim=-1)
+    motor_velocity = torch.zeros_like(qd)
+    active_ids = valid.nonzero(as_tuple=False).squeeze(-1)
+    if active_ids.numel():
+        jacobian, jacobian_valid = try_ankle_jacobian(motor_position[active_ids], q[active_ids], side=side)
+        solution, info = torch.linalg.solve_ex(jacobian, qd[active_ids].unsqueeze(-1), check_errors=False)
+        solution = solution.squeeze(-1)
+        row_valid = jacobian_valid & (info == 0)
+        row_valid &= torch.isfinite(solution).all(dim=-1)
+        valid[active_ids] &= row_valid
+        motor_velocity[active_ids] = torch.where(row_valid[:, None], solution, 0.0)
+    return motor_velocity.reshape(*original_shape, 2), valid.reshape(original_shape)
+
+
+def virtual_to_actual_ankle_velocity(virtual_position, virtual_velocity, actual_position=None, *, side="left"):
+    """Map virtual ankle rates to rocker rates using the inverse local Jacobian."""
+    motor_velocity, valid = try_virtual_to_actual_ankle_velocity(
+        virtual_position, virtual_velocity, actual_position, side=side
+    )
+    if not valid.all():
+        raise RuntimeError("Ankle velocity IK failed: singularity or non-finite rate mapping")
+    return motor_velocity
 
 
 def virtual_to_actual_ankle_torque(virtual_torque, actual_position, virtual_position=None, *, side="left"):

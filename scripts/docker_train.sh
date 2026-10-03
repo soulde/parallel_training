@@ -8,12 +8,13 @@ usage() {
     cat <<'USAGE'
 Usage:
   scripts/docker_train.sh build
-  scripts/docker_train.sh smoke --motion-dir PATH --output-dir PATH [--uid UID] [--gid GID]
-  scripts/docker_train.sh train --motion-dir PATH --output-dir PATH [--uid UID] [--gid GID] [-- TRAIN_ARGS...]
+  scripts/docker_train.sh smoke --motion-dir PATH --output-dir PATH [--rsi-motion-dir PATH] [--uid UID] [--gid GID]
+  scripts/docker_train.sh train --motion-dir PATH --output-dir PATH [--rsi-motion-dir PATH] [--uid UID] [--gid GID] [-- TRAIN_ARGS...]
 
-Build the image using the current SSH agent, run a one-iteration AMP smoke test,
+Build the image, run a one-iteration AMP smoke test,
 or start AMP training. Motion files are mounted read-only and logs/checkpoints
-are written to the selected host output directory.
+are written to the selected host output directory. The pinned rsl_rl checkout
+is prepared on the host and mounted read-only, so multiple containers can share it.
 
 Runtime commands require explicit NVIDIA EULA acceptance:
   ACCEPT_EULA=Y scripts/docker_train.sh smoke --motion-dir PATH --output-dir PATH
@@ -40,11 +41,8 @@ fi
 case "$command_name" in
     build)
         (($# == 0)) || die "build does not accept arguments"
-        [[ -n "${SSH_AUTH_SOCK:-}" && -S "$SSH_AUTH_SOCK" ]] \
-            || die "SSH_AUTH_SOCK is unset or not a socket. Start ssh-agent and add a key with access to soulde/rsl_rl."
         command -v docker >/dev/null 2>&1 || die "docker command was not found"
         exec docker buildx build \
-            --ssh default \
             --load \
             --tag "$IMAGE" \
             --file "$ROOT/docker/Dockerfile" \
@@ -52,6 +50,7 @@ case "$command_name" in
         ;;
     smoke|train)
         motion_dir=""
+        rsi_motion_dir=""
         output_dir=""
         host_uid="$(id -u)"
         host_gid="$(id -g)"
@@ -62,6 +61,11 @@ case "$command_name" in
                 --motion-dir)
                     (($# >= 2)) || die "--motion-dir requires a path"
                     motion_dir="$2"
+                    shift 2
+                    ;;
+                --rsi-motion-dir)
+                    (($# >= 2)) || die "--rsi-motion-dir requires a path"
+                    rsi_motion_dir="$2"
                     shift 2
                     ;;
                 --output-dir)
@@ -98,9 +102,16 @@ case "$command_name" in
         [[ "$host_gid" =~ ^[0-9]+$ ]] || die "GID must be a non-negative integer"
         [[ -d "$motion_dir" ]] || die "motion directory does not exist or is not a directory: $motion_dir"
         motion_dir="$(cd -- "$motion_dir" && pwd -P)"
+        if [[ -n "$rsi_motion_dir" ]]; then
+            [[ -d "$rsi_motion_dir" ]] || die "RSI motion directory does not exist or is not a directory: $rsi_motion_dir"
+            rsi_motion_dir="$(cd -- "$rsi_motion_dir" && pwd -P)"
+        fi
         mkdir -p -- "$output_dir" || die "could not create output directory: $output_dir"
         output_dir="$(cd -- "$output_dir" && pwd -P)"
         command -v docker >/dev/null 2>&1 || die "docker command was not found"
+        if ! rsl_rl_dir="$("$ROOT/scripts/prepare_docker_rsl_rl.sh" "$ROOT")"; then
+            die "could not prepare the pinned rsl_rl source on the host"
+        fi
 
         docker_args=(
             run
@@ -108,17 +119,24 @@ case "$command_name" in
             --gpus all
             --user "$host_uid:$host_gid"
             --workdir /workspace/parallel_training
-            --entrypoint isaaclab
+            --entrypoint /workspace/parallel_training/docker/container_entrypoint.sh
             --env "ACCEPT_EULA=$ACCEPT_EULA"
             --env "PARALLEL_AMP_MOTION_DIR=/motion"
             --env "HOME=/tmp/isaaclab-home"
             --env "XDG_CACHE_HOME=/tmp/isaaclab-home/.cache"
             --env "NVIDIA_DRIVER_CAPABILITIES=all"
             --volume "$motion_dir:/motion:ro"
+            --volume "$rsl_rl_dir:/opt/rsl_rl:ro"
             --volume "$output_dir:/workspace/parallel_training/logs:rw"
         )
         if [[ -n "${OMNI_KIT_ACCEPT_EULA:-}" ]]; then
             docker_args+=(--env "OMNI_KIT_ACCEPT_EULA=$OMNI_KIT_ACCEPT_EULA")
+        fi
+        if [[ -n "$rsi_motion_dir" ]]; then
+            docker_args+=(
+                --env "PARALLEL_AMP_RSI_MOTION_DIR=/rsi_motion"
+                --volume "$rsi_motion_dir:/rsi_motion:ro"
+            )
         fi
         docker_args+=("$IMAGE")
 

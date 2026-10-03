@@ -4,7 +4,7 @@
 
 **Goal:** Train `ParallelTraining-Amp-Parallel-Flat` in a portable headless GPU container based on Isaac Lab 3.0.0-rc1.
 
-**Architecture:** Extend the official Isaac Lab image with the exact locked private `rsl_rl` fork and this task package. A host launcher uses Docker CLI directly, passing the current UID/GID and caller-selected motion/output paths to `docker run`; data is read-only, outputs persist on the host, and the NVIDIA EULA is accepted explicitly at runtime. Do not use Docker Compose.
+**Architecture:** Extend the official Isaac Lab image with this task package. A host helper reuses a clean checkout of the exact locked `rsl_rl` commit or fetches it over HTTPS into a commit-keyed, locked shared cache. Containers bind-mount that checkout read-only and install it without dependencies into a container-local writable target, preserving distribution metadata. A host launcher uses Docker CLI directly, passing the current UID/GID and caller-selected motion/output paths to `docker run`; data is read-only, outputs persist on the host, and the NVIDIA EULA is accepted explicitly at runtime. Do not use Docker Compose or SSH.
 
 **Tech Stack:** Docker BuildKit and CLI, Bash, Isaac Lab CLI, NVIDIA Container Toolkit.
 
@@ -13,19 +13,19 @@
 ## Global Constraints
 
 - Base image: `nvcr.io/nvidia/isaac-lab:3.0.0-rc1`.
-- Install the exact private `soulde/rsl_rl` revision pinned in `pyproject.toml`/`uv.lock` using BuildKit SSH forwarding; never bake credentials into image layers.
+- Use the exact `soulde/rsl_rl` revision pinned in `pyproject.toml`/`uv.lock`; share the read-only host checkout between containers and preserve Python distribution metadata in each container.
 - Default UID/GID to the invoking user's `id -u` and `id -g`; allow runtime overrides without rebuilding.
 - Do not hard-code host-specific absolute paths or include datasets, checkpoints, or outputs in the image/build context.
 - Motion data is mounted read-only; output files must be writable and persist on the host.
 - Require explicit runtime EULA acceptance; run training headless.
-- Host build prerequisite: Docker Engine and Docker Buildx/BuildKit for `buildx --check` and SSH forwarding.
-- Smoke-test only; do not launch a full training run.
+- Host build prerequisite: Docker Engine and Docker Buildx/BuildKit; host Git and `flock` are needed only when the pinned source is not already available as a clean checkout.
+- Run a smoke test, then 4096 environments for 1000 iterations, and merge to `develop` only after success.
 
 ## Review Focus
 
 - Host paths containing spaces or relative paths must resolve to valid Docker volume arguments (launcher argument parsing and canonicalization test in Task 2).
 - Host UID/GID values other than 1000 must own created output files without requiring an `/etc/passwd` entry (Docker run identity test in Task 2 and smoke check in Task 4).
-- Missing SSH-agent access to the private fork must fail the build clearly without placing credentials in layers (Docker build/secret review in Task 1).
+- A missing host checkout must fetch the exact HTTPS-pinned revision once under a lock; multiple launchers must safely reuse it (Task 2 source-preparation tests).
 - Missing EULA acceptance or motion data must fail before training starts with actionable errors (launcher validation test in Task 2).
 - A motion directory must be readable but not writable from the container, and generated outputs must remain visible on the host (Docker volume argument check in Task 2 and smoke check in Task 4).
 
@@ -38,8 +38,8 @@
 - Create: `.dockerignore`
 
 **Interfaces:**
-- Consumes: pinned fork revision from `pyproject.toml` and `uv.lock`; project package metadata from `pyproject.toml`.
-- Produces: image target `parallel-training:isaac-lab-3.0.0-rc1`, containing the task package and locked RSL-RL code in the base image's Isaac Lab Python environment.
+- Consumes: project package metadata from `pyproject.toml`.
+- Produces: image target `parallel-training:isaac-lab-3.0.0-rc1`, containing the task package in the base image's Isaac Lab Python environment.
 
 - [ ] **Step 1: Define Docker build context exclusions**
 
@@ -47,7 +47,7 @@ Add `.dockerignore` entries for `.git`, `.venv`, local `.env*`, logs, datasets/m
 
 - [ ] **Step 2: Add the derived Dockerfile**
 
-Use `nvcr.io/nvidia/isaac-lab:3.0.0-rc1` as `FROM`. Copy the project into a fixed `/workspace/parallel_training` path. Use BuildKit `RUN --mount=type=ssh` to fetch the exact `rsl-rl-lib` revision from the fork, then install it and the project package with the Isaac Lab image's Python using `--no-deps` so the base runtime dependencies are retained. Configure a writable `/tmp`-based home/cache path and environment for headless execution; do not set `ACCEPT_EULA` in the image.
+Use `nvcr.io/nvidia/isaac-lab:3.0.0-rc1` as `FROM`. Copy the project into a fixed `/workspace/parallel_training` path and install this project package with the Isaac Lab image's Python using `--no-deps`. Do not install `rsl_rl` in the image: the host checkout is bind-mounted at runtime and installed into a writable per-container target by the container entrypoint. Configure a writable `/tmp`-based home/cache path and environment for headless execution; do not set `ACCEPT_EULA` in the image.
 
 - [ ] **Step 3: Verify Dockerfile safety and syntax**
 
@@ -73,7 +73,7 @@ git commit -m "feat(docker): add Isaac Lab training image"
 
 - [ ] **Step 1: Write launcher contract tests**
 
-Create shell tests that assert: help lists all three subcommands; missing motion/output arguments and a non-existent motion directory fail; missing explicit `ACCEPT_EULA=Y` fails before Docker invocation; relative paths containing spaces are accepted and canonicalized; output directories are created; default UID/GID come from `id`, with optional overrides honored. Stub `docker` through a temporary `PATH` to assert `docker run` receives the resolved paths, `--gpus all`, UID/GID, read-only motion mount, writable output mount, and expected task command without starting a container.
+Create shell tests that assert: help lists all three subcommands; missing motion/output arguments and a non-existent motion directory fail; missing explicit `ACCEPT_EULA=Y` fails before Docker invocation; relative paths containing spaces are accepted and canonicalized; output directories are created; default UID/GID come from `id`, with optional overrides honored. Stub `docker` through a temporary `PATH` to assert `docker run` receives the resolved paths, `--gpus all`, UID/GID, read-only motion and `rsl_rl` mounts, writable output mount, and expected task command without starting a container. Separately test clean checkout reuse and concurrent, commit-keyed cache preparation.
 
 - [ ] **Step 2: Run launcher tests and verify they fail**
 
@@ -82,11 +82,11 @@ Expected: FAIL because the launcher is not present.
 
 - [ ] **Step 3: Define direct Docker build and run invocations**
 
-No Compose file is used. Confirm the launcher can pass BuildKit SSH forwarding to `docker buildx build --ssh default --load` and launch a headless container with `docker run --rm --gpus all --user UID:GID`. Bind motion data read-only at `/motion`, set `PARALLEL_AMP_MOTION_DIR=/motion`, and bind the caller's output path read-write at `/workspace/parallel_training/logs`. Do not mount host source or private credentials at runtime.
+No Compose file or SSH access is used. The launcher runs `docker buildx build --load` and launches a headless container with `docker run --rm --gpus all --user UID:GID`. Bind motion data read-only at `/motion`, `rsl_rl` read-only at `/opt/rsl_rl`, set `PARALLEL_AMP_MOTION_DIR=/motion`, and bind the caller's output path read-write at `/workspace/parallel_training/logs`.
 
 - [ ] **Step 4: Implement the Bash launcher**
 
-Implement `scripts/docker_train.sh` with `build`, `smoke`, and `train` subcommands. `build` takes no motion/output paths; run `docker buildx build --ssh default --load --tag parallel-training:isaac-lab-3.0.0-rc1 --file docker/Dockerfile .`. The runtime subcommands require `--motion-dir` and `--output-dir`, accept optional `--uid`/`--gid` overrides, and `train` forwards arguments following `--`. Validate EULA acceptance before runtime commands and canonicalize paths (including spaces), create the output directory, and require the motion directory to exist. Run the image with `docker run --rm --gpus all --user "$uid:$gid"`, forwarding runtime EULA variables and mounting motion read-only to `/motion` and outputs read-write to `/workspace/parallel_training/logs`. Smoke must execute `isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Flat --num_envs 1 --max_iterations 1` with a unique smoke run name. Train forwards caller-provided training arguments and never starts implicitly from `build`.
+Implement `scripts/prepare_docker_rsl_rl.sh` to read the URL and full commit from `pyproject.toml`, reuse a clean matching `~/rsl_rl` (or caller-selected checkout), and otherwise fetch into a revision-keyed XDG cache under a `flock` lock. Implement `docker/container_entrypoint.sh` to stage the read-only source in a disposable container-local directory (excluding `.git`, `.venv`, tests, and docs), install it with `/isaac-sim/python.sh -m pip install --no-deps --target` into a per-container writable cache, remove staging files, locate the image's single matching `omni.usd.libs` extension, prepend its Python and shared-library directories (and the rsl_rl target) to their respective search paths, then invoke `/workspace/isaaclab/isaaclab.sh` so the base image configures Kit. This keeps shared host source immutable, preserves metadata per container, and ensures the USD Python modules match Kit's extensions. Implement `scripts/docker_train.sh` with `build`, `smoke`, and `train` subcommands. `build` takes no motion/output paths; run `docker buildx build --load --tag parallel-training:isaac-lab-3.0.0-rc1 --file docker/Dockerfile .`. Runtime subcommands require `--motion-dir` and `--output-dir`, accept optional `--uid`/`--gid` overrides, and `train` forwards arguments following `--`. Validate EULA acceptance before runtime commands and canonicalize paths (including spaces), create the output directory, and require the motion directory to exist. Run the image with `docker run --rm --gpus all --user "$uid:$gid"`, forwarding runtime EULA variables and mounting motion and source read-only and outputs read-write. Smoke runs the Isaac Lab CLI train command for `ParallelTraining-Amp-Parallel-Flat` with one environment and one iteration plus a unique smoke run name. Train forwards caller-provided training arguments and never starts implicitly from `build`.
 
 - [ ] **Step 5: Run launcher contract tests**
 
@@ -109,11 +109,11 @@ git commit -m "feat(docker): add portable train and smoke commands"
 
 **Interfaces:**
 - Consumes: launcher commands from Task 2.
-- Produces: documented prerequisites, private-fork BuildKit SSH setup, EULA acceptance, path/UID behavior, smoke invocation, training invocation, and troubleshooting guidance.
+- Produces: documented prerequisites, pinned-source HTTPS preparation and sharing, EULA acceptance, path/UID behavior, smoke invocation, training invocation, and troubleshooting guidance.
 
 - [ ] **Step 1: Document prerequisites and commands**
 
-Add a focused Docker section with Docker Buildx/BuildKit, NVIDIA Container Toolkit/NGC prerequisites, SSH-agent setup for the private fork, explicit `ACCEPT_EULA=Y`, examples passing motion/output paths and forwarded training arguments, smoke before training, and confirmation that those paths persist on the host. Explain automatic UID/GID detection and overrides. State that the launcher uses Docker CLI directly and requires no Compose file. Do not include this host's absolute paths or suggest mounting a developer-specific Isaac Lab checkout.
+Add a focused Docker section with Docker Buildx/BuildKit, NVIDIA Container Toolkit/NGC prerequisites, host HTTPS access to the pinned fork, explicit `ACCEPT_EULA=Y`, examples passing motion/output paths and forwarded training arguments, smoke before training, and confirmation that those paths persist on the host. Explain shared commit-keyed source caching, read-only source mounts, automatic UID/GID detection and overrides. State that the launcher uses Docker CLI directly and requires no Compose file or SSH. Do not include this host's absolute paths or suggest mounting a developer-specific Isaac Lab checkout.
 
 - [ ] **Step 2: Verify documentation examples against launcher help**
 
@@ -141,11 +141,11 @@ git commit -m "docs: explain portable Docker training workflow"
 
 - [ ] **Step 1: Check host resources and external prerequisites**
 
-Before build/smoke, inspect `nvidia-smi`, `free -h`, `pueue status`, Docker availability, Docker Buildx/BuildKit, and NVIDIA Container Toolkit. Do not start GPU work if another GPU-heavy job is running; do not stop or alter existing jobs. Confirm NGC access, an available SSH agent with private-fork access, EULA acceptance, and a compatible motion directory.
+Before build/smoke/training, inspect `nvidia-smi`, `free -h`, `pueue status`, Docker availability, Docker Buildx/BuildKit, and NVIDIA Container Toolkit. Do not start GPU work if another GPU-heavy job is running; do not stop or alter existing jobs. Confirm NGC and host HTTPS access, reuse or prepare the exact pinned source, EULA acceptance, and a compatible motion directory.
 
 - [ ] **Step 2: Build the derived image**
 
-Run the documented launcher build command with the user's SSH agent. Expected: build completes from the pinned dependencies and no secrets/data/output enter the image.
+Run the documented launcher build command without SSH. Expected: build completes and no source checkout, credentials, data, or outputs enter the image.
 
 - [ ] **Step 3: Run the one-environment AMP smoke test**
 
@@ -155,6 +155,6 @@ Run the documented smoke command with the compatible motion directory and a new 
 
 Check the created output ownership against the invoking UID/GID, inspect the exact container command/log path, run `git status --short --branch`, and confirm no dataset, checkpoint, or generated log was added to the repository.
 
-- [ ] **Step 5: Commit any narrowly scoped verification fix**
+- [ ] **Step 5: Run the requested training and merge**
 
-If fixes were necessary, rerun the owning task's tests and commit only those files with a focused message. Otherwise, make no extra commit.
+After smoke succeeds and fresh resource checks show the GPU is available, submit 4096 environments for 1000 iterations to Pueue with a unique output directory. Verify the stored command, initial startup log, and final exit/checkpoint. If successful, run the project suite on the feature branch, commit any focused fixes, merge locally into `develop`, and rerun the suite on the merged result. Never retry unchanged after OOM or terminate unrelated jobs.

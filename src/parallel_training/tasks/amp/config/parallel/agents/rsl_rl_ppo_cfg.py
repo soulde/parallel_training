@@ -13,6 +13,7 @@ from parallel_training.tasks.amp.mdp.parallel_interface import VIRTUAL_JOINT_NAM
 class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     class_name = "rsl_rl.algorithms:AMP"
     motion_dir: str = os.environ.get("PARALLEL_AMP_MOTION_DIR", "")
+    rsi_motion_dir: str = os.environ.get("PARALLEL_AMP_RSI_MOTION_DIR", "")
     motion_dataset_format: str = "beyondmimic"
     joint_names: list[str] = list(VIRTUAL_JOINT_NAMES)
     key_body_names: list[str] = ["left_toe", "right_toe", "left_ankle_roll_link", "right_ankle_roll_link"]

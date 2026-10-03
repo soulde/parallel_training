@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mujoco model="xpang_urdf_aligned">
-  <compiler angle="radian" autolimits="true" balanceinertia="true" boundinertia="1e-6" />
+  <compiler angle="radian" autolimits="true" balanceinertia="true" boundinertia="1e-9" />
   <default>
     <geom contype="0" conaffinity="0" />
   </default>
@@ -90,7 +90,7 @@
                   <site name="left_chain_b_b_site" type="sphere" pos="-0.0401198322 0.0324275613 0.0000000537" size="0.003" rgba="0.2 0.8 1 0" group="3" quat="-0.000469771490661993 0.707106615664987 0.000469822887249978 0.707106634577848" />
                   <geom name="left_ankle_roll_link_mesh" type="mesh" mesh="left_ankle_roll_link" pos="-0.4767154587 -0.0597837796 0.3865497387" group="1" quat="-0.707106755494118 0.707106806878975 4.03070318113577e-08 -2.41309797600345e-09" />
                   <geom name="left_ankle_roll_link_collision_1" type="box" pos="0.00991336265 -1.5916422e-05 -0.0349999189" size="0.09 0.01 0.044" quat="-0.707106755 0.707106807 4.03070318e-08 -2.41309798e-09" contype="1" conaffinity="1" density="0" friction="1 0.005 0.0001" group="3" />
-                  <body name="left_toe" pos="0.0953949691412 -0.000141686885686 -0.0279999870953" quat="1 0 0 0" />
+                  <site name="left_toe" pos="0.0953949691412 -0.000141686885686 -0.0279999870953" quat="1 0 0 0" type="sphere" size="0.003" group="3" />
                 </body>
                 <geom name="left_ankle_pitch_link_collision_1" type="box" pos="-7.66666606e-05 -1.92621737e-05 6.77791988e-08" size="0.0175571548 0.00675 0.0175571583" quat="0.707106807 0.707106755 -3.53022349e-09 1.54167805e-08" contype="1" conaffinity="1" density="0" friction="1 0.005 0.0001" group="3" />
               </body>
@@ -159,7 +159,7 @@
                   <site name="right_chain_b_b_site" type="sphere" pos="-0.0401198282 -0.032427561 0.0000000569" size="0.003" rgba="0.2 0.8 1 0" group="3" quat="0.000469771300788888 0.707106615665213 -0.000469823077176621 0.707106634577622" />
                   <geom name="right_ankle_roll_link_mesh" type="mesh" mesh="right_ankle_roll_link" pos="-0.4767154547 0.0597837797 0.386549742" quat="0.707106755304606 0.707106807068487 -4.03068876466463e-08 -2.41322498112915e-09" group="1" />
                   <geom name="right_ankle_roll_link_collision_1" type="box" pos="0.00991336265 0 -0.0349999189" size="0.09 0.01 0.044" quat="0.707106755 0.707106807 -4.03068876e-08 -2.41322498e-09" contype="1" conaffinity="1" density="0" friction="1 0.005 0.0001" group="3" />
-                  <body name="right_toe" pos="0.0950258106393 -0.000106952088148 -0.0280000006698" quat="1 0 0 0" />
+                  <site name="right_toe" pos="0.0950258106393 -0.000106952088148 -0.0280000006698" quat="1 0 0 0" type="sphere" size="0.003" group="3" />
                 </body>
                 <geom name="right_ankle_pitch_link_collision_1" type="box" pos="-7.66666606e-05 1.92621737e-05 6.77791988e-08" size="0.0175571548 0.00675 0.0175571583" quat="0.707106755 0.707106807 -1.54167076e-08 3.53009621e-09" contype="1" conaffinity="1" density="0" friction="1 0.005 0.0001" group="3" />
               </body>

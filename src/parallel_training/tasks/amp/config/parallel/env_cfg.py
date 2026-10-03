@@ -118,11 +118,10 @@ class ParallelAMPObservationsCfg:
             params={
                 "asset_cfg": SceneEntityCfg("robot"),
                 "key_body_names": (
-                    "left_toe",
-                    "right_toe",
                     "left_ankle_roll_link",
                     "right_ankle_roll_link",
                 ),
+                "marker_site_names": ("left_toe", "right_toe"),
             },
         )
 

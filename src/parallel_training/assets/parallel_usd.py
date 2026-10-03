@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -13,7 +14,6 @@ if TYPE_CHECKING:
 
 _SIDES = ("left", "right")
 _CHAINS = ("a", "b")
-
 
 @dataclass(frozen=True)
 class _ChainEdit:
@@ -112,7 +112,47 @@ def _local_anchor(cache: UsdGeom.XformCache, site: Usd.Prim, body: Usd.Prim) -> 
     return Gf.Vec3f(point)
 
 
-def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
+def _apply_rod_joint_losses(joint: UsdPhysics.SphericalJoint, *, use_axis_friction: bool = True) -> None:
+    """Restore imported MJCF passive losses using PhysX's per-axis torque units.
+
+    MJCF damping is torque per radian/second; USD angular viscous friction is
+    torque per degree/second. Legacy physxJoint:jointFriction is dimensionless
+    and cannot represent MJCF's frictionloss torque.
+    """
+    from pxr import Sdf, UsdPhysics  # noqa: PLC0415
+
+    prim = joint.GetPrim()
+    damping = prim.GetAttribute("mjc:damping").Get() or 0.0
+    friction = prim.GetAttribute("mjc:frictionloss").Get() or 0.0
+    if not math.isfinite(damping) or not math.isfinite(friction) or min(damping, friction) < 0:
+        raise ValueError(f"Invalid passive losses on {prim.GetPath()}: damping={damping}, friction={friction}")
+    if not use_axis_friction:
+        # Kit versions without PhysxJointAxisAPI only expose load-dependent,
+        # dimensionless joint friction. This independent coefficient is an
+        # approximation, not a unit conversion of MJCF frictionloss (N*m).
+        prim.AddAppliedSchema("PhysxJointAPI")
+        prim.CreateAttribute("physxJoint:jointFriction", Sdf.ValueTypeNames.Float, custom=False).Set(0.001)
+        for axis in ("rotX", "rotY", "rotZ"):
+            drive = UsdPhysics.DriveAPI.Apply(prim, axis)
+            drive.CreateTypeAttr().Set("force")
+            drive.CreateStiffnessAttr().Set(0.0)
+            drive.CreateDampingAttr().Set(damping * math.pi / 180.0)
+            drive.CreateTargetVelocityAttr().Set(0.0)
+            drive.CreateMaxForceAttr().Set(float("inf"))
+        return
+    for axis in ("rotX", "rotY", "rotZ"):
+        prim.AddAppliedSchema(f"PhysxJointAxisAPI:{axis}")
+        for name, value in (
+            ("staticFrictionEffort", friction),
+            ("dynamicFrictionEffort", friction),
+            ("viscousFrictionCoefficient", damping * math.pi / 180.0),
+        ):
+            prim.CreateAttribute(f"physxJointAxis:{axis}:{name}", Sdf.ValueTypeNames.Float, custom=False).Set(value)
+
+
+def apply_parallel_ankle_physx_topology(
+    robot_prim: Usd.Prim, *, use_axis_friction: bool = True
+) -> None:
     """Keep rods in the articulation and exclude each rod-to-foot loop joint.
 
     The MJCF converter represents equality-connect endpoint frames as site prims. PhysX joint body
@@ -184,6 +224,7 @@ def apply_parallel_ankle_physx_topology(robot_prim: Usd.Prim) -> None:
     for joint in rod_joints:
         joint.CreateExcludeFromArticulationAttr().Set(False)
         joint.CreateCollisionEnabledAttr().Set(False)
+        _apply_rod_joint_losses(joint, use_axis_friction=use_axis_friction)
 
     for edit in chain_edits:
         edit.joint.GetBody0Rel().SetTargets([edit.body0.GetPath()])
@@ -212,8 +253,17 @@ def spawn_parallel_mjcf(
     orientation: tuple[float, float, float, float] | None = None,
 ) -> Usd.Prim:
     """Spawn the converted MJCF and apply the PhysX-only parallel ankle topology."""
+    from pxr import PhysxSchema  # noqa: PLC0415
+
     from isaaclab.sim.spawners.from_files.from_files import spawn_from_mjcf  # noqa: PLC0415
 
+    use_axis_friction = hasattr(PhysxSchema, "PhysxJointAxisAPI")
+
     robot_prim = spawn_from_mjcf(prim_path, cfg, translation=translation, orientation=orientation)
-    apply_parallel_ankle_physx_topology(robot_prim)
+    apply_parallel_ankle_physx_topology(
+        robot_prim,
+        use_axis_friction=use_axis_friction,
+    )
+    friction_mode = "MJCF friction torque" if use_axis_friction else "legacy friction coefficient=0.001 (approximation)"
+    print(f"[PhysX passive joints] Restored MJCF rod damping; {friction_mode}", flush=True)
     return robot_prim

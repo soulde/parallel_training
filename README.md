@@ -36,8 +36,8 @@ uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps -e .
 ```
 
 The AMP runner uses the `soulde/rsl_rl` fork pinned in `pyproject.toml` and `uv.lock`; the EA install command
-above installs that same commit into the simulator environment. The fork is private, so the server needs GitHub
-access when installing it.
+above installs that same commit into the simulator environment. The host needs HTTPS access to the repository when
+installing it; configure GitHub credentials only if repository visibility requires them.
 
 Then run the commands below with `~/env_isaaclab_ea/bin/isaaclab`; no task-registration
 callback or manual `PYTHONPATH` is required.
@@ -87,11 +87,21 @@ fork revision from the checked-in lock file:
 
 ```bash
 export PARALLEL_AMP_MOTION_DIR=/absolute/path/to/parallel_motion_npz
+# Optional: keep RSI reset poses separate from expert AMP transitions.
+export PARALLEL_AMP_RSI_MOTION_DIR=/absolute/path/to/rsi_pose_npz
 uv run isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Flat
 ```
 
 The motion directory must contain the 12 virtual-joint columns in the order defined by
 `VIRTUAL_JOINT_NAMES`; no target-compatible motion dataset is bundled with this repository.
+`PARALLEL_AMP_RSI_MOTION_DIR` may contain a one-frame NPZ and does not contribute expert transitions. Create a
+zero-joint RSI frame from a compatible source motion with:
+
+```bash
+python scripts/create_zero_pose_rsi_dataset.py \
+  --reference-motion /path/to/parallel_npz/example.npz \
+  --output-dir /path/to/zero_pose_rsi
+```
 
 ## Docker training (Isaac Lab 3.0.0-rc1)
 
@@ -99,27 +109,35 @@ The project provides a headless Docker workflow based on `nvcr.io/nvidia/isaac-l
 Engine, Docker Buildx/BuildKit, NVIDIA Container Toolkit, a compatible NVIDIA driver, and access to the NGC image.
 This workflow uses Docker CLI directly; it does not require Compose. Run the commands below from the repository root.
 
-The image installs the exact private `soulde/rsl_rl` revision pinned in `pyproject.toml` and `uv.lock`. Before building,
-make sure your SSH agent has a GitHub key with read access to that private repository. For example, start an agent and
-add your key using your system's normal SSH-key path:
+The launcher builds the task image without SSH. Before smoke or training, it reads the exact `rsl-rl-lib` Git URL and
+commit pinned in `pyproject.toml`, then reuses a clean matching `~/rsl_rl` checkout if available. Otherwise, it fetches
+that commit over HTTPS into `${XDG_CACHE_HOME:-~/.cache}/parallel_training/rsl_rl/<commit>`. A host-side lock protects
+first-time setup so concurrent launches share one checkout. The source is bind-mounted read-only into each container;
+each container installs it without dependencies into its own writable temporary target so both Python imports and
+Isaac Lab's distribution-version check work. The entrypoint also puts the image's matching `omni.usd.libs` Python
+modules and shared libraries first on the runtime search paths, avoiding a mismatch between Kit's USD 25.11 extensions
+and the older USD modules otherwise found by the bundled Python. No SSH login or agent is used.
+
+Build the image with Docker Buildx:
 
 ```bash
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
 scripts/docker_train.sh build
 ```
 
-The build uses BuildKit SSH forwarding; it does not copy your private key into the image. The image includes this task
-package and its registration, so no host Isaac Lab source checkout or runtime project mount is needed.
+The image includes this task package and its registration, so no host Isaac Lab source checkout or runtime project
+mount is needed. Only the pinned `rsl_rl` checkout, motion data, and outputs are mounted at runtime; source and motion
+mounts are read-only.
 
 Run the minimal GPU smoke before training. Provide a motion directory available on the Docker host and a new output
 directory; motion files are mounted read-only, while logs and checkpoints are written to the host output directory:
 
 ```bash
 MOTION_DIR=../motions/parallel_npz
+RSI_MOTION_DIR=../motions/zero_pose_rsi
 OUTPUT_DIR=./runs/docker-amp-smoke
 ACCEPT_EULA=Y scripts/docker_train.sh smoke \
   --motion-dir "$MOTION_DIR" \
+  --rsi-motion-dir "$RSI_MOTION_DIR" \
   --output-dir "$OUTPUT_DIR"
 ```
 
@@ -127,11 +145,13 @@ Once smoke succeeds, start AMP training with the same task and a fresh output di
 
 ```bash
 MOTION_DIR=../motions/parallel_npz
+RSI_MOTION_DIR=../motions/zero_pose_rsi
 OUTPUT_DIR=./runs/docker-amp-training
 ACCEPT_EULA=Y scripts/docker_train.sh train \
   --motion-dir "$MOTION_DIR" \
+  --rsi-motion-dir "$RSI_MOTION_DIR" \
   --output-dir "$OUTPUT_DIR" \
-  -- --num_envs 4096
+  -- --num_envs 4096 --max_iterations 1000
 ```
 
 The launcher maps the current host user's UID/GID automatically so output files remain writable by that user; use
@@ -139,8 +159,10 @@ The launcher maps the current host user's UID/GID automatically so output files 
 that variable is already set in your shell. Set `ACCEPT_EULA=Y` explicitly for runtime to accept the NVIDIA container
 EULA. Do not run the launcher through `sudo`, which would map output ownership to root.
 
-If the build cannot access `soulde/rsl_rl`, check `ssh-add -l` and confirm the key can read the private fork. If the
-container cannot access the GPU, verify that `docker run --gpus all` works with the host's NVIDIA Container Toolkit.
+If the launcher cannot fetch the pinned `soulde/rsl_rl` commit, verify host HTTPS access to GitHub and inspect the
+revision in `pyproject.toml`. A mismatched or modified `~/rsl_rl` checkout is left untouched; the launcher uses the
+commit-specific cache instead. If the container cannot access the GPU, verify that `docker run --gpus all` works with
+the host's NVIDIA Container Toolkit.
 
 The initial velocity policy interface smoke test can be run with IsaacLab-EA as follows:
 

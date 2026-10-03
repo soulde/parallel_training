@@ -32,11 +32,15 @@ PARALLEL_ROBOT_CFG = ArticulationCfg(
         asset_path=str(MJCF_PATH),
         fix_base=False,
         merge_mesh=False,
-        self_collision=True,
+        self_collision=False,
         activate_contact_sensors=True,
         import_physics_scene=False,
         run_asset_transformer=False,
         run_multi_physics_conversion=True,
+        articulation_props=sim_utils.ArticulationRootPropertiesCfg(
+            solver_position_iteration_count=100,
+            solver_velocity_iteration_count=1,
+        ),
     ),
     init_state=ArticulationCfg.InitialStateCfg(
         pos=(0.0, 0.0, 0.82),

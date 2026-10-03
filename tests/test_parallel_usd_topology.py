@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pxr import Gf, Usd, UsdGeom, UsdPhysics
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
 from parallel_training.assets.parallel import MJCF_PATH, PARALLEL_ROBOT_CFG
 from parallel_training.assets.parallel_usd import apply_parallel_ankle_physx_topology, spawn_parallel_mjcf
@@ -92,6 +92,8 @@ def _make_stage(*, nested_rod_joints: bool = False) -> Usd.Stage:
                 else f"/Robot/Physics/{side}_ankle_rod_{chain}_joint"
             )
             rod_joint = UsdPhysics.SphericalJoint.Define(stage, rod_joint_path)
+            rod_joint.GetPrim().CreateAttribute("mjc:damping", Sdf.ValueTypeNames.Double).Set(0.0001)
+            rod_joint.GetPrim().CreateAttribute("mjc:frictionloss", Sdf.ValueTypeNames.Double).Set(0.001)
             rod_joint.CreateBody0Rel().SetTargets([stage.GetPrimAtPath(rocker_body).GetPath()])
             rod_joint.CreateBody1Rel().SetTargets([stage.GetPrimAtPath(rod_body).GetPath()])
             rod_joint.CreateExcludeFromArticulationAttr().Set(False)
@@ -173,6 +175,41 @@ def test_foot_closure_joints_are_excluded_while_rod_joints_remain_in_articulatio
             assert closure_joint.GetExcludeFromArticulationAttr().Get() is True
             assert rod_joint.GetPrim().GetTypeName() == "PhysicsSphericalJoint"
             assert closure_joint.GetPrim().GetTypeName() == "PhysicsSphericalJoint"
+
+
+def test_rod_ball_joints_restore_mjcf_losses_in_physx_angular_units():
+    stage = _make_stage()
+
+    apply_parallel_ankle_physx_topology(stage.GetPrimAtPath("/Robot"))
+
+    for side in SIDES:
+        for chain in CHAINS:
+            prim = stage.GetPrimAtPath(f"/Robot/Physics/{side}_ankle_rod_{chain}_joint")
+            for axis in ("rotX", "rotY", "rotZ"):
+                # Host USD-core does not register Kit's PhysX schemas. Verify authored API metadata.
+                assert f"PhysxJointAxisAPI:{axis}" in prim.GetMetadata("apiSchemas").GetAppliedItems()
+                prefix = f"physxJointAxis:{axis}:"
+                assert prim.GetAttribute(prefix + "staticFrictionEffort").Get() == pytest.approx(0.001)
+                assert prim.GetAttribute(prefix + "dynamicFrictionEffort").Get() == pytest.approx(0.001)
+                assert prim.GetAttribute(prefix + "viscousFrictionCoefficient").Get() == pytest.approx(
+                    0.0001 * 3.141592653589793 / 180.0
+                )
+
+
+def test_legacy_physx_uses_implicit_rod_damping_and_independent_friction_coefficient():
+    stage = _make_stage()
+    apply_parallel_ankle_physx_topology(stage.GetPrimAtPath("/Robot"), use_axis_friction=False)
+
+    for side in SIDES:
+        for chain in CHAINS:
+            prim = stage.GetPrimAtPath(f"/Robot/Physics/{side}_ankle_rod_{chain}_joint")
+            assert prim.GetAttribute("physxJoint:jointFriction").Get() == pytest.approx(0.001)
+            for axis in ("rotX", "rotY", "rotZ"):
+                drive = UsdPhysics.DriveAPI.Get(prim, axis)
+                assert drive.GetTypeAttr().Get() == "force"
+                assert drive.GetStiffnessAttr().Get() == 0.0
+                assert drive.GetTargetVelocityAttr().Get() == 0.0
+                assert drive.GetDampingAttr().Get() == pytest.approx(0.0001 * 3.141592653589793 / 180.0)
 
 
 def test_converter_style_nested_rod_joints_stay_in_articulation():
@@ -297,7 +334,7 @@ def test_robot_config_uses_custom_mjcf_spawner_without_changing_converter_option
     assert spawn_cfg.asset_path == str(MJCF_PATH)
     assert spawn_cfg.fix_base is False
     assert spawn_cfg.merge_mesh is False
-    assert spawn_cfg.self_collision is True
+    assert spawn_cfg.self_collision is False
     assert spawn_cfg.activate_contact_sensors is True
     assert spawn_cfg.import_physics_scene is False
     assert spawn_cfg.run_asset_transformer is False

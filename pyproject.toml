@@ -53,7 +53,7 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
-"rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "d5383ef07c09272ba17abe20a2f283c76b7afe38" }
+"rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "964dfcae803485cbd7f10d67e7752843ebc7ebaf" }
 "isaaclab" = { path = "../IsaacLab/source/isaaclab", editable = true }
 "isaaclab-assets" = { path = "../IsaacLab/source/isaaclab_assets", editable = true }
 "isaaclab-contrib" = { path = "../IsaacLab/source/isaaclab_contrib", editable = true }
