@@ -139,9 +139,26 @@ def reset_from_amp_reference(
     )
     reference_joint_pos = reference["joint_pos"].to(device=env.device, dtype=torch.float32)
     reference_joint_vel = reference["joint_vel"].to(device=env.device, dtype=torch.float32)
+    motor_joint_pos = reference.get("motor_joint_pos")
+    motor_joint_vel = reference.get("motor_joint_vel")
+    rod_joint_pos = reference.get("rod_joint_pos")
+    rod_joint_vel = reference.get("rod_joint_vel")
+    if motor_joint_pos is not None:
+        motor_joint_pos = motor_joint_pos.to(device=env.device, dtype=torch.float32)
+        motor_joint_vel = motor_joint_vel.to(device=env.device, dtype=torch.float32)
+    if rod_joint_pos is not None:
+        rod_joint_pos = rod_joint_pos.to(device=env.device, dtype=torch.float32)
+        rod_joint_vel = rod_joint_vel.to(device=env.device, dtype=torch.float32)
     env._amp_rsi_last_reference = {
         name: reference[name].detach()
-        for name in ("joint_pos", "joint_vel", "motor_joint_pos", "motor_joint_vel")
+        for name in (
+            "joint_pos",
+            "joint_vel",
+            "motor_joint_pos",
+            "motor_joint_vel",
+            "rod_joint_pos",
+            "rod_joint_vel",
+        )
         if name in reference
     }
     env._amp_rsi_last_reference_env_ids = env_ids.detach()
@@ -154,6 +171,8 @@ def reset_from_amp_reference(
         joint_positions=reference_joint_pos,
         joint_velocities=reference_joint_vel,
         env_ids=env_ids,
-        motor_joint_positions=reference.get("motor_joint_pos"),
-        motor_joint_velocities=reference.get("motor_joint_vel"),
+        motor_joint_positions=motor_joint_pos,
+        motor_joint_velocities=motor_joint_vel,
+        rod_joint_positions=rod_joint_pos,
+        rod_joint_velocities=rod_joint_vel,
     )

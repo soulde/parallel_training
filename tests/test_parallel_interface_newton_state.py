@@ -2,7 +2,6 @@
 
 from types import SimpleNamespace
 
-import pytest
 import torch
 import warp as wp
 
@@ -58,17 +57,41 @@ def test_native_coordinate_read_write_and_partial_rod_reset(monkeypatch):
     torch.testing.assert_close(read(asset, ("hip",))[1, 0], torch.tensor(0.25))
 
 
-def test_newton_nonzero_ankle_is_rejected_before_native_state_write(monkeypatch):
+def test_newton_nonzero_ankle_writes_closed_chain_ball_state(monkeypatch):
     asset, state = _fake_newton_asset(monkeypatch)
     asset.find_joints = lambda names, **kwargs: (SimpleNamespace(torch=torch.arange(len(names))), None)
+    monkeypatch.setattr(parallel_interface, "_write_newton_joint_positions", lambda *args: None)
     positions = torch.zeros((1, len(parallel_interface.VIRTUAL_JOINT_NAMES)))
     positions[0, 4] = 0.1
-    with pytest.raises(ValueError, match="only zero ankle"):
-        parallel_interface.set_articulation_joint_state(
-            asset,
-            parallel_interface.VIRTUAL_JOINT_NAMES,
-            positions,
-            torch.zeros_like(positions),
-            torch.tensor([0]),
-        )
-    assert wp.to_torch(state.joint_q)[0] == 0.0
+    rod_quaternions = torch.tensor(
+        [[[0.1, 0.2, 0.3, 0.92736185]] * 4], dtype=torch.float32
+    )
+    rod_quaternions /= rod_quaternions.norm(dim=-1, keepdim=True)
+    rod_velocities = torch.tensor([[[0.2, -0.1, 0.3]] * 4], dtype=torch.float32)
+    asset.write_joint_velocity_to_sim_index = lambda **kwargs: None
+
+    parallel_interface.set_articulation_joint_state(
+        asset,
+        parallel_interface.VIRTUAL_JOINT_NAMES,
+        positions,
+        torch.zeros_like(positions),
+        torch.tensor([0]),
+        motor_joint_positions=torch.zeros((1, len(parallel_interface.MOTOR_JOINT_NAMES))),
+        motor_joint_velocities=torch.zeros((1, len(parallel_interface.MOTOR_JOINT_NAMES))),
+        rod_joint_positions=rod_quaternions,
+        rod_joint_velocities=rod_velocities,
+    )
+
+    native_q = wp.to_torch(state.joint_q).reshape(2, 17)
+    native_qd = wp.to_torch(state.joint_qd).reshape(2, 13)
+    expected_q = torch.cat(
+        (
+            torch.zeros((4, 3)),
+            torch.ones((4, 1)),
+        ),
+        dim=-1,
+    )
+    expected_q[:, :3] = rod_quaternions[0, :, :3]
+    expected_q[:, 3] = rod_quaternions[0, :, 3]
+    torch.testing.assert_close(native_q[0, 1:17].reshape(4, 4), expected_q)
+    torch.testing.assert_close(native_qd[0, 1:13].reshape(4, 3), rod_velocities[0])

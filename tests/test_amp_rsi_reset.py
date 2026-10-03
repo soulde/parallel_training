@@ -124,7 +124,83 @@ def test_rsi_reset_writes_motor_angles_and_rates_matching_virtual_ankles(monkeyp
     torch.testing.assert_close(motor_velocity_write[2], torch.zeros_like(motor_pos))
     assert [ids.tolist() for ids in reset_ids] == [[0]]
     assert motion_dataset.validation_mask.tolist() == [True]
-    assert set(motion_dataset.reference_state_fields) == {"motor_joint_pos", "motor_joint_vel"}
+    assert set(motion_dataset.reference_state_fields) == {
+        "motor_joint_pos",
+        "motor_joint_vel",
+        "rod_joint_pos",
+        "rod_joint_vel",
+    }
+
+
+def test_rsi_reset_forwards_cached_rod_states_for_nonzero_expert_ankles(monkeypatch) -> None:
+    joint_pos = torch.zeros((1, len(VIRTUAL_JOINT_NAMES)))
+    joint_pos[0, 4] = 0.1
+    joint_vel = torch.zeros_like(joint_pos)
+    motor_pos = torch.zeros((1, len(MOTOR_JOINT_NAMES)))
+    motor_vel = torch.zeros_like(motor_pos)
+    rod_pos = torch.tensor([0.0, 0.0, 0.0, 1.0]).repeat(1, 4, 1)
+    rod_vel = torch.full((1, 4, 3), 0.25)
+    reference = {
+        "root_pos": torch.tensor([[0.0, 0.0, 0.8]]),
+        "root_quat_xyzw": torch.tensor([[0.0, 0.0, 0.0, 1.0]]),
+        "root_lin_vel": torch.zeros(1, 3),
+        "root_ang_vel": torch.zeros(1, 3),
+        "joint_pos": joint_pos,
+        "joint_vel": joint_vel,
+        "motor_joint_pos": motor_pos,
+        "motor_joint_vel": motor_vel,
+        "rod_joint_pos": rod_pos,
+        "rod_joint_vel": rod_vel,
+    }
+
+    class Robot:
+        def find_joints(self, names, **kwargs):
+            return (SimpleNamespace(torch=torch.arange(len(names))), None)
+
+        def write_root_pose_to_sim_index(self, **kwargs):
+            pass
+
+        def write_root_link_velocity_to_sim_index(self, **kwargs):
+            pass
+
+        def write_joint_velocity_to_sim_index(self, **kwargs):
+            pass
+
+    class Scene:
+        env_origins = torch.zeros(1, 3)
+
+        def __getitem__(self, name):
+            assert name == "robot"
+            return robot
+
+    class MotionDataset:
+        joint_names = list(VIRTUAL_JOINT_NAMES)
+        motions = [{"joint_pos": torch.zeros(2, 12), "joint_vel": torch.zeros(2, 12)}]
+
+        def set_validate(self, mask, reference_state_fields=None):
+            self.validation_mask = mask
+
+    robot = Robot()
+    env = SimpleNamespace(
+        device="cpu",
+        scene=Scene(),
+        _amp_rsi_sampler=lambda _: reference,
+        _amp_rsi_motion_dataset=MotionDataset(),
+    )
+    written_rod_states = []
+    monkeypatch.setattr(parallel_interface, "_write_newton_joint_positions", lambda *args: None)
+    monkeypatch.setattr(
+        parallel_interface,
+        "_write_newton_rod_states",
+        lambda _asset, positions, velocities, _ids: written_rod_states.append((positions, velocities)),
+    )
+
+    reset_from_amp_reference(env, torch.tensor([0]), SimpleNamespace(name="robot"))
+
+    assert len(written_rod_states) == 1
+    torch.testing.assert_close(written_rod_states[0][0], rod_pos)
+    torch.testing.assert_close(written_rod_states[0][1], rod_vel)
+    assert {"rod_joint_pos", "rod_joint_vel"} <= set(env._amp_rsi_last_reference)
 
 
 def test_set_validate_builds_transition_mask_from_consecutive_feasible_frames() -> None:
@@ -144,3 +220,61 @@ def test_set_validate_builds_transition_mask_from_consecutive_feasible_frames() 
     set_validate(dataset)
 
     assert dataset.validation_mask.tolist() == [False, False, True]
+
+
+def test_set_validate_discards_transitions_touching_unclosable_rod_frames(monkeypatch) -> None:
+    from parallel_training.assets import mjcf_closed_chain
+
+    positions = torch.zeros(4, len(VIRTUAL_JOINT_NAMES))
+    positions[2, 0] = 0.2
+    velocities = torch.zeros_like(positions)
+
+    class Dataset:
+        joint_names = list(VIRTUAL_JOINT_NAMES)
+        motions = [{"joint_pos": positions, "joint_vel": velocities}]
+
+        def set_validate(self, mask, reference_state_fields=None):
+            self.validation_mask = mask
+            self.reference_state_fields = reference_state_fields
+
+    def solve(model, joint_pos, joint_vel, motor_pos, motor_vel):
+        if torch.isclose(joint_pos[:, 0], torch.tensor(0.2, dtype=joint_pos.dtype)).any():
+            raise RuntimeError("fixture rod closure failure")
+        return torch.tensor([0.0, 0.0, 0.0, 1.0]).repeat(len(joint_pos), 4, 1), torch.zeros(
+            len(joint_pos), 4, 3
+        )
+
+    monkeypatch.setattr(mjcf_closed_chain, "solve_mjcf_closed_chain_state", solve)
+    dataset = Dataset()
+
+    set_validate(dataset)
+
+    assert dataset.validation_mask.tolist() == [True, False, False]
+    assert torch.isfinite(dataset.reference_state_fields["rod_joint_pos"][0]).all()
+
+
+def test_set_validate_computes_precise_motor_closure_without_changing_motion_dtype() -> None:
+    from parallel_training.assets.ankle_mapping import ankle_constraint_terms
+
+    positions = torch.zeros(3, len(VIRTUAL_JOINT_NAMES), dtype=torch.float32)
+    positions[:, 4:6] = torch.tensor([0.16, -0.11])
+    positions[:, 10:12] = torch.tensor([-0.13, 0.10])
+
+    class Dataset:
+        joint_names = list(VIRTUAL_JOINT_NAMES)
+        motions = [{"joint_pos": positions, "joint_vel": torch.zeros_like(positions)}]
+
+        def set_validate(self, mask, reference_state_fields=None):
+            self.mask = mask
+            self.fields = reference_state_fields
+
+    dataset = Dataset()
+    set_validate(dataset)
+    assert dataset.mask.tolist() == [True, True]
+    motors = dataset.fields["motor_joint_pos"][0]
+    assert motors.dtype == positions.dtype and motors.device == positions.device
+    for side, start, motor_start in (("left", 4, 0), ("right", 10, 2)):
+        residual, _, _ = ankle_constraint_terms(
+            motors[:, motor_start:motor_start + 2].double(), positions[:, start:start + 2].double(), side
+        )
+        assert residual.abs().max() < 1e-9

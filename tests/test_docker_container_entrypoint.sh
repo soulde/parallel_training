@@ -79,12 +79,12 @@ target="$TMP_DIR/cache/rsl_rl/site-packages"
 source_copy="$(<"$TMP_DIR/install-source.log")"
 [[ ! -e "$source_copy" ]] || fail 'container-local source staging directory was not removed after install'
 [[ -f "$TMP_DIR/source/pyproject.toml" ]] || fail 'read-only shared source checkout was changed'
-[[ "$log" == *"PYTHONPATH=$target:$TMP_DIR/usd:/existing/python/path"* ]] \
-    || fail 'rsl_rl and matching USD Python modules were not added ahead of the existing PYTHONPATH'
-[[ "$log" == *"LD_LIBRARY_PATH=$TMP_DIR/usd/bin:/existing/library/path"* ]] \
-    || fail 'USD library directory was not added ahead of the existing LD_LIBRARY_PATH'
-[[ "$log" == *"$TMP_DIR/usd"* ]] \
-    || fail 'matching USD Python modules directory was not added to PYTHONPATH'
+[[ "$log" == *"PYTHONPATH=$target:/existing/python/path"* ]] \
+    || fail 'rsl_rl was not added ahead of the existing PYTHONPATH'
+[[ "$log" == *"LD_LIBRARY_PATH=/existing/library/path"* ]] \
+    || fail 'entrypoint replaced the standalone USD runtime with Kit libraries'
+[[ "$log" != *"$TMP_DIR/usd"* ]] \
+    || fail 'entrypoint injected incompatible Kit USD modules'
 [[ "$log" == *'ARG=train'* && "$log" == *'ARG=--task'* && "$log" == *'ARG=AMP-Test'* ]] \
     || fail 'entrypoint did not forward all Isaac Lab arguments'
 printf 'Docker runtime entrypoint tests passed.\n'
