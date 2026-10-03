@@ -12,6 +12,7 @@ def test_amp_flat_env_uses_newton_baseline_settings():
     assert isinstance(cfg.sim.physics, NewtonCfg)
     assert isinstance(cfg.sim.physics.solver_cfg, MJWarpSolverCfg)
     assert cfg.sim.physics.solver_cfg.iterations == 32
+    assert cfg.sim.physics.solver_cfg.njmax == 1000
     assert cfg.sim.dt == 0.005
     assert cfg.decimation == 4
     assert cfg.scene.robot.init_state.joint_pos[".*"] == 0.0

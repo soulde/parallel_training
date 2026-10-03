@@ -317,7 +317,10 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
     rewards: ParallelAMPRewardsCfg = ParallelAMPRewardsCfg()
     terminations: ParallelAMPTerminationsCfg = ParallelAMPTerminationsCfg()
     sim: SimulationCfg = SimulationCfg(
-        dt=0.005, physics=NewtonCfg(solver_cfg=MJWarpSolverCfg(iterations=32, integrator="implicitfast"))
+        dt=0.005,
+        physics=NewtonCfg(
+            solver_cfg=MJWarpSolverCfg(njmax=1000, iterations=32, integrator="implicitfast")
+        ),
     )
 
     def __post_init__(self):
