@@ -31,7 +31,7 @@ For Isaac Lab 3.0 Early Access, install this project into the EA environment so 
 
 ```bash
 uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps \
-  'rsl-rl-lib @ git+https://github.com/soulde/rsl_rl.git@964dfcae803485cbd7f10d67e7752843ebc7ebaf'
+  'rsl-rl-lib @ git+https://github.com/soulde/rsl_rl.git@5d9e2d1388152ac4736e793943b0eb9641356821'
 uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps -e .
 ```
 
@@ -92,16 +92,27 @@ export PARALLEL_AMP_RSI_MOTION_DIR=/absolute/path/to/rsi_pose_npz
 uv run isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Flat
 ```
 
-The motion directory must contain the 12 virtual-joint columns in the order defined by
-`VIRTUAL_JOINT_NAMES`; no target-compatible motion dataset is bundled with this repository.
-`PARALLEL_AMP_RSI_MOTION_DIR` may contain a one-frame NPZ and does not contribute expert transitions. Create a
-zero-joint RSI frame from a compatible source motion with:
+The task uses the `named-joints-v1` variable-DOF NPZ format with WXYZ quaternions, joint names/types,
+and separate position/velocity offsets. AMP selects the 12 policy joints; RSI selects all 20 robot joints,
+including rocker motors and rod ball joints. Key body points must already exist in the exported body arrays.
+No target-compatible motion dataset is bundled with this repository.
+`PARALLEL_AMP_RSI_MOTION_DIR` may contain a one-frame compatible NPZ and does not contribute expert transitions.
+The following zero-pose utility is for the legacy scalar-joint dataset format, not the variable-DOF export:
 
 ```bash
 python scripts/create_zero_pose_rsi_dataset.py \
   --reference-motion /path/to/parallel_npz/example.npz \
   --output-dir /path/to/zero_pose_rsi
 ```
+
+RSI exposes a fixed dictionary through `agent.sample_rsi(env_ids)`:
+`root_pos`, `root_quat`, `root_lin_vel`, `root_ang_vel`, `joint_pos`, and `joint_vel`.
+Root velocities use the world frame; root and ball-joint quaternions use WXYZ.
+`agent.get_rsi_joint_layout()` supplies immutable tuple-valued joint names, types, position/velocity offsets,
+and the quaternion convention. The runner registers this layout once before its first RSI reset.
+The task only adjusts the terrain spawn position and writes the supplied state to Newton, converting quaternions
+to XYZW at that boundary. It does not solve, filter, or validate physical closed-chain feasibility during training;
+that is the dataset preparation stage's responsibility. Interface shape/type checks remain enabled.
 
 ## Docker training (Isaac Lab 3.0.0-rc1)
 

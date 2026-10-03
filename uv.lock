@@ -23,7 +23,7 @@ overrides = [
     { name = "newton-usd-schemas", specifier = ">=0.4.1" },
     { name = "numpy", specifier = ">=2" },
     { name = "packaging", specifier = ">=20,<27" },
-    { name = "rsl-rl-lib", git = "https://github.com/soulde/rsl_rl.git?rev=964dfcae803485cbd7f10d67e7752843ebc7ebaf" },
+    { name = "rsl-rl-lib", git = "https://github.com/soulde/rsl_rl.git?rev=5d9e2d1388152ac4736e793943b0eb9641356821" },
     { name = "torch", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and sys_platform != 'win32')", specifier = "==2.11.0" },
     { name = "torch", marker = "platform_machine == 'aarch64' and sys_platform == 'linux'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu130" },
     { name = "torch", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu128" },
@@ -3929,7 +3929,7 @@ wheels = [
 [[package]]
 name = "rsl-rl-lib"
 version = "5.4.2"
-source = { git = "https://github.com/soulde/rsl_rl.git?rev=964dfcae803485cbd7f10d67e7752843ebc7ebaf#964dfcae803485cbd7f10d67e7752843ebc7ebaf" }
+source = { git = "https://github.com/soulde/rsl_rl.git?rev=5d9e2d1388152ac4736e793943b0eb9641356821#5d9e2d1388152ac4736e793943b0eb9641356821" }
 dependencies = [
     { name = "gitpython" },
     { name = "numpy" },

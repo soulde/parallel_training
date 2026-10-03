@@ -13,11 +13,9 @@ from isaaclab.managers import SceneEntityCfg
 from parallel_training.assets.mjcf_markers import load_body_sites, site_positions_in_root_frame
 
 from .parallel_interface import (
-    VIRTUAL_JOINT_NAMES,
     parallel_virtual_joint_pos,
     parallel_virtual_joint_vel,
     set_articulation_joint_state,
-    set_validate,
 )
 
 _MJCF_PATH = Path(__file__).resolve().parents[3] / "assets" / "data" / "mjcf" / "xpang_urdf_aligned.xml"
@@ -99,7 +97,7 @@ def reset_from_amp_reference(
     asset_cfg: SceneEntityCfg,
     terrain_clearance: float = 0.03,
 ) -> None:
-    """Reset selected environments from a reference frame sampled by the AMP agent."""
+    """Consume the fixed RSI state contract; no dataset filtering or closed-chain reconstruction."""
     if env_ids is None or len(env_ids) == 0:
         return
     sampler = getattr(env, "_amp_rsi_sampler", None)
@@ -109,70 +107,39 @@ def reset_from_amp_reference(
             return
         raise RuntimeError("AMP RSI reset ran before the runner registered agent.sample_rsi")
     env._amp_rsi_initial_reset_deferred = True
-    if not getattr(env, "_amp_rsi_validation_applied", False):
-        motion_dataset = getattr(env, "_amp_rsi_motion_dataset", None)
-        if motion_dataset is None:
-            raise RuntimeError("AMP RSI reset ran before the runner registered the reference motion dataset")
-        set_validate(motion_dataset)
-        env._amp_rsi_validation_applied = True
+    layout = getattr(env, "_amp_rsi_joint_layout", None)
+    if layout is None:
+        raise RuntimeError("AMP RSI reset requires a registered joint layout")
 
     env_ids = torch.as_tensor(env_ids, dtype=torch.long, device=env.device)
     reference = sampler(env_ids)
     asset: Articulation = env.scene[asset_cfg.name]
     env_origins = env.scene.env_origins[env_ids]
-    reference_root_position = reference["root_pos"].to(device=env.device, dtype=torch.float32)
-    root_position = reference_root_position + env_origins
-    # Keep RSI on the terrain generator's designated spawn patch. Reference
-    # clip XY is irrelevant to the translation-invariant AMP features, and
-    # carrying it over could place the robot on a different-height rough cell.
+    root_position = reference["root_pos"].to(device=env.device, dtype=torch.float32) + env_origins
+    # Translation-invariant AMP retains source height but starts on the assigned terrain patch.
     root_position[:, :2] = env_origins[:, :2]
     root_position[:, 2] += terrain_clearance
-    root_pose = torch.cat(
-        (root_position, reference["root_quat_xyzw"].to(device=env.device, dtype=torch.float32)), dim=-1
-    )
+    root_quat = reference["root_quat"].to(device=env.device, dtype=torch.float32)
+    root_pose = torch.cat((root_position, root_quat[:, [1, 2, 3, 0]]), dim=-1)
     root_velocity = torch.cat(
-        (
-            reference["root_lin_vel"].to(device=env.device, dtype=torch.float32),
-            reference["root_ang_vel"].to(device=env.device, dtype=torch.float32),
-        ),
-        dim=-1,
+        (reference["root_lin_vel"].to(device=env.device, dtype=torch.float32),
+         reference["root_ang_vel"].to(device=env.device, dtype=torch.float32)), dim=-1
     )
-    reference_joint_pos = reference["joint_pos"].to(device=env.device, dtype=torch.float32)
-    reference_joint_vel = reference["joint_vel"].to(device=env.device, dtype=torch.float32)
-    motor_joint_pos = reference.get("motor_joint_pos")
-    motor_joint_vel = reference.get("motor_joint_vel")
-    rod_joint_pos = reference.get("rod_joint_pos")
-    rod_joint_vel = reference.get("rod_joint_vel")
-    if motor_joint_pos is not None:
-        motor_joint_pos = motor_joint_pos.to(device=env.device, dtype=torch.float32)
-        motor_joint_vel = motor_joint_vel.to(device=env.device, dtype=torch.float32)
-    if rod_joint_pos is not None:
-        rod_joint_pos = rod_joint_pos.to(device=env.device, dtype=torch.float32)
-        rod_joint_vel = rod_joint_vel.to(device=env.device, dtype=torch.float32)
-    env._amp_rsi_last_reference = {
-        name: reference[name].detach()
-        for name in (
-            "joint_pos",
-            "joint_vel",
-            "motor_joint_pos",
-            "motor_joint_vel",
-            "rod_joint_pos",
-            "rod_joint_vel",
-        )
-        if name in reference
-    }
+    joint_pos = reference["joint_pos"].to(device=env.device, dtype=torch.float32)
+    joint_vel = reference["joint_vel"].to(device=env.device, dtype=torch.float32)
+    env._amp_rsi_last_reference = {name: reference[name].detach() for name in ("joint_pos", "joint_vel")}
     env._amp_rsi_last_reference_env_ids = env_ids.detach()
 
     asset.write_root_pose_to_sim_index(root_pose=root_pose, env_ids=env_ids)
     asset.write_root_link_velocity_to_sim_index(root_velocity=root_velocity, env_ids=env_ids)
     set_articulation_joint_state(
         asset=asset,
-        joint_names=VIRTUAL_JOINT_NAMES,
-        joint_positions=reference_joint_pos,
-        joint_velocities=reference_joint_vel,
+        joint_names=layout["joint_names"],
+        joint_positions=joint_pos,
+        joint_velocities=joint_vel,
         env_ids=env_ids,
-        motor_joint_positions=motor_joint_pos,
-        motor_joint_velocities=motor_joint_vel,
-        rod_joint_positions=rod_joint_pos,
-        rod_joint_velocities=rod_joint_vel,
+        joint_types=layout["joint_types"],
+        joint_pos_offsets=layout["joint_pos_offsets"],
+        joint_vel_offsets=layout["joint_vel_offsets"],
+        quaternion_order=layout["quaternion_order"],
     )

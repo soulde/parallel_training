@@ -27,7 +27,7 @@ set -euo pipefail
 shift 2
 case "$1 $2" in
     "rev-parse --is-inside-work-tree") printf 'true\n' ;;
-    "rev-parse HEAD") printf '964dfcae803485cbd7f10d67e7752843ebc7ebaf\n' ;;
+    "rev-parse HEAD") printf '5d9e2d1388152ac4736e793943b0eb9641356821\n' ;;
     "status --porcelain") ;;
     *) exit 2 ;;
 esac

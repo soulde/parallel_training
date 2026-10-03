@@ -134,7 +134,6 @@ class ParallelAMPObservationsCfg:
                     "left_ankle_roll_link",
                     "right_ankle_roll_link",
                 ),
-                "marker_site_names": ("left_toe", "right_toe"),
             },
         )
 

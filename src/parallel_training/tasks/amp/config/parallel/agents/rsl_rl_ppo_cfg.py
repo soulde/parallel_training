@@ -6,7 +6,7 @@ from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
 
-from parallel_training.tasks.amp.mdp.parallel_interface import VIRTUAL_JOINT_NAMES
+from parallel_training.tasks.amp.mdp.parallel_interface import VIRTUAL_JOINT_NAMES, RSI_JOINT_NAMES
 
 
 @configclass
@@ -14,9 +14,10 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     class_name = "rsl_rl.algorithms:AMP"
     motion_dir: str = os.environ.get("PARALLEL_AMP_MOTION_DIR", "")
     rsi_motion_dir: str = os.environ.get("PARALLEL_AMP_RSI_MOTION_DIR", "")
-    motion_dataset_format: str = "beyondmimic"
+    motion_dataset_format: str = "variable_dof"
     joint_names: list[str] = list(VIRTUAL_JOINT_NAMES)
-    key_body_names: list[str] = ["left_toe", "right_toe", "left_ankle_roll_link", "right_ankle_roll_link"]
+    rsi_joint_names: list[str] | None = list(RSI_JOINT_NAMES)
+    key_body_names: list[str] = ["left_ankle_roll_link", "right_ankle_roll_link"]
     motion_quaternion_format: str = "wxyz"
     observation_profile: str = "chocolate"
     amp_include_root_height: bool = False

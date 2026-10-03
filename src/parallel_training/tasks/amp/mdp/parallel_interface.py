@@ -54,6 +54,58 @@ MOTOR_JOINT_NAMES = (
     "right_ankle_rocker_a_joint",
     "right_ankle_rocker_b_joint",
 )
+RSI_JOINT_NAMES = tuple(
+    f"{side}_{suffix}_joint"
+    for side in ("left", "right")
+    for suffix in (
+        "hip_pitch", "hip_roll", "hip_yaw", "knee", "ankle_rocker_a", "ankle_rod_a",
+        "ankle_rocker_b", "ankle_rod_b", "ankle_pitch", "ankle_roll",
+    )
+)
+
+
+def _write_named_joint_state(asset, names, positions, velocities, env_ids, types, pos_offsets, vel_offsets, order):
+    """Write the exported named joint blocks, without re-solving the closed mechanism."""
+    import warp as wp
+
+    widths = {"hinge": (1, 1), "slide": (1, 1), "ball": (4, 3)}
+    names, types = tuple(names), tuple(types)
+    if not names or len(set(names)) != len(names) or len(types) != len(names):
+        raise ValueError("Named joint names/types must be unique and aligned")
+    if any(kind not in widths for kind in types):
+        raise ValueError("Unsupported named joint type for the parallel robot")
+    for offsets, axis in ((pos_offsets, 0), (vel_offsets, 1)):
+        if offsets is None or len(offsets) != len(names) + 1 or offsets[0] != 0:
+            raise ValueError("Invalid named joint offsets")
+        if any(offsets[i + 1] - offsets[i] != widths[kind][axis] for i, kind in enumerate(types)):
+            raise ValueError("Named joint offsets do not match joint types")
+    if positions.shape != (len(env_ids), pos_offsets[-1]) or velocities.shape != (len(env_ids), vel_offsets[-1]):
+        raise ValueError("Named joint tensor dimensions do not match offsets")
+    if order != "wxyz":
+        raise ValueError("Named RSI state must use WXYZ quaternions")
+    if not torch.isfinite(positions).all() or not torch.isfinite(velocities).all():
+        raise ValueError("Named joint states must be finite")
+    native_positions = positions.clone()
+    for i, kind in enumerate(types):
+        if kind == "ball":
+            start = pos_offsets[i]
+            quaternion = positions[:, start:start + 4]
+            if not torch.allclose(quaternion.norm(dim=-1), torch.ones_like(quaternion[:, 0]),
+                                  atol=1e-4, rtol=1e-4):
+                raise ValueError("Ball joint position must be a unit WXYZ quaternion")
+            native_positions[:, start:start + 4] = quaternion[:, [1, 2, 3, 0]]
+    manager, _ = _native_joint_layout(asset)
+    q_starts = _native_joint_indices(asset, names, "joint_pos")[env_ids]
+    v_starts = _native_joint_indices(asset, names, "joint_vel")[env_ids]
+    q_indices = torch.cat([q_starts[:, i:i + 1] + torch.arange(widths[kind][0], device=asset.device)
+                           for i, kind in enumerate(types)], dim=-1)
+    v_indices = torch.cat([v_starts[:, i:i + 1] + torch.arange(widths[kind][1], device=asset.device)
+                           for i, kind in enumerate(types)], dim=-1)
+    state = manager.get_state_0()
+    wp.to_torch(state.joint_q)[q_indices] = native_positions
+    wp.to_torch(state.joint_qd)[v_indices] = velocities
+    asset.data._reset_pose()
+    asset.data._reset_velocity()
 
 
 def _native_joint_layout(asset):
@@ -174,8 +226,22 @@ def set_articulation_joint_state(
     motor_joint_velocities: torch.Tensor | None = None,
     rod_joint_positions: torch.Tensor | None = None,
     rod_joint_velocities: torch.Tensor | None = None,
+    *,
+    joint_types: tuple[str, ...] | None = None,
+    joint_pos_offsets: tuple[int, ...] | None = None,
+    joint_vel_offsets: tuple[int, ...] | None = None,
+    quaternion_order: str = "wxyz",
 ) -> None:
     """Write named joint states, synchronizing rocker motors for complete virtual ankle pairs."""
+    if joint_types is not None:
+        if any(value is not None for value in (motor_joint_positions, motor_joint_velocities,
+                                               rod_joint_positions, rod_joint_velocities)):
+            raise ValueError("Named RSI state cannot be mixed with legacy motor/rod fields")
+        _write_named_joint_state(asset, joint_names, joint_positions, joint_velocities, env_ids,
+                                 joint_types, joint_pos_offsets, joint_vel_offsets, quaternion_order)
+        return
+    if joint_pos_offsets is not None or joint_vel_offsets is not None:
+        raise ValueError("Named joint offsets require joint_types")
     if joint_positions.shape != joint_velocities.shape:
         raise ValueError("Joint position and velocity tensors must have identical shapes")
     if joint_positions.ndim != 2 or joint_positions.shape[1] != len(joint_names):
@@ -256,7 +322,7 @@ def set_articulation_joint_state(
 
 
 def set_validate(motion_dataset) -> torch.Tensor:
-    """Build and install a transition mask for reference states supported by the parallel ankles."""
+    """Offline preparation utility; never called by the training RSI reset path."""
     expected_names = list(VIRTUAL_JOINT_NAMES)
     if list(motion_dataset.joint_names or ()) != expected_names:
         raise ValueError("Parallel ankle validation requires the configured virtual-joint order")
