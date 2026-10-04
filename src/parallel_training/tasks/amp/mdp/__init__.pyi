@@ -10,6 +10,8 @@ __all__ = [
     "tracking_lin_vel_xy_rms",
     "tracking_ang_vel_z_rms",
     "penalized_contacts",
+    "ControlStepJointAccL2",
+    "pelvis_to_feet_height_below_minimum",
     "parallel_virtual_joint_pos",
     "parallel_virtual_joint_vel",
     "ParallelVirtualJointPDActionCfg",
@@ -23,7 +25,9 @@ from isaaclab.envs.mdp import *  # noqa: F401, F403
 from .parallel_interface import ParallelVirtualJointPDActionCfg, parallel_virtual_joint_pos, parallel_virtual_joint_vel
 from .reference_state import chocolate_amp_observation, reset_from_amp_reference
 from .rewards import (
+    ControlStepJointAccL2,
     joint_pos_target_l2,
+    pelvis_to_feet_height_below_minimum,
     penalized_contacts,
     track_ang_vel_z_exp,
     track_lin_vel_xy_exp,

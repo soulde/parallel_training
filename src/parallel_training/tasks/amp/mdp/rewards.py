@@ -9,8 +9,10 @@ from typing import TYPE_CHECKING
 
 import torch
 
-from isaaclab.managers import SceneEntityCfg
-from isaaclab.utils.math import quat_apply_inverse, wrap_to_pi
+from isaaclab.managers import ManagerTermBase, SceneEntityCfg
+from isaaclab.utils.math import quat_apply_inverse, wrap_to_pi, yaw_quat
+
+from .parallel_interface import VIRTUAL_JOINT_NAMES, _joint_tensor
 
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation
@@ -28,16 +30,16 @@ def joint_pos_target_l2(env: ManagerBasedRLEnv, target: float, asset_cfg: SceneE
 
 
 def track_lin_vel_xy_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float) -> torch.Tensor:
-    """Chocolate AMP linear-velocity tracking reward in the full base frame."""
+    """Chocolate AMP linear-velocity tracking reward in the root yaw frame."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
-    base_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_lin_vel_w.torch)
+    base_velocity = quat_apply_inverse(yaw_quat(asset.data.root_quat_w.torch), asset.data.root_lin_vel_w.torch)
     error = torch.sum(torch.square(command[:, :2] - base_velocity[:, :2]), dim=1)
     return torch.exp(-error / sigma)
 
 
 def track_ang_vel_z_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float) -> torch.Tensor:
-    """Chocolate AMP yaw-rate tracking reward in the full base frame."""
+    """Chocolate AMP yaw-rate tracking reward in the root body frame."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
     base_angular_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_ang_vel_w.torch)
@@ -49,7 +51,7 @@ def tracking_lin_vel_xy_rms(env: ManagerBasedRLEnv, command_name: str) -> torch.
     """Root-mean-square linear-velocity tracking error used by Chocolate AMP."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
-    base_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_lin_vel_w.torch)
+    base_velocity = quat_apply_inverse(yaw_quat(asset.data.root_quat_w.torch), asset.data.root_lin_vel_w.torch)
     error = command[:, :2] - base_velocity[:, :2]
     return torch.sqrt(torch.mean(torch.square(error), dim=1) + 1e-8)
 
@@ -69,3 +71,40 @@ def penalized_contacts(env: ManagerBasedRLEnv, threshold: float, sensor_cfg: Sce
     forces = contact_sensor.data.net_normal_forces_w_history.torch[:, :, sensor_cfg.body_ids, :]
     peak_force = torch.linalg.vector_norm(forces, dim=-1).amax(dim=1)
     return torch.sum(peak_force > threshold, dim=1)
+
+
+class ControlStepJointAccL2(ManagerTermBase):
+    """Squared joint acceleration measured across policy/control steps."""
+
+    def __init__(self, cfg, env):
+        super().__init__(cfg, env)
+        self._previous_joint_vel: torch.Tensor | None = None
+
+    def reset(self, env_ids=None) -> None:
+        asset = self._env.scene["robot"]
+        joint_vel = _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_vel")
+        if self._previous_joint_vel is None:
+            self._previous_joint_vel = joint_vel.clone()
+        else:
+            indexes = slice(None) if env_ids is None else env_ids
+            self._previous_joint_vel[indexes] = joint_vel[indexes]
+
+    def __call__(self, env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+        asset = env.scene[asset_cfg.name]
+        joint_vel = _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_vel")
+        if self._previous_joint_vel is None:
+            self._previous_joint_vel = joint_vel.clone()
+        joint_acc = (joint_vel - self._previous_joint_vel) / env.step_dt
+        self._previous_joint_vel.copy_(joint_vel)
+        return torch.sum(torch.square(joint_acc), dim=-1)
+
+
+def pelvis_to_feet_height_below_minimum(env: ManagerBasedRLEnv, height_ratio: float = 0.35) -> torch.Tensor:
+    """Terminate when pelvis-to-highest ankle-roll clearance is too small."""
+    robot = env.scene["robot"]
+    body_names = list(robot.body_names)
+    pelvis_z = robot.data.body_pos_w.torch[:, body_names.index("pelvis"), 2]
+    foot_ids = [body_names.index(name) for name in ("left_ankle_roll_link", "right_ankle_roll_link")]
+    highest_foot_z = robot.data.body_pos_w.torch[:, foot_ids, 2].amax(dim=-1)
+    minimum_clearance = height_ratio * env.cfg.scene.robot.init_state.pos[2]
+    return pelvis_z - highest_foot_z < minimum_clearance

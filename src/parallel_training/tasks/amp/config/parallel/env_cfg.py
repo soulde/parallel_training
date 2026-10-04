@@ -33,14 +33,7 @@ from ...mdp.parallel_interface import DIRECT_JOINT_NAMES, MOTOR_JOINT_NAMES, VIR
 # Approximate estimation error; these are not measured Newton solver residuals.
 DIRECT_JOINT_POSITION_NOISE_RAD = 0.01
 DIRECT_JOINT_VELOCITY_NOISE_RAD_S = 0.5
-VIRTUAL_ANKLE_POSITION_NOISE_RAD = 0.02
-VIRTUAL_ANKLE_VELOCITY_NOISE_RAD_S = 1.0
-JOINT_POSITION_NOISE = torch.tensor(
-    [
-        VIRTUAL_ANKLE_POSITION_NOISE_RAD if "ankle" in name else DIRECT_JOINT_POSITION_NOISE_RAD
-        for name in VIRTUAL_JOINT_NAMES
-    ]
-)
+JOINT_POSITION_NOISE = torch.full((len(VIRTUAL_JOINT_NAMES),), DIRECT_JOINT_POSITION_NOISE_RAD)
 
 
 def serializable_uniform_noise(data, cfg):
@@ -54,12 +47,9 @@ def newton_joint_pos_limits(env, asset_cfg):
     pos = _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_pos")
     limits = asset.data.soft_joint_pos_limits.torch[:, asset_cfg.joint_ids]
     return ((limits[..., 0] - pos).clamp_min(0) + (pos - limits[..., 1]).clamp_min(0)).sum(dim=-1)
-JOINT_VELOCITY_NOISE = torch.tensor(
-    [
-        VIRTUAL_ANKLE_VELOCITY_NOISE_RAD_S if "ankle" in name else DIRECT_JOINT_VELOCITY_NOISE_RAD_S
-        for name in VIRTUAL_JOINT_NAMES
-    ]
-)
+
+
+JOINT_VELOCITY_NOISE = torch.full((len(VIRTUAL_JOINT_NAMES),), DIRECT_JOINT_VELOCITY_NOISE_RAD_S)
 
 
 @configclass
@@ -94,7 +84,7 @@ class ParallelAMPActionsCfg:
 class ParallelAMPObservationsCfg:
     @configclass
     class PolicyCfg(ObsGroup):
-        base_ang_vel = ObsTerm(func=velocity_mdp.base_ang_vel, noise=Unoise(n_min=-0.2, n_max=0.2), scale=0.25)
+        base_ang_vel = ObsTerm(func=velocity_mdp.base_ang_vel, noise=Unoise(n_min=-0.2, n_max=0.2))
         projected_gravity = ObsTerm(func=velocity_mdp.projected_gravity, noise=Unoise(n_min=-0.05, n_max=0.05))
         velocity_commands = ObsTerm(func=velocity_mdp.generated_commands, params={"command_name": "base_velocity"})
         joint_pos = ObsTerm(
@@ -106,7 +96,6 @@ class ParallelAMPObservationsCfg:
             func=mdp.parallel_virtual_joint_vel,
             params={"asset_cfg": SceneEntityCfg("robot")},
             noise=Unoise(n_min=-JOINT_VELOCITY_NOISE, n_max=JOINT_VELOCITY_NOISE),
-            scale=0.05,
         )
         actions = ObsTerm(func=velocity_mdp.last_action)
 
@@ -183,8 +172,8 @@ class ParallelAMPEventsCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
-            "static_friction_range": (0.0, 2.0),
-            "dynamic_friction_range": (0.0, 2.0),
+            "static_friction_range": (0.3, 1.6),
+            "dynamic_friction_range": (0.3, 1.2),
             "restitution_range": (0.0, 0.5),
             "num_buckets": 64,
             "make_consistent": True,
@@ -195,9 +184,8 @@ class ParallelAMPEventsCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
-            # amp_go2-main uses an additive +/-1 kg base-mass perturbation.
-            "mass_distribution_params": (-1.0, 1.0),
-            "operation": "add",
+            "mass_distribution_params": (0.9, 1.1),
+            "operation": "scale",
             "distribution": "uniform",
         },
     )
@@ -216,7 +204,7 @@ class ParallelAMPEventsCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
-            "com_range": {"x": (-0.03, 0.03), "y": (-0.03, 0.03), "z": (-0.03, 0.03)},
+            "com_range": {"x": (-0.025, 0.025), "y": (-0.05, 0.05), "z": (-0.05, 0.05)},
         },
     )
     reset_from_reference = EventTerm(
@@ -227,10 +215,17 @@ class ParallelAMPEventsCfg:
     push_robot = EventTerm(
         func=velocity_mdp.push_by_setting_velocity,
         mode="interval",
-        interval_range_s=(15.0, 15.0),
+        interval_range_s=(10.0, 15.0),
         params={
             "asset_cfg": SceneEntityCfg("robot"),
-            "velocity_range": {"x": (-1.0, 1.0), "y": (-1.0, 1.0)},
+            "velocity_range": {
+                "x": (-0.5, 0.5),
+                "y": (-0.5, 0.5),
+                "z": (-0.2, 0.2),
+                "roll": (-0.52, 0.52),
+                "pitch": (-0.52, 0.52),
+                "yaw": (-0.78, 0.78),
+            },
         },
     )
 
@@ -247,16 +242,12 @@ class ParallelAMPRewardsCfg:
     track_ang_vel_z_exp = RewTerm(
         func=mdp.track_ang_vel_z_exp, weight=2.0, params={"command_name": "base_velocity", "sigma": 0.25}
     )
-    track_lin_vel_rms = RewTerm(
-        func=mdp.tracking_lin_vel_xy_rms, weight=-0.02, params={"command_name": "base_velocity"}
-    )
-    track_ang_vel_rms = RewTerm(
-        func=mdp.tracking_ang_vel_z_rms, weight=-0.01, params={"command_name": "base_velocity"}
-    )
+    track_lin_vel_rms = RewTerm(func=mdp.tracking_lin_vel_xy_rms, weight=-0.2, params={"command_name": "base_velocity"})
+    track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.1, params={"command_name": "base_velocity"})
     termination = RewTerm(func=velocity_mdp.is_terminated, weight=-300.0)
     action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.1)
     joint_acc = RewTerm(
-        func=velocity_mdp.joint_acc_l2,
+        func=mdp.ControlStepJointAccL2,
         weight=-2.5e-7,
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=VIRTUAL_JOINT_NAMES)},
     )
@@ -267,14 +258,18 @@ class ParallelAMPRewardsCfg:
     )
     collision = RewTerm(
         func=mdp.penalized_contacts,
-        weight=-5.0,
+        weight=-10.0,
         params={
             "sensor_cfg": SceneEntityCfg(
                 "contact_forces",
                 body_names=(
                     "pelvis",
                     "left_hip_pitch_link",
+                    "left_hip_roll_link",
+                    "left_hip_yaw_link",
                     "right_hip_pitch_link",
+                    "right_hip_roll_link",
+                    "right_hip_yaw_link",
                     "left_knee_link",
                     "right_knee_link",
                 ),
@@ -303,8 +298,9 @@ class ParallelAMPTerminationsCfg:
     time_out = DoneTerm(func=velocity_mdp.time_out, time_out=True)
     torso_contact = DoneTerm(
         func=velocity_mdp.illegal_contact,
-        params={"sensor_cfg": SceneEntityCfg("contact_forces", body_names="pelvis"), "threshold": 10.0},
+        params={"sensor_cfg": SceneEntityCfg("contact_forces", body_names="pelvis"), "threshold": 1.0},
     )
+    pelvis_to_feet_height = DoneTerm(func=mdp.pelvis_to_feet_height_below_minimum, params={"height_ratio": 0.35})
 
 
 @configclass
@@ -318,18 +314,27 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
     terminations: ParallelAMPTerminationsCfg = ParallelAMPTerminationsCfg()
     sim: SimulationCfg = SimulationCfg(
         dt=0.005,
-        physics=NewtonCfg(
-            solver_cfg=MJWarpSolverCfg(njmax=1000, iterations=32, integrator="implicitfast")
-        ),
+        physics=NewtonCfg(solver_cfg=MJWarpSolverCfg(njmax=1000, iterations=32, integrator="implicitfast")),
     )
 
     def __post_init__(self):
         self.decimation = 4
-        self.episode_length_s = 20.0
+        self.episode_length_s = 40.0
         self.sim.render_interval = self.decimation
         self.compute_final_obs = True
         self.commands.base_velocity.debug_vis = False
+        self.scene.contact_forces.history_length = 1
         self.rewards.joint_pos_limits.func = newton_joint_pos_limits
+        # DR02's per-joint rewards are normalized to an aggregate equivalent
+        # of 23 joints (29 * 23/29). Apply the same aggregate scale to this
+        # robot's 12 virtual/control joints.
+        joint_count_scale = 23.0 / len(VIRTUAL_JOINT_NAMES)
+        for name in ("joint_acc", "joint_torque", "action_rate", "joint_pos_limits"):
+            getattr(self.rewards, name).weight *= joint_count_scale
+        for group in (self.observations.policy, self.observations.critic):
+            for term in vars(group).values():
+                if hasattr(term, "func") and hasattr(term, "clip"):
+                    term.clip = (-100.0, 100.0)
         for name in ("joint_pos", "joint_vel"):
             noise = getattr(self.observations.policy, name).noise
             noise.n_min = noise.n_min.tolist()

@@ -6,7 +6,7 @@ from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
 
-from parallel_training.tasks.amp.mdp.parallel_interface import VIRTUAL_JOINT_NAMES, RSI_JOINT_NAMES
+from parallel_training.tasks.amp.mdp.parallel_interface import RSI_JOINT_NAMES, VIRTUAL_JOINT_NAMES
 
 
 @configclass
@@ -42,6 +42,7 @@ class AmpFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 100_000
     save_interval = 500
+    clip_actions = 100.0
     experiment_name = "parallel_amp_flat"
     obs_groups = {"actor": ["policy"], "critic": ["critic"], "discriminator": ["amp"]}
     actor = RslRlMLPModelCfg(
