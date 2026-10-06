@@ -1,4 +1,4 @@
-"""Policy-facing virtual-joint interface for the parallel ankle articulation."""
+"""Joint and actuator interfaces for the parallel ankle articulation."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from parallel_training.assets.ankle_mapping import (
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
 
-VIRTUAL_JOINT_NAMES = (
+AMP_JOINT_NAMES = (
     "left_hip_pitch_joint",
     "left_hip_roll_joint",
     "left_hip_yaw_joint",
@@ -38,6 +38,8 @@ VIRTUAL_JOINT_NAMES = (
     "right_ankle_pitch_joint",
     "right_ankle_roll_joint",
 )
+# Compatibility alias for existing datasets, configs, and the retained baseline action.
+VIRTUAL_JOINT_NAMES = AMP_JOINT_NAMES
 DIRECT_JOINT_NAMES = (
     "left_hip_pitch_joint",
     "left_hip_roll_joint",
@@ -54,6 +56,7 @@ MOTOR_JOINT_NAMES = (
     "right_ankle_rocker_a_joint",
     "right_ankle_rocker_b_joint",
 )
+MOTOR_CONTROL_JOINT_NAMES = DIRECT_JOINT_NAMES + MOTOR_JOINT_NAMES
 RSI_JOINT_NAMES = tuple(
     f"{side}_{suffix}_joint"
     for side in ("left", "right")
@@ -81,8 +84,8 @@ def _write_named_joint_state(asset, names, positions, velocities, env_ids, types
             raise ValueError("Named joint offsets do not match joint types")
     if positions.shape != (len(env_ids), pos_offsets[-1]) or velocities.shape != (len(env_ids), vel_offsets[-1]):
         raise ValueError("Named joint tensor dimensions do not match offsets")
-    if order != "wxyz":
-        raise ValueError("Named RSI state must use WXYZ quaternions")
+    if order != "xyzw":
+        raise ValueError("Named RSI state must use XYZW quaternions")
     if not torch.isfinite(positions).all() or not torch.isfinite(velocities).all():
         raise ValueError("Named joint states must be finite")
     native_positions = positions.clone()
@@ -92,8 +95,7 @@ def _write_named_joint_state(asset, names, positions, velocities, env_ids, types
             quaternion = positions[:, start:start + 4]
             if not torch.allclose(quaternion.norm(dim=-1), torch.ones_like(quaternion[:, 0]),
                                   atol=1e-4, rtol=1e-4):
-                raise ValueError("Ball joint position must be a unit WXYZ quaternion")
-            native_positions[:, start:start + 4] = quaternion[:, [1, 2, 3, 0]]
+                raise ValueError("Ball joint position must be a unit XYZW quaternion")
     manager, _ = _native_joint_layout(asset)
     q_starts = _native_joint_indices(asset, names, "joint_pos")[env_ids]
     v_starts = _native_joint_indices(asset, names, "joint_vel")[env_ids]
@@ -230,9 +232,9 @@ def set_articulation_joint_state(
     joint_types: tuple[str, ...] | None = None,
     joint_pos_offsets: tuple[int, ...] | None = None,
     joint_vel_offsets: tuple[int, ...] | None = None,
-    quaternion_order: str = "wxyz",
+    quaternion_order: str = "xyzw",
 ) -> None:
-    """Write named joint states, synchronizing rocker motors for complete virtual ankle pairs."""
+    """Write named joint states, synchronizing rocker motors for complete passive ankle pairs."""
     if joint_types is not None:
         if any(value is not None for value in (motor_joint_positions, motor_joint_velocities,
                                                rod_joint_positions, rod_joint_velocities)):
@@ -251,7 +253,7 @@ def set_articulation_joint_state(
 
     joint_ids = asset.find_joints(list(joint_names), preserve_order=True, as_proxy=True)[0].torch
     reset_rods = False
-    ankle_names = tuple(name for name in VIRTUAL_JOINT_NAMES if "ankle" in name)
+    ankle_names = tuple(name for name in AMP_JOINT_NAMES if "ankle" in name)
     if all(name in joint_names for name in ankle_names):
         columns = [joint_names.index(name) for name in ankle_names]
         zero_ankles = not (joint_positions[:, columns].abs() > 1e-6).any() and not (
@@ -288,7 +290,7 @@ def set_articulation_joint_state(
     name_to_column = {name: index for index, name in enumerate(joint_names)}
     motor_positions, motor_velocities, motor_names = [], [], []
     for side, start, motor_start in (("left", 0, 0), ("right", 6, 2)):
-        ankle_names = (VIRTUAL_JOINT_NAMES[start + 4], VIRTUAL_JOINT_NAMES[start + 5])
+        ankle_names = (AMP_JOINT_NAMES[start + 4], AMP_JOINT_NAMES[start + 5])
         if not all(name in name_to_column for name in ankle_names):
             continue
         ankle_columns = [name_to_column[name] for name in ankle_names]
@@ -323,9 +325,9 @@ def set_articulation_joint_state(
 
 def set_validate(motion_dataset) -> torch.Tensor:
     """Offline preparation utility; never called by the training RSI reset path."""
-    expected_names = list(VIRTUAL_JOINT_NAMES)
+    expected_names = list(AMP_JOINT_NAMES)
     if list(motion_dataset.joint_names or ()) != expected_names:
-        raise ValueError("Parallel ankle validation requires the configured virtual-joint order")
+        raise ValueError("Parallel ankle validation requires the configured AMP joint order")
 
     state_masks = []
     motor_positions_by_motion = []
@@ -430,18 +432,38 @@ def set_validate(motion_dataset) -> torch.Tensor:
     return transition_mask
 
 
-def parallel_virtual_joint_pos(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
-    """Return the 12-DOF virtual serial position contract."""
+def parallel_amp_joint_pos(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+    """Return the ordered AMP joint coordinates, including passive ankle pitch/roll."""
     asset: Articulation = env.scene[asset_cfg.name]
-    # Read the model's passive serial hinges directly; do not introduce another
-    # numerical FK solve or assembly-branch choice for these coordinates.
-    return _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_pos")
+    return _joint_tensor(asset, AMP_JOINT_NAMES, "joint_pos")
+
+
+def parallel_amp_joint_vel(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+    """Return the velocity counterpart of :func:`parallel_amp_joint_pos`."""
+    asset: Articulation = env.scene[asset_cfg.name]
+    return _joint_tensor(asset, AMP_JOINT_NAMES, "joint_vel")
+
+
+def parallel_virtual_joint_pos(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+    """Compatibility alias for :func:`parallel_amp_joint_pos`."""
+    return parallel_amp_joint_pos(env, asset_cfg)
 
 
 def parallel_virtual_joint_vel(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
-    """Return the velocity counterpart of :func:`parallel_virtual_joint_pos`."""
+    """Compatibility alias for :func:`parallel_amp_joint_vel`."""
+    return parallel_amp_joint_vel(env, asset_cfg)
+
+
+def parallel_motor_joint_pos(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+    """Return actuated joint positions in canonical policy-control order."""
     asset: Articulation = env.scene[asset_cfg.name]
-    return _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_vel")
+    return _joint_tensor(asset, MOTOR_CONTROL_JOINT_NAMES, "joint_pos")
+
+
+def parallel_motor_joint_vel(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+    """Return actuated joint velocities in canonical policy-control order."""
+    asset: Articulation = env.scene[asset_cfg.name]
+    return _joint_tensor(asset, MOTOR_CONTROL_JOINT_NAMES, "joint_vel")
 
 
 @configclass

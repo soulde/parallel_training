@@ -69,3 +69,12 @@ PARALLEL_NEWTON_ROBOT_CFG = ArticulationCfg(
         ),
     },
 )
+
+# Standard JointPositionAction uses these DCMotor PD gains for direct motor control.
+# Keep the zero-gain asset above unchanged for tasks with custom effort control.
+PARALLEL_MOTOR_POSITION_ROBOT_CFG = PARALLEL_NEWTON_ROBOT_CFG.replace(
+    actuators={
+        name: actuator_cfg.replace(stiffness=80.0, damping=2.5)
+        for name, actuator_cfg in PARALLEL_NEWTON_ROBOT_CFG.actuators.items()
+    }
+)

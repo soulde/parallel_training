@@ -6,7 +6,7 @@ import mujoco
 import numpy as np
 import torch
 
-from parallel_training.tasks.amp.mdp.parallel_interface import MOTOR_JOINT_NAMES, VIRTUAL_JOINT_NAMES
+from parallel_training.tasks.amp.mdp.parallel_interface import AMP_JOINT_NAMES, MOTOR_JOINT_NAMES
 
 ROD_JOINT_NAMES = tuple(
     f"{side}_ankle_rod_{chain}_joint" for side in ("left", "right") for chain in "ab"
@@ -20,17 +20,17 @@ _VELOCITY_TOLERANCE_MPS = 1.0e-6
 
 def solve_mjcf_closed_chain_state(
     model: mujoco.MjModel,
-    virtual_position: torch.Tensor,
-    virtual_velocity: torch.Tensor,
+    amp_joint_position: torch.Tensor,
+    amp_joint_velocity: torch.Tensor,
     motor_position: torch.Tensor,
     motor_velocity: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return four rod ball states as Newton XYZW quaternions and angular rates."""
-    if virtual_position.ndim != 2 or virtual_position.shape[1] != len(VIRTUAL_JOINT_NAMES):
-        raise ValueError("virtual_position must have shape (batch, 12)")
-    if virtual_velocity.shape != virtual_position.shape:
-        raise ValueError("virtual_velocity must match virtual_position")
-    batch = virtual_position.shape[0]
+    if amp_joint_position.ndim != 2 or amp_joint_position.shape[1] != len(AMP_JOINT_NAMES):
+        raise ValueError("amp_joint_position must have shape (batch, 12)")
+    if amp_joint_velocity.shape != amp_joint_position.shape:
+        raise ValueError("amp_joint_velocity must match amp_joint_position")
+    batch = amp_joint_position.shape[0]
     expected_motor_shape = (batch, len(MOTOR_JOINT_NAMES))
     if motor_position.shape != expected_motor_shape or motor_velocity.shape != expected_motor_shape:
         raise ValueError(f"motor state tensors must have shape {expected_motor_shape}")
@@ -41,7 +41,7 @@ def solve_mjcf_closed_chain_state(
             raise ValueError(f"MJCF is missing joint {name!r}")
         return index
 
-    scalar_names = (*VIRTUAL_JOINT_NAMES, *MOTOR_JOINT_NAMES)
+    scalar_names = (*AMP_JOINT_NAMES, *MOTOR_JOINT_NAMES)
     scalar_ids = [joint_id(name) for name in scalar_names]
     rod_ids = [joint_id(name) for name in ROD_JOINT_NAMES]
     rod_qadr = [int(model.jnt_qposadr[index]) for index in rod_ids]
@@ -53,9 +53,9 @@ def solve_mjcf_closed_chain_state(
             raise ValueError(f"MJCF is missing closure equality {name!r}")
         equalities.append((int(model.eq_obj1id[eq_id]), int(model.eq_obj2id[eq_id])))
 
-    source_device, source_dtype = virtual_position.device, virtual_position.dtype
-    vp = virtual_position.detach().to(device="cpu", dtype=torch.float64).numpy()
-    vv = virtual_velocity.detach().to(device="cpu", dtype=torch.float64).numpy()
+    source_device, source_dtype = amp_joint_position.device, amp_joint_position.dtype
+    vp = amp_joint_position.detach().to(device="cpu", dtype=torch.float64).numpy()
+    vv = amp_joint_velocity.detach().to(device="cpu", dtype=torch.float64).numpy()
     mp = motor_position.detach().to(device="cpu", dtype=torch.float64).numpy()
     mv = motor_velocity.detach().to(device="cpu", dtype=torch.float64).numpy()
     qadr = [int(model.jnt_qposadr[index]) for index in scalar_ids]

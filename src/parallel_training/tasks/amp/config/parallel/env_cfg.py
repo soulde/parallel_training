@@ -24,16 +24,20 @@ from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
 import isaaclab_tasks.core.velocity.mdp as velocity_mdp
 
-from parallel_training.assets.parallel import PARALLEL_NEWTON_ROBOT_CFG
+from parallel_training.assets.parallel import PARALLEL_MOTOR_POSITION_ROBOT_CFG, PARALLEL_NEWTON_ROBOT_CFG
 
 from ... import mdp
-from ...mdp.parallel_interface import DIRECT_JOINT_NAMES, MOTOR_JOINT_NAMES, VIRTUAL_JOINT_NAMES, _joint_tensor
+from ...mdp.parallel_interface import (
+    AMP_JOINT_NAMES,
+    MOTOR_CONTROL_JOINT_NAMES,
+    _joint_tensor,
+)
 
 # Policy-only uniform noise half-widths, before observation scaling.
 # Approximate estimation error; these are not measured Newton solver residuals.
 DIRECT_JOINT_POSITION_NOISE_RAD = 0.01
 DIRECT_JOINT_VELOCITY_NOISE_RAD_S = 0.5
-JOINT_POSITION_NOISE = torch.full((len(VIRTUAL_JOINT_NAMES),), DIRECT_JOINT_POSITION_NOISE_RAD)
+JOINT_POSITION_NOISE = torch.full((len(AMP_JOINT_NAMES),), DIRECT_JOINT_POSITION_NOISE_RAD)
 
 
 def serializable_uniform_noise(data, cfg):
@@ -44,12 +48,18 @@ def serializable_uniform_noise(data, cfg):
 
 def newton_joint_pos_limits(env, asset_cfg):
     asset = env.scene[asset_cfg.name]
-    pos = _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_pos")
+    pos = _joint_tensor(asset, AMP_JOINT_NAMES, "joint_pos")
     limits = asset.data.soft_joint_pos_limits.torch[:, asset_cfg.joint_ids]
     return ((limits[..., 0] - pos).clamp_min(0) + (pos - limits[..., 1]).clamp_min(0)).sum(dim=-1)
 
 
-JOINT_VELOCITY_NOISE = torch.full((len(VIRTUAL_JOINT_NAMES),), DIRECT_JOINT_VELOCITY_NOISE_RAD_S)
+JOINT_VELOCITY_NOISE = torch.full((len(AMP_JOINT_NAMES),), DIRECT_JOINT_VELOCITY_NOISE_RAD_S)
+MOTOR_JOINT_POSITION_NOISE = torch.full(
+    (len(MOTOR_CONTROL_JOINT_NAMES),), DIRECT_JOINT_POSITION_NOISE_RAD
+)
+MOTOR_JOINT_VELOCITY_NOISE = torch.full(
+    (len(MOTOR_CONTROL_JOINT_NAMES),), DIRECT_JOINT_VELOCITY_NOISE_RAD_S
+)
 
 
 @configclass
@@ -76,8 +86,24 @@ class ParallelAMPSceneCfg(InteractiveSceneCfg):
 
 
 @configclass
+class ParallelMotorAMPSceneCfg(ParallelAMPSceneCfg):
+    robot: ArticulationCfg = PARALLEL_MOTOR_POSITION_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+
+
+@configclass
 class ParallelAMPActionsCfg:
     virtual_joint_pd = mdp.ParallelVirtualJointPDActionCfg(asset_name="robot")
+
+
+@configclass
+class ParallelMotorAMPActionsCfg:
+    motor_position = mdp.JointPositionActionCfg(
+        asset_name="robot",
+        joint_names=list(MOTOR_CONTROL_JOINT_NAMES),
+        scale=0.5,
+        preserve_order=True,
+        use_default_offset=True,
+    )
 
 
 @configclass
@@ -88,12 +114,12 @@ class ParallelAMPObservationsCfg:
         projected_gravity = ObsTerm(func=velocity_mdp.projected_gravity, noise=Unoise(n_min=-0.05, n_max=0.05))
         velocity_commands = ObsTerm(func=velocity_mdp.generated_commands, params={"command_name": "base_velocity"})
         joint_pos = ObsTerm(
-            func=mdp.parallel_virtual_joint_pos,
+            func=mdp.parallel_amp_joint_pos,
             params={"asset_cfg": SceneEntityCfg("robot")},
             noise=Unoise(n_min=-JOINT_POSITION_NOISE, n_max=JOINT_POSITION_NOISE),
         )
         joint_vel = ObsTerm(
-            func=mdp.parallel_virtual_joint_vel,
+            func=mdp.parallel_amp_joint_vel,
             params={"asset_cfg": SceneEntityCfg("robot")},
             noise=Unoise(n_min=-JOINT_VELOCITY_NOISE, n_max=JOINT_VELOCITY_NOISE),
         )
@@ -109,14 +135,14 @@ class ParallelAMPObservationsCfg:
         base_ang_vel = ObsTerm(func=velocity_mdp.base_ang_vel)
         projected_gravity = ObsTerm(func=velocity_mdp.projected_gravity)
         velocity_commands = ObsTerm(func=velocity_mdp.generated_commands, params={"command_name": "base_velocity"})
-        joint_pos = ObsTerm(func=mdp.parallel_virtual_joint_pos, params={"asset_cfg": SceneEntityCfg("robot")})
-        joint_vel = ObsTerm(func=mdp.parallel_virtual_joint_vel, params={"asset_cfg": SceneEntityCfg("robot")})
+        joint_pos = ObsTerm(func=mdp.parallel_amp_joint_pos, params={"asset_cfg": SceneEntityCfg("robot")})
+        joint_vel = ObsTerm(func=mdp.parallel_amp_joint_vel, params={"asset_cfg": SceneEntityCfg("robot")})
         actions = ObsTerm(func=velocity_mdp.last_action)
 
     @configclass
     class AMPCfg(ObsGroup):
         motion_features = ObsTerm(
-            func=mdp.chocolate_amp_observation,
+            func=mdp.amp_observation,
             params={
                 "asset_cfg": SceneEntityCfg("robot"),
                 "key_body_names": (
@@ -133,6 +159,30 @@ class ParallelAMPObservationsCfg:
     policy: PolicyCfg = PolicyCfg()
     critic: CriticCfg = CriticCfg()
     amp: AMPCfg = AMPCfg()
+
+
+@configclass
+class ParallelMotorAMPObservationsCfg(ParallelAMPObservationsCfg):
+    @configclass
+    class PolicyCfg(ParallelAMPObservationsCfg.PolicyCfg):
+        joint_pos = ObsTerm(
+            func=mdp.parallel_motor_joint_pos,
+            params={"asset_cfg": SceneEntityCfg("robot")},
+            noise=Unoise(n_min=-MOTOR_JOINT_POSITION_NOISE, n_max=MOTOR_JOINT_POSITION_NOISE),
+        )
+        joint_vel = ObsTerm(
+            func=mdp.parallel_motor_joint_vel,
+            params={"asset_cfg": SceneEntityCfg("robot")},
+            noise=Unoise(n_min=-MOTOR_JOINT_VELOCITY_NOISE, n_max=MOTOR_JOINT_VELOCITY_NOISE),
+        )
+
+    @configclass
+    class CriticCfg(ParallelAMPObservationsCfg.CriticCfg):
+        joint_pos = ObsTerm(func=mdp.parallel_motor_joint_pos, params={"asset_cfg": SceneEntityCfg("robot")})
+        joint_vel = ObsTerm(func=mdp.parallel_motor_joint_vel, params={"asset_cfg": SceneEntityCfg("robot")})
+
+    policy: PolicyCfg = PolicyCfg()
+    critic: CriticCfg = CriticCfg()
 
 
 @configclass
@@ -232,7 +282,7 @@ class ParallelAMPEventsCfg:
 
 @configclass
 class ParallelAMPRewardsCfg:
-    # Match Chocolate AMP's task-reward terms. Pose/gait shaping terms are
+    # Match the AMP task-reward terms. Pose/gait shaping terms are
     # intentionally omitted (zero), so AMP supplies the gait/style objective.
     track_lin_vel_xy_exp = RewTerm(
         func=mdp.track_lin_vel_xy_exp,
@@ -249,12 +299,12 @@ class ParallelAMPRewardsCfg:
     joint_acc = RewTerm(
         func=mdp.ControlStepJointAccL2,
         weight=-2.5e-7,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=VIRTUAL_JOINT_NAMES)},
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=AMP_JOINT_NAMES)},
     )
     joint_torque = RewTerm(
         func=velocity_mdp.joint_torques_l2,
         weight=-1.0e-4,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=DIRECT_JOINT_NAMES + MOTOR_JOINT_NAMES)},
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=MOTOR_CONTROL_JOINT_NAMES)},
     )
     collision = RewTerm(
         func=mdp.penalized_contacts,
@@ -280,7 +330,7 @@ class ParallelAMPRewardsCfg:
     joint_pos_limits = RewTerm(
         func=velocity_mdp.joint_pos_limits,
         weight=-2.0,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=VIRTUAL_JOINT_NAMES)},
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=AMP_JOINT_NAMES)},
     )
     feet_air_time = RewTerm(
         func=velocity_mdp.feet_air_time_positive_biped,
@@ -327,8 +377,8 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
         self.rewards.joint_pos_limits.func = newton_joint_pos_limits
         # DR02's per-joint rewards are normalized to an aggregate equivalent
         # of 23 joints (29 * 23/29). Apply the same aggregate scale to this
-        # robot's 12 virtual/control joints.
-        joint_count_scale = 23.0 / len(VIRTUAL_JOINT_NAMES)
+        # robot's 12 AMP joint coordinates.
+        joint_count_scale = 23.0 / len(AMP_JOINT_NAMES)
         for name in ("joint_acc", "joint_torque", "action_rate", "joint_pos_limits"):
             getattr(self.rewards, name).weight *= joint_count_scale
         for group in (self.observations.policy, self.observations.critic):
@@ -340,6 +390,15 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
             noise.n_min = noise.n_min.tolist()
             noise.n_max = noise.n_max.tolist()
             noise.func = serializable_uniform_noise
+
+
+@configclass
+class AmpMotorFlatEnvCfg(AmpFlatEnvCfg):
+    """Flat AMP task with policy observations/actions in motor coordinates."""
+
+    scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
+    observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
+    actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
 
 
 @configclass

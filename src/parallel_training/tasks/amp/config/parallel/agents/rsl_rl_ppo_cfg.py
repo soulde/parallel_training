@@ -6,7 +6,7 @@ from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
 
-from parallel_training.tasks.amp.mdp.parallel_interface import RSI_JOINT_NAMES, VIRTUAL_JOINT_NAMES
+from parallel_training.tasks.amp.mdp.parallel_interface import AMP_JOINT_NAMES
 
 
 @configclass
@@ -14,13 +14,9 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     class_name = "rsl_rl.algorithms:AMP"
     motion_dir: str = os.environ.get("PARALLEL_AMP_MOTION_DIR", "")
     rsi_motion_dir: str = os.environ.get("PARALLEL_AMP_RSI_MOTION_DIR", "")
-    motion_dataset_format: str = "variable_dof"
-    joint_names: list[str] = list(VIRTUAL_JOINT_NAMES)
-    rsi_joint_names: list[str] | None = list(RSI_JOINT_NAMES)
+    motion_dataset_format: str = "beyondmimic"
+    joint_names: list[str] = list(AMP_JOINT_NAMES)
     key_body_names: list[str] = ["left_ankle_roll_link", "right_ankle_roll_link"]
-    motion_quaternion_format: str = "wxyz"
-    observation_profile: str = "chocolate"
-    amp_include_root_height: bool = False
     reference_state_initialization: bool = True
     discriminator_hidden_dims: list[int] = [512, 256]
     discriminator_activation: str = "lrelu"
@@ -31,7 +27,7 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     discriminator_gradient_penalty_scale: float = 10.0
     discriminator_logit_regularization_scale: float = 0.0
     amp_replay_buffer_size: int = 1_000_000
-    # Matches Chocolate AMP's task lerp 0.8 and AMP coefficient 0.2:
+    # Matches the task lerp 0.8 and AMP coefficient 0.2:
     # style scale = 0.2 * (1 - 0.8) = 0.04 for the bounded AMP reward.
     task_reward_scale: float = 0.8
     style_reward_scale: float = 0.04
@@ -66,6 +62,12 @@ class AmpFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
         desired_kl=0.02,
         max_grad_norm=1.0,
     )
+
+
+@configclass
+class AmpMotorFlatPPORunnerCfg(AmpFlatPPORunnerCfg):
+    experiment_name = "parallel_amp_motor_flat"
+    clip_actions = None
 
 
 @configclass

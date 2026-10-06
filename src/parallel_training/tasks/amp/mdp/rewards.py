@@ -12,7 +12,7 @@ import torch
 from isaaclab.managers import ManagerTermBase, SceneEntityCfg
 from isaaclab.utils.math import quat_apply_inverse, wrap_to_pi, yaw_quat
 
-from .parallel_interface import VIRTUAL_JOINT_NAMES, _joint_tensor
+from .parallel_interface import AMP_JOINT_NAMES, _joint_tensor
 
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation
@@ -30,7 +30,7 @@ def joint_pos_target_l2(env: ManagerBasedRLEnv, target: float, asset_cfg: SceneE
 
 
 def track_lin_vel_xy_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float) -> torch.Tensor:
-    """Chocolate AMP linear-velocity tracking reward in the root yaw frame."""
+    """AMP linear-velocity tracking reward in the root yaw frame."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
     base_velocity = quat_apply_inverse(yaw_quat(asset.data.root_quat_w.torch), asset.data.root_lin_vel_w.torch)
@@ -39,7 +39,7 @@ def track_lin_vel_xy_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float
 
 
 def track_ang_vel_z_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float) -> torch.Tensor:
-    """Chocolate AMP yaw-rate tracking reward in the root body frame."""
+    """AMP yaw-rate tracking reward in the root body frame."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
     base_angular_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_ang_vel_w.torch)
@@ -48,7 +48,7 @@ def track_ang_vel_z_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float)
 
 
 def tracking_lin_vel_xy_rms(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
-    """Root-mean-square linear-velocity tracking error used by Chocolate AMP."""
+    """Root-mean-square linear-velocity tracking error used by AMP."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
     base_velocity = quat_apply_inverse(yaw_quat(asset.data.root_quat_w.torch), asset.data.root_lin_vel_w.torch)
@@ -57,7 +57,7 @@ def tracking_lin_vel_xy_rms(env: ManagerBasedRLEnv, command_name: str) -> torch.
 
 
 def tracking_ang_vel_z_rms(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
-    """Root-mean-square yaw-rate tracking error used by Chocolate AMP."""
+    """Root-mean-square yaw-rate tracking error used by AMP."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
     base_angular_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_ang_vel_w.torch)
@@ -82,7 +82,7 @@ class ControlStepJointAccL2(ManagerTermBase):
 
     def reset(self, env_ids=None) -> None:
         asset = self._env.scene["robot"]
-        joint_vel = _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_vel")
+        joint_vel = _joint_tensor(asset, AMP_JOINT_NAMES, "joint_vel")
         if self._previous_joint_vel is None:
             self._previous_joint_vel = joint_vel.clone()
         else:
@@ -91,7 +91,7 @@ class ControlStepJointAccL2(ManagerTermBase):
 
     def __call__(self, env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
         asset = env.scene[asset_cfg.name]
-        joint_vel = _joint_tensor(asset, VIRTUAL_JOINT_NAMES, "joint_vel")
+        joint_vel = _joint_tensor(asset, AMP_JOINT_NAMES, "joint_vel")
         if self._previous_joint_vel is None:
             self._previous_joint_vel = joint_vel.clone()
         joint_acc = (joint_vel - self._previous_joint_vel) / env.step_dt
