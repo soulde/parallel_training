@@ -98,7 +98,8 @@ def reset_from_amp_reference(
     # Translation-invariant AMP retains source height but starts on the assigned terrain patch.
     root_position[:, :2] = env_origins[:, :2]
     root_position[:, 2] += terrain_clearance
-    root_quat = reference["root_quat"].to(device=env.device, dtype=torch.float32)
+    # RSL-RL normalizes root quaternions to WXYZ; Isaac Lab root poses use XYZW.
+    root_quat = reference["root_quat"].to(device=env.device, dtype=torch.float32)[:, [1, 2, 3, 0]]
     root_pose = torch.cat((root_position, root_quat), dim=-1)
     root_velocity = torch.cat(
         (reference["root_lin_vel"].to(device=env.device, dtype=torch.float32),
