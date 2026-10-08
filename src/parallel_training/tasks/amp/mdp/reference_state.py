@@ -75,6 +75,8 @@ def reset_from_amp_reference(
     env_ids: torch.Tensor,
     asset_cfg: SceneEntityCfg,
     terrain_clearance: float = 0.03,
+    xy_range: tuple[float, float] | None = None,
+    terrain_height_sensor: str | None = None,
 ) -> None:
     """Consume the fixed RSI state contract; no dataset filtering or closed-chain reconstruction."""
     if env_ids is None or len(env_ids) == 0:
@@ -94,9 +96,16 @@ def reset_from_amp_reference(
     reference = sampler(env_ids)
     asset: Articulation = env.scene[asset_cfg.name]
     env_origins = env.scene.env_origins[env_ids]
-    root_position = reference["root_pos"].to(device=env.device, dtype=torch.float32) + env_origins
-    # Translation-invariant AMP retains source height but starts on the assigned terrain patch.
+    root_position = reference["root_pos"].to(device=env.device, dtype=torch.float32).clone()
+    # Reference XY is translation-invariant. Rough tasks randomize the spawn
+    # within the assigned tile and query that exact point's terrain height.
     root_position[:, :2] = env_origins[:, :2]
+    if xy_range is not None:
+        root_position[:, :2] += torch.empty_like(root_position[:, :2]).uniform_(*xy_range)
+    if terrain_height_sensor is None:
+        root_position[:, 2] += env_origins[:, 2]
+    else:
+        root_position[:, 2] += _amp_reset_ground_height(env, root_position[:, :2], env_ids, terrain_height_sensor)
     root_position[:, 2] += terrain_clearance
     # RSL-RL normalizes root quaternions to WXYZ; Isaac Lab root poses use XYZW.
     root_quat = reference["root_quat"].to(device=env.device, dtype=torch.float32)[:, [1, 2, 3, 0]]
@@ -123,3 +132,22 @@ def reset_from_amp_reference(
         joint_vel_offsets=layout["joint_vel_offsets"],
         quaternion_order=layout["quaternion_order"],
     )
+
+
+def _amp_reset_ground_height(
+    env: ManagerBasedRLEnv, xy: torch.Tensor, env_ids: torch.Tensor, sensor_name: str
+) -> torch.Tensor:
+    """Query terrain at the new RSI spawn point instead of using stale scanner hits."""
+    from isaaclab.utils.warp import raycast_mesh
+
+    sensor = env.scene.sensors[sensor_name]
+    mesh = sensor.meshes[(sensor.cfg.mesh_prim_paths[0], str(sensor.device))]
+    ray_starts = torch.zeros((len(env_ids), 3), device=xy.device, dtype=xy.dtype)
+    ray_starts[:, :2] = xy
+    ray_starts[:, 2] = env.scene.env_origins[env_ids, 2] + 20.0
+    ray_directions = torch.zeros_like(ray_starts)
+    ray_directions[:, 2] = -1.0
+    ground_z = raycast_mesh(ray_starts, ray_directions, mesh)[0][:, 2]
+    if not torch.isfinite(ground_z).all():
+        raise RuntimeError("AMP RSI terrain height query missed the ground at a sampled spawn position")
+    return ground_z

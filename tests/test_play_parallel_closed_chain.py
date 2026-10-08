@@ -89,3 +89,48 @@ def test_apply_frame_sets_free_root_and_hinge_and_ball_qpos(tmp_path):
 def test_playback_selects_sample_frames_without_interpolating_joint_quaternions():
     assert playback.frame_index_at_time(0.039, 0.02, 4) == 1
     assert playback.frame_index_at_time(99.0, 0.02, 4) == 3
+
+
+def test_playback_floor_has_checker_texture_and_shadow_lighting(tmp_path):
+    model_path = tmp_path / "robot.xml"
+    _write_model(model_path)
+    original_xml = model_path.read_bytes()
+    reference = mujoco.MjModel.from_xml_path(str(model_path))
+    model = playback.build_model(model_path)
+    floor = model.geom("playback_floor")
+
+    assert int(floor.matid[0]) >= 0, "playback floor needs a visible checker material"
+    material_id = int(floor.matid[0])
+    texture_id = int(model.mat_texid[material_id, mujoco.mjtTextureRole.mjTEXROLE_RGB])
+    assert texture_id >= 0
+    start = model.tex_adr[texture_id]
+    count = model.tex_width[texture_id] * model.tex_height[texture_id] * model.tex_nchannel[texture_id]
+    assert np.unique(model.tex_data[start : start + count]).size > 1
+    assert model.nlight >= 2
+    assert model.light_castshadow.any()
+    assert (model.light_diffuse.sum(axis=1) > 0).all()
+    assert model.vis.quality.shadowsize >= 2048
+    assert floor.contype[0] == floor.conaffinity[0] == 0
+    np.testing.assert_array_equal(model.qpos0, reference.qpos0)
+    np.testing.assert_array_equal(model.jnt_range, reference.jnt_range)
+    np.testing.assert_array_equal(model.body_mass, reference.body_mass)
+    assert model_path.read_bytes() == original_xml
+
+
+def test_camera_follow_damps_vertical_motion_more_than_horizontal():
+    current = np.zeros(3)
+    target = np.ones(3)
+    result = playback.smooth_camera_lookat(current, target, 0.15)
+    np.testing.assert_allclose(result, [0.6321205588, 0.6321205588, 0.3934693403])
+    np.testing.assert_array_equal(current, np.zeros(3))
+    np.testing.assert_array_equal(target, np.ones(3))
+
+
+def test_camera_follow_is_refresh_rate_independent_and_resets_at_discontinuities():
+    target = np.array([2., 3., 4.])
+    once = playback.smooth_camera_lookat(np.zeros(3), target, 0.1)
+    split = playback.smooth_camera_lookat(np.zeros(3), target, 0.05)
+    split = playback.smooth_camera_lookat(split, target, 0.05)
+    np.testing.assert_allclose(split, once)
+    np.testing.assert_array_equal(playback.smooth_camera_lookat(once, target, 0), once)
+    np.testing.assert_array_equal(playback.smooth_camera_lookat(once, target, 0, reset=True), target)

@@ -76,10 +76,34 @@ def build_model(path: str | Path) -> mujoco.MjModel:
         raise ValueError("MJCF must contain a pelvis body")
     if not any(joint.type == mujoco.mjtJoint.mjJNT_FREE for joint in pelvis.joints):
         pelvis.add_freejoint(name="playback_root")
+    spec.add_texture(
+        name="playback_checker", type=mujoco.mjtTexture.mjTEXTURE_2D,
+        builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER, width=512, height=512,
+        rgb1=[0.32, 0.36, 0.40], rgb2=[0.47, 0.51, 0.55],
+    )
+    floor_material = spec.add_material(
+        name="playback_floor_material", texuniform=True, texrepeat=[2, 2],
+        rgba=[1, 1, 1, 1], reflectance=0.05, specular=0.15, shininess=0.2,
+    )
+    floor_material.textures[mujoco.mjtTextureRole.mjTEXROLE_RGB] = "playback_checker"
     spec.worldbody.add_geom(
         name="playback_floor", type=mujoco.mjtGeom.mjGEOM_PLANE,
-        size=[100, 100, 0.1], rgba=[0.18, 0.2, 0.22, 1], contype=0, conaffinity=0,
+        size=[100, 100, 0.1], material="playback_floor_material", contype=0, conaffinity=0,
     )
+    spec.worldbody.add_light(
+        name="playback_key_light", type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL,
+        pos=[-3, -4, 6], dir=[0.4, 0.5, -1], castshadow=True,
+        diffuse=[0.8, 0.78, 0.74], specular=[0.3, 0.3, 0.3],
+    )
+    spec.worldbody.add_light(
+        name="playback_fill_light", type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL,
+        pos=[3, 2, 4], dir=[-0.5, -0.3, -1], castshadow=False,
+        diffuse=[0.4, 0.44, 0.5], specular=[0.1, 0.1, 0.1],
+    )
+    spec.visual.headlight.ambient = [0.25, 0.25, 0.25]
+    spec.visual.headlight.diffuse = [0.4, 0.4, 0.4]
+    spec.visual.headlight.specular = [0.15, 0.15, 0.15]
+    spec.visual.quality.shadowsize = 2048
     return spec.compile()
 
 
@@ -120,6 +144,16 @@ def apply_frame(model, data, motion: dict, ranges, frame_index: int) -> None:
 
 def frame_index_at_time(elapsed: float, dt: float, count: int) -> int:
     return min(max(int(elapsed / dt), 0), count - 1)
+
+
+def smooth_camera_lookat(current, target, elapsed: float, *, reset: bool = False) -> np.ndarray:
+    """Damp camera tracking in wall time without filtering the motion itself."""
+    target = np.asarray(target, dtype=float)
+    if reset:
+        return target.copy()
+    current = np.asarray(current, dtype=float)
+    alpha = -np.expm1(-max(0.0, elapsed) / np.array([0.15, 0.15, 0.3]))
+    return current + alpha * (target - current)
 
 
 def list_motions(source: Path) -> list[Path]:
@@ -194,9 +228,11 @@ def main() -> None:
     apply_frame(model, data, motion, ranges, 0)
     with mj_viewer.launch_passive(model, data, key_callback=events.put,
                                   show_left_ui=False, show_right_ui=False) as viewer:
+        viewer.user_scn.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = True
         viewer.cam.distance = 3.0
         viewer.cam.azimuth = 135
         viewer.cam.elevation = -15
+        reset_camera = True
         while viewer.is_running():
             now = time.monotonic()
             elapsed = now - previous if "previous" in locals() else 0.0
@@ -211,6 +247,7 @@ def main() -> None:
                     motion_index = (motion_index + (1 if key == ord("N") else -1)) % len(paths)
                     motion, ranges = select_motion()
                     motion_time, reset_clock = 0.0, True
+                    reset_camera = True
                 elif key == 32:
                     paused = not paused
                     reset_clock = True
@@ -221,12 +258,14 @@ def main() -> None:
                     motion_time = frame / motion["fps"]
                 elif key == ord("R"):
                     motion_time, reset_clock = 0.0, True
+                    reset_camera = True
                 elif key in (ord("="), ord("+"), 334):
                     speed = min(speed * 2, 16)
                 elif key in (ord("-"), 333):
                     speed = max(speed / 2, 0.0625)
                 elif key == ord("F"):
                     follow = not follow
+                    reset_camera = True
             if not paused and not reset_clock:
                 duration = motion["joint_pos"].shape[0] / motion["fps"]
                 motion_time += elapsed * speed
@@ -236,12 +275,17 @@ def main() -> None:
                         paused = True
                     else:
                         motion_time %= duration
+                        reset_camera = True
             frame = frame_index_at_time(motion_time, 1.0 / motion["fps"], motion["joint_pos"].shape[0])
             with viewer.lock():
                 apply_frame(model, data, motion, ranges, frame)
             if follow:
                 pelvis = motion["body_names"].index("pelvis")
-                viewer.cam.lookat[:] = motion["body_pos"][frame, pelvis]
+                viewer.cam.lookat[:] = smooth_camera_lookat(
+                    viewer.cam.lookat, motion["body_pos"][frame, pelvis], elapsed,
+                    reset=reset_camera,
+                )
+                reset_camera = False
             viewer.set_texts((None, None,
                 f"[{motion_index + 1}/{len(paths)}] {paths[motion_index].name}\n"
                 f"Frame {frame + 1}/{motion['joint_pos'].shape[0]} | "

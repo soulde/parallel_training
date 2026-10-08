@@ -7,6 +7,7 @@ import torch
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
+from isaaclab.managers import CurriculumTermCfg as CurrTerm
 from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers import ObservationTermCfg as ObsTerm
@@ -33,6 +34,10 @@ from ...mdp.parallel_interface import (
     _joint_tensor,
 )
 
+JOINT_LIMIT_PENALTY_NAMES = MOTOR_CONTROL_JOINT_NAMES + tuple(
+    name for name in AMP_JOINT_NAMES if name not in MOTOR_CONTROL_JOINT_NAMES
+)
+
 # Policy-only uniform noise half-widths, before observation scaling.
 # Approximate estimation error; these are not measured Newton solver residuals.
 DIRECT_JOINT_POSITION_NOISE_RAD = 0.01
@@ -48,8 +53,10 @@ def serializable_uniform_noise(data, cfg):
 
 def newton_joint_pos_limits(env, asset_cfg):
     asset = env.scene[asset_cfg.name]
-    pos = _joint_tensor(asset, AMP_JOINT_NAMES, "joint_pos")
-    limits = asset.data.soft_joint_pos_limits.torch[:, asset_cfg.joint_ids]
+    joint_names = tuple(asset_cfg.joint_names)
+    joint_ids = asset.find_joints(list(joint_names), preserve_order=True, as_proxy=True)[0].torch
+    pos = _joint_tensor(asset, joint_names, "joint_pos")
+    limits = asset.data.soft_joint_pos_limits.torch[:, joint_ids]
     return ((limits[..., 0] - pos).clamp_min(0) + (pos - limits[..., 1]).clamp_min(0)).sum(dim=-1)
 
 
@@ -292,18 +299,18 @@ class ParallelAMPRewardsCfg:
     track_ang_vel_z_exp = RewTerm(
         func=mdp.track_ang_vel_z_exp, weight=2.0, params={"command_name": "base_velocity", "sigma": 0.25}
     )
-    track_lin_vel_rms = RewTerm(func=mdp.tracking_lin_vel_xy_rms, weight=-0.2, params={"command_name": "base_velocity"})
-    track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.1, params={"command_name": "base_velocity"})
+    track_lin_vel_rms = RewTerm(func=mdp.tracking_lin_vel_xy_rms, weight=-0.02, params={"command_name": "base_velocity"})
+    track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.01, params={"command_name": "base_velocity"})
     termination = RewTerm(func=velocity_mdp.is_terminated, weight=-300.0)
-    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.1)
+    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.005)
     joint_acc = RewTerm(
         func=mdp.ControlStepJointAccL2,
-        weight=-2.5e-7,
+        weight=-1.0e-7,
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=AMP_JOINT_NAMES)},
     )
     joint_torque = RewTerm(
         func=velocity_mdp.joint_torques_l2,
-        weight=-1.0e-4,
+        weight=-2.0e-6,
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=MOTOR_CONTROL_JOINT_NAMES)},
     )
     collision = RewTerm(
@@ -329,7 +336,7 @@ class ParallelAMPRewardsCfg:
     )
     joint_pos_limits = RewTerm(
         func=velocity_mdp.joint_pos_limits,
-        weight=-2.0,
+        weight=-1.0,
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=AMP_JOINT_NAMES)},
     )
     feet_air_time = RewTerm(
@@ -340,6 +347,17 @@ class ParallelAMPRewardsCfg:
             "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*ankle_roll_link"),
             "threshold": 0.4,
         },
+    )
+
+
+@configclass
+class ParallelMotorAMPRewardsCfg(ParallelAMPRewardsCfg):
+    """Penalize limit violations on controlled motors and AMP ankle joints."""
+
+    joint_pos_limits = RewTerm(
+        func=mdp.joint_pos_limits,
+        weight=-1.0,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=JOINT_LIMIT_PENALTY_NAMES)},
     )
 
 
@@ -375,12 +393,8 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
         self.commands.base_velocity.debug_vis = False
         self.scene.contact_forces.history_length = 1
         self.rewards.joint_pos_limits.func = newton_joint_pos_limits
-        # DR02's per-joint rewards are normalized to an aggregate equivalent
-        # of 23 joints (29 * 23/29). Apply the same aggregate scale to this
-        # robot's 12 AMP joint coordinates.
-        joint_count_scale = 23.0 / len(AMP_JOINT_NAMES)
-        for name in ("joint_acc", "joint_torque", "action_rate", "joint_pos_limits"):
-            getattr(self.rewards, name).weight *= joint_count_scale
+        # Flat AMP ends an episode on trunk contact, matching the DR02 task.
+        self.terminations.pelvis_to_feet_height = None
         for group in (self.observations.policy, self.observations.critic):
             for term in vars(group).values():
                 if hasattr(term, "func") and hasattr(term, "clip"):
@@ -399,19 +413,34 @@ class AmpMotorFlatEnvCfg(AmpFlatEnvCfg):
     scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
     observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
+    rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
+
+
+@configclass
+class ParallelAMPRoughCurriculumCfg:
+    terrain_levels = CurrTerm(func=velocity_mdp.terrain_levels_vel)
 
 
 @configclass
 class AmpRoughEnvCfg(AmpFlatEnvCfg):
     """Rough-terrain AMP configuration using Isaac Lab's standard terrain generator."""
 
+    curriculum: ParallelAMPRoughCurriculumCfg = ParallelAMPRoughCurriculumCfg()
     observations: ParallelAMPRoughObservationsCfg = ParallelAMPRoughObservationsCfg()
 
     def __post_init__(self):
         super().__post_init__()
         self.scene.terrain.terrain_type = "generator"
-        self.scene.terrain.terrain_generator = ROUGH_TERRAINS_CFG
+        self.scene.terrain.terrain_generator = ROUGH_TERRAINS_CFG.copy().replace(curriculum=True)
         self.scene.terrain.max_init_terrain_level = 5
+        self.scene.terrain.physics_material = sim_utils.RigidBodyMaterialCfg(
+            friction_combine_mode="multiply",
+            restitution_combine_mode="multiply",
+            static_friction=1.0,
+            dynamic_friction=1.0,
+            restitution=1.0,
+        )
+        self.sim.physics_material = self.scene.terrain.physics_material
         self.scene.height_scanner = RayCasterCfg(
             prim_path="{ENV_REGEX_NS}/Robot/pelvis",
             offset=RayCasterCfg.OffsetCfg(pos=(0.0, 0.0, 20.0)),
@@ -421,6 +450,18 @@ class AmpRoughEnvCfg(AmpFlatEnvCfg):
             mesh_prim_paths=["/World/ground"],
         )
         self.scene.height_scanner.update_period = self.decimation * self.sim.dt
+        self.events.reset_from_reference.params["xy_range"] = (-1.0, 1.0)
+        self.events.reset_from_reference.params["terrain_height_sensor"] = "height_scanner"
+
+
+@configclass
+class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
+    """Rough-terrain AMP with direct motor actions and motor observations."""
+
+    scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
+    observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
+    actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
+    rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
 
 
 @configclass
