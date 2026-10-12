@@ -84,8 +84,8 @@ def _write_named_joint_state(asset, names, positions, velocities, env_ids, types
             raise ValueError("Named joint offsets do not match joint types")
     if positions.shape != (len(env_ids), pos_offsets[-1]) or velocities.shape != (len(env_ids), vel_offsets[-1]):
         raise ValueError("Named joint tensor dimensions do not match offsets")
-    if order != "wxyz":
-        raise ValueError("Named RSI state must use WXYZ quaternions")
+    if order != "xyzw":
+        raise ValueError("Named RSI state must use XYZW quaternions")
     if not torch.isfinite(positions).all() or not torch.isfinite(velocities).all():
         raise ValueError("Named joint states must be finite")
     native_positions = positions.clone()
@@ -95,8 +95,7 @@ def _write_named_joint_state(asset, names, positions, velocities, env_ids, types
             quaternion = positions[:, start:start + 4]
             if not torch.allclose(quaternion.norm(dim=-1), torch.ones_like(quaternion[:, 0]),
                                   atol=1e-4, rtol=1e-4):
-                raise ValueError("Ball joint position must be a unit WXYZ quaternion")
-            native_positions[:, start:start + 4] = quaternion[:, [1, 2, 3, 0]]
+                raise ValueError("Ball joint position must be a unit XYZW quaternion")
     manager, _ = _native_joint_layout(asset)
     q_starts = _native_joint_indices(asset, names, "joint_pos")[env_ids]
     v_starts = _native_joint_indices(asset, names, "joint_vel")[env_ids]
@@ -233,7 +232,7 @@ def set_articulation_joint_state(
     joint_types: tuple[str, ...] | None = None,
     joint_pos_offsets: tuple[int, ...] | None = None,
     joint_vel_offsets: tuple[int, ...] | None = None,
-    quaternion_order: str = "wxyz",
+    quaternion_order: str = "xyzw",
 ) -> None:
     """Write named joint states, synchronizing rocker motors for complete passive ankle pairs."""
     if joint_types is not None:

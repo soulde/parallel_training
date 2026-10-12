@@ -107,8 +107,8 @@ def reset_from_amp_reference(
     else:
         root_position[:, 2] += _amp_reset_ground_height(env, root_position[:, :2], env_ids, terrain_height_sensor)
     root_position[:, 2] += terrain_clearance
-    # RSL-RL normalizes root quaternions to WXYZ; Isaac Lab root poses use XYZW.
-    root_quat = reference["root_quat"].to(device=env.device, dtype=torch.float32)[:, [1, 2, 3, 0]]
+    # The dataset adapter's RSI contract already normalizes root quaternions to XYZW.
+    root_quat = reference["root_quat"].to(device=env.device, dtype=torch.float32)
     root_pose = torch.cat((root_position, root_quat), dim=-1)
     root_velocity = torch.cat(
         (reference["root_lin_vel"].to(device=env.device, dtype=torch.float32),
