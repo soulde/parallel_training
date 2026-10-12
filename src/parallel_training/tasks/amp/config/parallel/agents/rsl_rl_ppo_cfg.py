@@ -19,8 +19,6 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     joint_names: list[str] = list(AMP_JOINT_NAMES)
     rsi_joint_names: list[str] = list(RSI_JOINT_NAMES)
     key_body_names: list[str] = ["left_ankle_roll_link", "right_ankle_roll_link"]
-    motion_quaternion_format: str = "wxyz"
-    observation_profile: str = "chocolate"
     amp_include_root_height: bool = False
     reference_state_initialization: bool = True
     discriminator_hidden_dims: list[int] = [512, 256]
