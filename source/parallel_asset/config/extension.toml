@@ -1,0 +1,13 @@
+[package]
+version = "0.1.0"
+category = "isaaclab"
+readme = "README.md"
+title = "Parallel Robot Assets"
+author = "Parallel Training Project"
+maintainer = "Parallel Training Project"
+description = "Robot descriptions, simulator adapters, and deployment contracts for the parallel-ankle robot."
+keywords = ["isaaclab", "robot", "assets", "closed-chain"]
+
+[dependencies]
+"isaaclab" = {}
+"isaaclab_assets" = {}

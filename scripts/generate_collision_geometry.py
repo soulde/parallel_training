@@ -15,10 +15,12 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
+from parallel_asset.resources import get_asset_path
+
 ROOT = Path(__file__).parents[1]
-URDF = ROOT / "src/parallel_training/assets/data/urdf/robot.urdf"
+URDF = get_asset_path("description/urdf/robot.urdf")
 URDF_MESHES = URDF.parent / "meshes"
-MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+MJCF = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 MJCF_MESHES = MJCF.parent / "symmetric_meshes"
 CONTACT = {"contype": "1", "conaffinity": "1", "density": "0", "friction": "1 0.005 0.0001", "group": "3"}
 Vec = tuple[float, float, float]

@@ -3,7 +3,15 @@
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
 from parallel_training.tasks.amp.config.parallel.agents.rsl_rl_ppo_cfg import AmpFlatPPORunnerCfg
-from parallel_training.tasks.amp.config.parallel.env_cfg import AmpFlatEnvCfg, serializable_uniform_noise
+from parallel_training.tasks.amp.config.parallel.env_cfg import (
+    AmpFlatEnvCfg,
+    AmpMotorFlatEnvCfg,
+    serializable_uniform_noise,
+)
+
+
+def test_motor_task_selects_the_packaged_deployment_contract():
+    assert AmpMotorFlatEnvCfg().deployment_config == "deploy/amp_motor_flat/deploy.json"
 
 
 def test_amp_flat_env_uses_newton_baseline_settings():

@@ -22,6 +22,21 @@ cat > "$STUB_BIN/python.sh" <<'STUB'
 set -euo pipefail
 if [[ "$1 $2 $3" == '-m pip install' ]]; then
     shift 3
+    if [[ " $* " == *" --editable "* ]]; then
+        package=""
+        while (($#)); do
+            if [[ "$1" == "--editable" ]]; then
+                package="$2"
+                shift 2
+            else
+                shift
+            fi
+        done
+        [[ "$package" == /workspace/parallel_training/source/parallel_asset || \
+            "$package" == /workspace/parallel_training/source/parallel_training ]] || exit 6
+        printf '%s\n' "$package" >> "$PACKAGE_INSTALL_LOG"
+        exit 0
+    fi
     [[ " $* " == *" --no-build-isolation "* ]] || exit 5
     target=""
     while (($#)); do
@@ -38,6 +53,14 @@ if [[ "$1 $2 $3" == '-m pip install' ]]; then
     mkdir -p "$target/rsl_rl_lib-5.4.2.dist-info"
     printf 'Metadata-Version: 2.1\nName: rsl-rl-lib\nVersion: 5.4.2\n' \
         > "$target/rsl_rl_lib-5.4.2.dist-info/METADATA"
+elif [[ "$1" == "-m" && "$2" == "parallel_training.scripts.train" ]]; then
+    shift 2
+    {
+        printf 'PYTHONPATH=%s\n' "$PYTHONPATH"
+        printf 'LD_LIBRARY_PATH=%s\n' "${LD_LIBRARY_PATH-}"
+        printf 'ARG=train\n'
+        printf 'ARG=%s\n' "$@"
+    } > "$ENTRYPOINT_TEST_LOG"
 elif [[ "$1" == "-c" && "$2" == *"shutil.copytree"* ]]; then
     exec python3 "$@"
 elif [[ "$1" == "-c" ]]; then
@@ -52,7 +75,7 @@ chmod +x "$STUB_BIN/python.sh"
 cat > "$STUB_BIN/isaaclab.sh" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
-[[ "$(python3 -c 'import importlib.metadata; print(importlib.metadata.version("rsl-rl-lib"))')" == 5.4.2 ]] || exit 3
+    [[ "$(python3 -c 'import importlib.metadata; print(importlib.metadata.version("rsl-rl-lib"))')" == 5.4.2 ]] || exit 3
 {
     printf 'PYTHONPATH=%s\n' "$PYTHONPATH"
     printf 'LD_LIBRARY_PATH=%s\n' "${LD_LIBRARY_PATH-}"
@@ -63,6 +86,7 @@ chmod +x "$STUB_BIN/isaaclab.sh"
 
 ENTRYPOINT_TEST_LOG="$TMP_DIR/entrypoint.log" \
 ENTRYPOINT_SOURCE_LOG="$TMP_DIR/install-source.log" \
+PACKAGE_INSTALL_LOG="$TMP_DIR/package-install.log" \
 HOME="$TMP_DIR/home" \
 XDG_CACHE_HOME="$TMP_DIR/cache" \
 RSL_RL_SOURCE_DIR="$TMP_DIR/source" \
@@ -87,4 +111,8 @@ source_copy="$(<"$TMP_DIR/install-source.log")"
     || fail 'entrypoint injected incompatible Kit USD modules'
 [[ "$log" == *'ARG=train'* && "$log" == *'ARG=--task'* && "$log" == *'ARG=AMP-Test'* ]] \
     || fail 'entrypoint did not forward all Isaac Lab arguments'
+[[ "$(sed -n '1p' "$TMP_DIR/package-install.log")" == /workspace/parallel_training/source/parallel_asset ]] \
+    || fail 'asset distribution was not installed first'
+[[ "$(sed -n '2p' "$TMP_DIR/package-install.log")" == /workspace/parallel_training/source/parallel_training ]] \
+    || fail 'training distribution was not installed after the asset distribution'
 printf 'Docker runtime entrypoint tests passed.\n'

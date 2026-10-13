@@ -1,11 +1,10 @@
-from pathlib import Path
-
 import pytest
 import torch
 
-from parallel_training.assets.mjcf_markers import load_body_sites, site_positions_in_root_frame
+from parallel_asset.mjcf_markers import load_body_sites, site_positions_in_root_frame
+from parallel_asset.resources import get_asset_path
 
-ASSET_MJCF = Path(__file__).parents[1] / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+ASSET_MJCF = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 
 
 def test_toe_markers_are_sites_attached_to_ankle_roll_links():

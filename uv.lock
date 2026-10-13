@@ -16,6 +16,11 @@ supported-markers = [
 prerelease-mode = "allow"
 
 [manifest]
+members = [
+    "parallel-asset",
+    "parallel-training",
+    "parallel-training-workspace",
+]
 overrides = [
     { name = "mujoco", specifier = "~=3.11.0" },
     { name = "mujoco-warp", specifier = "~=3.11.0" },
@@ -1394,12 +1399,12 @@ wheels = [
 [[package]]
 name = "isaaclab"
 version = "17.0.2"
-source = { editable = "../IsaacLab/source/isaaclab" }
+source = { editable = "../IsaacLab-EA/source/isaaclab" }
 
 [[package]]
 name = "isaaclab-assets"
 version = "0.7.1"
-source = { editable = "../IsaacLab/source/isaaclab_assets" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_assets" }
 dependencies = [
     { name = "isaaclab" },
     { name = "isaaclab-contrib" },
@@ -1409,27 +1414,27 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "isaaclab", editable = "../IsaacLab/source/isaaclab" },
-    { name = "isaaclab-contrib", editable = "../IsaacLab/source/isaaclab_contrib" },
-    { name = "isaaclab-newton", editable = "../IsaacLab/source/isaaclab_newton" },
-    { name = "isaaclab-physx", editable = "../IsaacLab/source/isaaclab_physx" },
+    { name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" },
+    { name = "isaaclab-contrib", editable = "../IsaacLab-EA/source/isaaclab_contrib" },
+    { name = "isaaclab-newton", editable = "../IsaacLab-EA/source/isaaclab_newton" },
+    { name = "isaaclab-physx", editable = "../IsaacLab-EA/source/isaaclab_physx" },
 ]
 
 [[package]]
 name = "isaaclab-contrib"
 version = "2.0.1"
-source = { editable = "../IsaacLab/source/isaaclab_contrib" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_contrib" }
 dependencies = [
     { name = "isaaclab" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "isaaclab", editable = "../IsaacLab/source/isaaclab" }]
+requires-dist = [{ name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" }]
 
 [[package]]
 name = "isaaclab-dev"
 version = "0.1.0"
-source = { editable = "../IsaacLab" }
+source = { editable = "../IsaacLab-EA" }
 dependencies = [
     { name = "alphashape" },
     { name = "botocore" },
@@ -1550,23 +1555,23 @@ requires-dist = [
     { name = "hydra-core" },
     { name = "imgui-bundle", specifier = ">=1.92.5" },
     { name = "ipywidgets", marker = "extra == 'mimic'", specifier = ">=8.1.5" },
-    { name = "isaaclab", editable = "../IsaacLab/source/isaaclab" },
-    { name = "isaaclab-assets", editable = "../IsaacLab/source/isaaclab_assets" },
-    { name = "isaaclab-contrib", editable = "../IsaacLab/source/isaaclab_contrib" },
+    { name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" },
+    { name = "isaaclab-assets", editable = "../IsaacLab-EA/source/isaaclab_assets" },
+    { name = "isaaclab-contrib", editable = "../IsaacLab-EA/source/isaaclab_contrib" },
     { name = "isaaclab-dev", extras = ["sb3", "skrl", "rl-games", "rsl-rl", "viser", "rerun", "ov"], marker = "extra == 'all'" },
-    { name = "isaaclab-experimental", editable = "../IsaacLab/source/isaaclab_experimental" },
-    { name = "isaaclab-mimic", marker = "extra == 'mimic'", editable = "../IsaacLab/source/isaaclab_mimic" },
-    { name = "isaaclab-mimic", marker = "extra == 'teleop'", editable = "../IsaacLab/source/isaaclab_mimic" },
-    { name = "isaaclab-newton", editable = "../IsaacLab/source/isaaclab_newton" },
-    { name = "isaaclab-ov", editable = "../IsaacLab/source/isaaclab_ov" },
-    { name = "isaaclab-physx", editable = "../IsaacLab/source/isaaclab_physx" },
-    { name = "isaaclab-ppisp", editable = "../IsaacLab/source/isaaclab_ppisp" },
-    { name = "isaaclab-rl", editable = "../IsaacLab/source/isaaclab_rl" },
-    { name = "isaaclab-tasks", editable = "../IsaacLab/source/isaaclab_tasks" },
-    { name = "isaaclab-tasks-experimental", editable = "../IsaacLab/source/isaaclab_tasks_experimental" },
-    { name = "isaaclab-teleop", marker = "extra == 'mimic'", editable = "../IsaacLab/source/isaaclab_teleop" },
-    { name = "isaaclab-teleop", marker = "extra == 'teleop'", editable = "../IsaacLab/source/isaaclab_teleop" },
-    { name = "isaaclab-visualizers", editable = "../IsaacLab/source/isaaclab_visualizers" },
+    { name = "isaaclab-experimental", editable = "../IsaacLab-EA/source/isaaclab_experimental" },
+    { name = "isaaclab-mimic", marker = "extra == 'mimic'", editable = "../IsaacLab-EA/source/isaaclab_mimic" },
+    { name = "isaaclab-mimic", marker = "extra == 'teleop'", editable = "../IsaacLab-EA/source/isaaclab_mimic" },
+    { name = "isaaclab-newton", editable = "../IsaacLab-EA/source/isaaclab_newton" },
+    { name = "isaaclab-ov", editable = "../IsaacLab-EA/source/isaaclab_ov" },
+    { name = "isaaclab-physx", editable = "../IsaacLab-EA/source/isaaclab_physx" },
+    { name = "isaaclab-ppisp", editable = "../IsaacLab-EA/source/isaaclab_ppisp" },
+    { name = "isaaclab-rl", editable = "../IsaacLab-EA/source/isaaclab_rl" },
+    { name = "isaaclab-tasks", editable = "../IsaacLab-EA/source/isaaclab_tasks" },
+    { name = "isaaclab-tasks-experimental", editable = "../IsaacLab-EA/source/isaaclab_tasks_experimental" },
+    { name = "isaaclab-teleop", marker = "extra == 'mimic'", editable = "../IsaacLab-EA/source/isaaclab_teleop" },
+    { name = "isaaclab-teleop", marker = "extra == 'teleop'", editable = "../IsaacLab-EA/source/isaaclab_teleop" },
+    { name = "isaaclab-visualizers", editable = "../IsaacLab-EA/source/isaaclab_visualizers" },
     { name = "isaacsim", extras = ["all", "extscache"], marker = "extra == 'isaacsim'", specifier = "==6.1.0.0" },
     { name = "isaacsim", extras = ["all", "extscache"], marker = "extra == 'teleop'", specifier = "==6.1.0.0" },
     { name = "isaacsim-asset-isolated", marker = "extra == 'importers'", specifier = "==6.1.0.0" },
@@ -1667,29 +1672,29 @@ provides-extras = ["tetrahedralization", "video", "importers", "test", "sb3", "s
 [[package]]
 name = "isaaclab-experimental"
 version = "0.2.1"
-source = { editable = "../IsaacLab/source/isaaclab_experimental" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_experimental" }
 dependencies = [
     { name = "isaaclab" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "isaaclab", editable = "../IsaacLab/source/isaaclab" }]
+requires-dist = [{ name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" }]
 
 [[package]]
 name = "isaaclab-newton"
 version = "5.4.1"
-source = { editable = "../IsaacLab/source/isaaclab_newton" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_newton" }
 dependencies = [
     { name = "isaaclab" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "isaaclab", editable = "../IsaacLab/source/isaaclab" }]
+requires-dist = [{ name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" }]
 
 [[package]]
 name = "isaaclab-ov"
 version = "2.2.0"
-source = { editable = "../IsaacLab/source/isaaclab_ov" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_ov" }
 dependencies = [
     { name = "isaaclab" },
     { name = "ovstage" },
@@ -1697,36 +1702,36 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "isaaclab", editable = "../IsaacLab/source/isaaclab" },
+    { name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" },
     { name = "ovstage", specifier = "==0.1.1.355824" },
 ]
 
 [[package]]
 name = "isaaclab-physx"
 version = "6.0.0"
-source = { editable = "../IsaacLab/source/isaaclab_physx" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_physx" }
 dependencies = [
     { name = "isaaclab" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "isaaclab", editable = "../IsaacLab/source/isaaclab" }]
+requires-dist = [{ name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" }]
 
 [[package]]
 name = "isaaclab-ppisp"
 version = "0.3.1"
-source = { editable = "../IsaacLab/source/isaaclab_ppisp" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_ppisp" }
 dependencies = [
     { name = "isaaclab" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "isaaclab", editable = "../IsaacLab/source/isaaclab" }]
+requires-dist = [{ name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" }]
 
 [[package]]
 name = "isaaclab-rl"
 version = "0.16.3"
-source = { editable = "../IsaacLab/source/isaaclab_rl" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_rl" }
 dependencies = [
     { name = "isaaclab" },
     { name = "isaaclab-assets" },
@@ -1735,15 +1740,15 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "isaaclab", editable = "../IsaacLab/source/isaaclab" },
-    { name = "isaaclab-assets", editable = "../IsaacLab/source/isaaclab_assets" },
-    { name = "isaaclab-tasks", editable = "../IsaacLab/source/isaaclab_tasks" },
+    { name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" },
+    { name = "isaaclab-assets", editable = "../IsaacLab-EA/source/isaaclab_assets" },
+    { name = "isaaclab-tasks", editable = "../IsaacLab-EA/source/isaaclab_tasks" },
 ]
 
 [[package]]
 name = "isaaclab-tasks"
 version = "18.0.1"
-source = { editable = "../IsaacLab/source/isaaclab_tasks" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_tasks" }
 dependencies = [
     { name = "isaaclab" },
     { name = "isaaclab-assets" },
@@ -1751,14 +1756,14 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "isaaclab", editable = "../IsaacLab/source/isaaclab" },
-    { name = "isaaclab-assets", editable = "../IsaacLab/source/isaaclab_assets" },
+    { name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" },
+    { name = "isaaclab-assets", editable = "../IsaacLab-EA/source/isaaclab_assets" },
 ]
 
 [[package]]
 name = "isaaclab-tasks-experimental"
 version = "0.0.1"
-source = { editable = "../IsaacLab/source/isaaclab_tasks_experimental" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_tasks_experimental" }
 dependencies = [
     { name = "isaaclab" },
     { name = "isaaclab-assets" },
@@ -1766,20 +1771,20 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "isaaclab", editable = "../IsaacLab/source/isaaclab" },
-    { name = "isaaclab-assets", editable = "../IsaacLab/source/isaaclab_assets" },
+    { name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" },
+    { name = "isaaclab-assets", editable = "../IsaacLab-EA/source/isaaclab_assets" },
 ]
 
 [[package]]
 name = "isaaclab-visualizers"
 version = "1.8.0"
-source = { editable = "../IsaacLab/source/isaaclab_visualizers" }
+source = { editable = "../IsaacLab-EA/source/isaaclab_visualizers" }
 dependencies = [
     { name = "isaaclab" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "isaaclab", editable = "../IsaacLab/source/isaaclab" }]
+requires-dist = [{ name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" }]
 
 [[package]]
 name = "isaacsim"
@@ -2591,7 +2596,9 @@ version = "0.21.1"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/60/f79b9b013a16fa3a58350c9295ddc6789f2e335f36ea61ed10a21b215364/msgspec-0.21.1.tar.gz", hash = "sha256:2313508e394b0d208f8f56892ca9b2799e2561329de9763b19619595a6c0f72c", size = 319193, upload-time = "2026-04-12T21:44:50.394Z" }
 wheels = [
+    { url = "https://files.pythonhosted.org/packages/8a/37/655101799590bcc5fddb2bd3fe0e6194e816c2d1da7c361725f5eb89a910/msgspec-0.21.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:846758412e9518252b2ac9bffd6f0e54d9ff614f5f9488df7749f81ff5c80920", size = 218871, upload-time = "2026-04-12T21:44:09.917Z" },
     { url = "https://files.pythonhosted.org/packages/b5/d1/d4cd9fe89c7d400d7a18f86ccc94daa3f0927f53558846fcb60791dce5d6/msgspec-0.21.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:21995e74b5c598c2e004110ad66ec7f1b8c20bf2bcf3b2de8fd9a3094422d3ff", size = 225025, upload-time = "2026-04-12T21:44:11.191Z" },
+    { url = "https://files.pythonhosted.org/packages/24/bf/e20549e602b9edccadeeff98760345a416f9cce846a657e8b18e3396b212/msgspec-0.21.1-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:6129f0cca52992e898fd5344187f7c8127b63d810b2fd73e36fca73b4c6475ee", size = 222672, upload-time = "2026-04-12T21:44:12.481Z" },
     { url = "https://files.pythonhosted.org/packages/b4/68/04d7a8f0f786545cf9b8c280c57aa6befb5977af6e884b8b54191cbe44b3/msgspec-0.21.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:ef3ec2296248d1f8b9231acb051b6d471dfde8f21819e86c9adaaa9f42918521", size = 227303, upload-time = "2026-04-12T21:44:13.709Z" },
     { url = "https://files.pythonhosted.org/packages/cc/4d/619866af2840875be408047bf9e70ceafbae6ab50660de7134ed1b25eb86/msgspec-0.21.1-cp312-cp312-win_amd64.whl", hash = "sha256:d4ab834a054c6f0cbeef6df9e7e1b33d5f1bc7b86dea1d2fd7cad003873e783d", size = 190017, upload-time = "2026-04-12T21:44:14.977Z" },
 ]
@@ -3247,9 +3254,68 @@ wheels = [
 ]
 
 [[package]]
+name = "parallel-asset"
+version = "0.1.0"
+source = { editable = "source/parallel_asset" }
+dependencies = [
+    { name = "jsonschema" },
+    { name = "torch", version = "2.11.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "torch", version = "2.11.0+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
+]
+
+[package.optional-dependencies]
+isaaclab = [
+    { name = "isaaclab" },
+    { name = "isaaclab-assets" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "isaaclab", marker = "extra == 'isaaclab'", editable = "../IsaacLab-EA/source/isaaclab" },
+    { name = "isaaclab-assets", marker = "extra == 'isaaclab'", editable = "../IsaacLab-EA/source/isaaclab_assets" },
+    { name = "jsonschema", specifier = ">=4.25,<5" },
+    { name = "torch", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and sys_platform != 'win32')", specifier = ">=2.0" },
+    { name = "torch", marker = "platform_machine == 'aarch64' and sys_platform == 'linux'", specifier = ">=2.0", index = "https://download.pytorch.org/whl/cu130" },
+    { name = "torch", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = ">=2.0", index = "https://download.pytorch.org/whl/cu128" },
+    { name = "torch", marker = "sys_platform == 'win32'", specifier = ">=2.0", index = "https://download.pytorch.org/whl/cu128" },
+]
+provides-extras = ["isaaclab"]
+
+[[package]]
 name = "parallel-training"
 version = "0.1.0"
-source = { editable = "." }
+source = { editable = "source/parallel_training" }
+dependencies = [
+    { name = "isaaclab" },
+    { name = "isaaclab-assets" },
+    { name = "isaaclab-newton" },
+    { name = "isaaclab-rl" },
+    { name = "isaaclab-tasks" },
+    { name = "isaaclab-visualizers" },
+    { name = "parallel-asset", extra = ["isaaclab"] },
+    { name = "rsl-rl-lib" },
+    { name = "tensorboard" },
+    { name = "viser" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "isaaclab", editable = "../IsaacLab-EA/source/isaaclab" },
+    { name = "isaaclab-assets", editable = "../IsaacLab-EA/source/isaaclab_assets" },
+    { name = "isaaclab-newton", editable = "../IsaacLab-EA/source/isaaclab_newton" },
+    { name = "isaaclab-rl", editable = "../IsaacLab-EA/source/isaaclab_rl" },
+    { name = "isaaclab-tasks", editable = "../IsaacLab-EA/source/isaaclab_tasks" },
+    { name = "isaaclab-visualizers", editable = "../IsaacLab-EA/source/isaaclab_visualizers" },
+    { name = "parallel-asset", extras = ["isaaclab"], editable = "source/parallel_asset" },
+    { name = "rsl-rl-lib", git = "https://github.com/soulde/rsl_rl.git?rev=5d9e2d1388152ac4736e793943b0eb9641356821" },
+    { name = "tensorboard", specifier = ">=2.15,<3" },
+    { name = "viser", specifier = ">=1.0.16,<2" },
+]
+
+[[package]]
+name = "parallel-training-workspace"
+version = "0.1.0"
+source = { virtual = "." }
 dependencies = [
     { name = "isaaclab-dev", extra = ["rsl-rl"] },
 ]
@@ -3278,11 +3344,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "isaaclab-dev", extras = ["isaacsim"], marker = "extra == 'isaacsim'", editable = "../IsaacLab" },
-    { name = "isaaclab-dev", extras = ["ov"], marker = "extra == 'ov'", editable = "../IsaacLab" },
-    { name = "isaaclab-dev", extras = ["ovphysx"], marker = "extra == 'ovphysx'", editable = "../IsaacLab" },
-    { name = "isaaclab-dev", extras = ["ovrtx"], marker = "extra == 'ovrtx'", editable = "../IsaacLab" },
-    { name = "isaaclab-dev", extras = ["rsl-rl"], editable = "../IsaacLab" },
+    { name = "isaaclab-dev", extras = ["isaacsim"], marker = "extra == 'isaacsim'", editable = "../IsaacLab-EA" },
+    { name = "isaaclab-dev", extras = ["ov"], marker = "extra == 'ov'", editable = "../IsaacLab-EA" },
+    { name = "isaaclab-dev", extras = ["ovphysx"], marker = "extra == 'ovphysx'", editable = "../IsaacLab-EA" },
+    { name = "isaaclab-dev", extras = ["ovrtx"], marker = "extra == 'ovrtx'", editable = "../IsaacLab-EA" },
+    { name = "isaaclab-dev", extras = ["rsl-rl"], editable = "../IsaacLab-EA" },
 ]
 provides-extras = ["isaacsim", "ov", "ovphysx", "ovrtx"]
 
@@ -3904,15 +3970,15 @@ wheels = [
 
 [[package]]
 name = "rich"
-version = "15.0.0"
+version = "14.3.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "markdown-it-py" },
     { name = "pygments" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz", hash = "sha256:edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36", size = 230680, upload-time = "2026-04-12T08:24:00.75Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e9/67/cae617f1351490c25a4b8ac3b8b63a4dda609295d8222bad12242dfdc629/rich-14.3.4.tar.gz", hash = "sha256:817e02727f2b25b40ef56f5aa2217f400c8489f79ca8f46ea2b70dd5e14558a9", size = 230524, upload-time = "2026-04-11T02:57:45.419Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb", size = 310654, upload-time = "2026-04-12T08:24:02.83Z" },
+    { url = "https://files.pythonhosted.org/packages/b3/76/6d163cfac87b632216f71879e6b2cf17163f773ff59c00b5ff4900a80fa3/rich-14.3.4-py3-none-any.whl", hash = "sha256:07e7adb4690f68864777b1450859253bed81a99a31ac321ac1817b2313558952", size = 310480, upload-time = "2026-04-11T02:57:47.484Z" },
 ]
 
 [[package]]
@@ -3921,7 +3987,9 @@ version = "2026.6.3"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/aa/2a/9618a122aeb2a169a28b03889a2995fe297588964333d4a7d67bdf46e147/rpds_py-2026.6.3.tar.gz", hash = "sha256:1cebd1337c242e4ec2293e541f712b2da849b29f48f0c293684b71c0632625d4", size = 64051, upload-time = "2026-06-30T07:17:53.009Z" }
 wheels = [
+    { url = "https://files.pythonhosted.org/packages/21/63/4239893be1c4d09b709b1a8f6be4188f0870084ff547f46606b8a75f1b03/rpds_py-2026.6.3-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:55927d532399c2c646100ff7feb48eaa940ad70f42cd68e1328f3ded9f81ca24", size = 368180, upload-time = "2026-06-30T07:15:17.62Z" },
     { url = "https://files.pythonhosted.org/packages/04/8f/d2f3f532616be4d06c316ef119683e832bd3d41e112bf3a88f4151c95b17/rpds_py-2026.6.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:ecabd69db66de867690f9797f2f8fa27ba501bbc24540cbdbdc649cd15888ba6", size = 366189, upload-time = "2026-06-30T07:15:23.371Z" },
+    { url = "https://files.pythonhosted.org/packages/68/a8/6ed52f03ee6cb854ce78785cc9a9a672eb880e83fd7224d471f667d151f1/rpds_py-2026.6.3-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:2c99f7e8ccb3dd6e3e4bfeac657a7b208c9bac8075f4b078c02d7404c34107fa", size = 543807, upload-time = "2026-06-30T07:15:27.356Z" },
     { url = "https://files.pythonhosted.org/packages/f1/31/774212ed989c62f7f310220089f9b0a3fb8f40f5443d1727abd5d9f52bc9/rpds_py-2026.6.3-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:a214c993455f99a89aaeadc9b21241900037adc9d97203e374d75513c5911822", size = 573030, upload-time = "2026-06-30T07:15:30.553Z" },
     { url = "https://files.pythonhosted.org/packages/04/3a/f0ee4d4dde9d3b69dedf1b5f74e7a40017046d55052d173e418c6a94f960/rpds_py-2026.6.3-cp312-cp312-win_amd64.whl", hash = "sha256:2c958bf94822e9290a40aaf2a822d4bc5c88099093e3948ad6c571eca9272e5f", size = 220394, upload-time = "2026-06-30T07:15:33.359Z" },
 ]
@@ -4510,6 +4578,27 @@ wheels = [
 ]
 
 [[package]]
+name = "viser"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "imageio" },
+    { name = "msgspec" },
+    { name = "numpy" },
+    { name = "requests" },
+    { name = "rich" },
+    { name = "tqdm" },
+    { name = "trimesh" },
+    { name = "typing-extensions" },
+    { name = "websockets" },
+    { name = "zstandard" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6a/e5/493ae325f825e9853c2be91b31a35ef8ae54aa229b5082fc8b2372314425/viser-1.1.1.tar.gz", hash = "sha256:0a7ba97dab32b8a7106a2dd216fe1373f2e66e17529b5b43502d33d9b9ac9352", size = 3462064, upload-time = "2026-09-15T08:02:05.297Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/70/6f/6a07b4c90451d6dcd40e1d6e5264f93ff4a03d92c071b1e8a06ec8da5004/viser-1.1.1-py3-none-any.whl", hash = "sha256:f528877553c56e1c01d43b861a1434920a2e7ba4fdc7b2e7ff03721e3c3f5b3d", size = 3623619, upload-time = "2026-09-15T08:02:03.635Z" },
+]
+
+[[package]]
 name = "warp-lang"
 version = "1.16.0"
 source = { registry = "https://pypi.nvidia.com/" }
@@ -4623,4 +4712,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/b9/d8/eab98a517c14134c0b2eb4e2387bc5f457334293ec5d2dd3857ec2966802/zipp-4.1.0.tar.gz", hash = "sha256:4cb57381f544315db7688e976e922a2b18cdb513d21cc194eb42232ba2a3e602", size = 26214, upload-time = "2026-05-18T20:08:57.967Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3a/13/547360d81e6d88d58492968ffda9f9542854f11310ee556fef14260cc886/zipp-4.1.0-py3-none-any.whl", hash = "sha256:25ad4e16390cd314347dd8f1de67a2ac538ae658ed4ab9db16029c07c188e97f", size = 10238, upload-time = "2026-05-18T20:08:57.045Z" },
+]
+
+[[package]]
+name = "zstandard"
+version = "0.25.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fd/aa/3e0508d5a5dd96529cdc5a97011299056e14c6505b678fd58938792794b1/zstandard-0.25.0.tar.gz", hash = "sha256:7713e1179d162cf5c7906da876ec2ccb9c3a9dcbdffef0cc7f70c3667a205f0b", size = 711513, upload-time = "2025-09-14T22:15:54.002Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1e/15/efef5a2f204a64bdb5571e6161d49f7ef0fffdbca953a615efbec045f60f/zstandard-0.25.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:6dffecc361d079bb48d7caef5d673c88c8988d3d33fb74ab95b7ee6da42652ea", size = 5063012, upload-time = "2025-09-14T22:17:01.156Z" },
+    { url = "https://files.pythonhosted.org/packages/53/60/7be26e610767316c028a2cbedb9a3beabdbe33e2182c373f71a1c0b88f36/zstandard-0.25.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:5a56ba0db2d244117ed744dfa8f6f5b366e14148e00de44723413b2f3938a902", size = 5546993, upload-time = "2025-09-14T22:17:06.781Z" },
+    { url = "https://files.pythonhosted.org/packages/85/c7/3483ad9ff0662623f3648479b0380d2de5510abf00990468c286c6b04017/zstandard-0.25.0-cp312-cp312-musllinux_1_1_aarch64.whl", hash = "sha256:10ef2a79ab8e2974e2075fb984e5b9806c64134810fac21576f0668e7ea19f8f", size = 5046806, upload-time = "2025-09-14T22:17:08.415Z" },
+    { url = "https://files.pythonhosted.org/packages/08/b3/206883dd25b8d1591a1caa44b54c2aad84badccf2f1de9e2d60a446f9a25/zstandard-0.25.0-cp312-cp312-musllinux_1_1_x86_64.whl", hash = "sha256:aaf21ba8fb76d102b696781bddaa0954b782536446083ae3fdaa6f16b25a1c4b", size = 5576659, upload-time = "2025-09-14T22:17:10.164Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/31/76c0779101453e6c117b0ff22565865c54f48f8bd807df2b00c2c404b8e0/zstandard-0.25.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:1869da9571d5e94a85a5e8d57e4e8807b175c9e4a6294e3b66fa4efb074d90f6", size = 4953933, upload-time = "2025-09-14T22:17:11.857Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/5f/75aafd4b9d11b5407b641b8e41a57864097663699f23e9ad4dbb91dc6bfe/zstandard-0.25.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:474d2596a2dbc241a556e965fb76002c1ce655445e4e3bf38e5477d413165ffa", size = 5360237, upload-time = "2025-09-14T22:17:19.954Z" },
+    { url = "https://files.pythonhosted.org/packages/79/3b/fa54d9015f945330510cb5d0b0501e8253c127cca7ebe8ba46a965df18c5/zstandard-0.25.0-cp312-cp312-win_amd64.whl", hash = "sha256:ffef5a74088f1e09947aecf91011136665152e0b4b359c42be3373897fb39b01", size = 506276, upload-time = "2025-09-14T22:17:21.429Z" },
 ]

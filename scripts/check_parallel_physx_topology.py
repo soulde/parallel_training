@@ -83,7 +83,7 @@ def main() -> None:
         from isaaclab.utils.math import quat_apply
 
         import parallel_training.tasks.amp.config.parallel  # noqa: F401
-        from parallel_training.assets.ankle_mapping import ankle_geometry
+        from parallel_asset.ankle_mapping import ankle_geometry
         from parallel_training.tasks.amp.config.parallel.env_cfg import VelocityEnvCfg
         from parallel_training.tasks.amp.mdp.parallel_interface import VIRTUAL_JOINT_NAMES
 

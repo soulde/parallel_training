@@ -1,0 +1,633 @@
+{
+  "$schema": "./schemas/profile.schema.json",
+  "schema_version": 2,
+  "robot": "X-Pang closed-chain parallel-ankle humanoid",
+  "joint_order": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "left_ankle_rocker_a_joint",
+    "left_ankle_rocker_b_joint",
+    "right_ankle_rocker_a_joint",
+    "right_ankle_rocker_b_joint"
+  ],
+  "joint_groups": {
+    "direct": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint"
+    ],
+    "ankle_motors": [
+      "left_ankle_rocker_a_joint",
+      "left_ankle_rocker_b_joint",
+      "right_ankle_rocker_a_joint",
+      "right_ankle_rocker_b_joint"
+    ]
+  },
+  "joint_orders": {
+    "motor_control": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "left_ankle_rocker_a_joint",
+      "left_ankle_rocker_b_joint",
+      "right_ankle_rocker_a_joint",
+      "right_ankle_rocker_b_joint"
+    ],
+    "amp_reference": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint"
+    ],
+    "passive_ankle": [
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint"
+    ],
+    "rod": [
+      "left_ankle_rod_a_joint",
+      "left_ankle_rod_b_joint",
+      "right_ankle_rod_a_joint",
+      "right_ankle_rod_b_joint"
+    ]
+  },
+  "joints": {
+    "left_hip_pitch_joint": {
+      "type": "revolute",
+      "parent_body": "pelvis",
+      "child_body": "left_hip_pitch_link",
+      "axis_xyz": [
+        -0.001328770008905,
+        0.9999991171847,
+        -4.587281489291e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.4363323129985824,
+          1.5707963267948966
+        ],
+        "effort_nm": 150.0
+      },
+      "actuator": {
+        "effort_limit_nm": 90.0,
+        "velocity_limit_rad_s": 13.0,
+        "armature": 0.069946997
+      },
+      "default_position_rad": 0.0
+    },
+    "left_hip_roll_joint": {
+      "type": "revolute",
+      "parent_body": "left_hip_pitch_link",
+      "child_body": "left_hip_roll_link",
+      "axis_xyz": [
+        0.9999991171847,
+        0.001328770008905,
+        0.0
+      ],
+      "limits": {
+        "position_rad": [
+          -0.139,
+          0.99
+        ],
+        "effort_nm": 90.0
+      },
+      "actuator": {
+        "effort_limit_nm": 90.0,
+        "velocity_limit_rad_s": 13.0,
+        "armature": 0.048486568
+      },
+      "default_position_rad": 0.0
+    },
+    "left_hip_yaw_joint": {
+      "type": "revolute",
+      "parent_body": "left_hip_roll_link",
+      "child_body": "left_hip_yaw_link",
+      "axis_xyz": [
+        -2.679511007218e-08,
+        4.58728550334e-08,
+        1.0
+      ],
+      "limits": {
+        "position_rad": [
+          -0.785,
+          0.785
+        ],
+        "effort_nm": 90.0
+      },
+      "actuator": {
+        "effort_limit_nm": 90.0,
+        "velocity_limit_rad_s": 13.0,
+        "armature": 0.048486568
+      },
+      "default_position_rad": 0.0
+    },
+    "left_knee_joint": {
+      "type": "revolute",
+      "parent_body": "left_hip_yaw_link",
+      "child_body": "left_knee_link",
+      "axis_xyz": [
+        -0.001328786819096,
+        0.9999991171624,
+        -7.2703506126e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.087,
+          1.57
+        ],
+        "effort_nm": 150.0
+      },
+      "actuator": {
+        "effort_limit_nm": 150.0,
+        "velocity_limit_rad_s": 14.0,
+        "armature": 0.069946997
+      },
+      "default_position_rad": 0.0
+    },
+    "left_ankle_rocker_a_joint": {
+      "type": "revolute",
+      "parent_body": "left_knee_link",
+      "child_body": "left_ankle_rocker_a_link",
+      "axis_xyz": [
+        -0.001328786819096,
+        0.9999991171624,
+        -7.270350618151e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.43,
+          0.52
+        ],
+        "effort_nm": 36.0
+      },
+      "actuator": {
+        "effort_limit_nm": 36.0,
+        "velocity_limit_rad_s": 9.0,
+        "armature": 0.024624
+      },
+      "default_position_rad": 0.0
+    },
+    "left_ankle_rod_a_joint": {
+      "type": "ball",
+      "parent_body": "left_ankle_rocker_a_link",
+      "child_body": "left_ankle_rod_a_link",
+      "axis_xyz": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "left_ankle_rocker_b_joint": {
+      "type": "revolute",
+      "parent_body": "left_knee_link",
+      "child_body": "left_ankle_rocker_b_link",
+      "axis_xyz": [
+        0.001328786819096,
+        -0.9999991171624,
+        7.270350618151e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.52,
+          0.43
+        ],
+        "effort_nm": 36.0
+      },
+      "actuator": {
+        "effort_limit_nm": 36.0,
+        "velocity_limit_rad_s": 9.0,
+        "armature": 0.024624
+      },
+      "default_position_rad": 0.0
+    },
+    "left_ankle_rod_b_joint": {
+      "type": "ball",
+      "parent_body": "left_ankle_rocker_b_link",
+      "child_body": "left_ankle_rod_b_link",
+      "axis_xyz": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "left_ankle_pitch_joint": {
+      "type": "revolute",
+      "parent_body": "left_knee_link",
+      "child_body": "left_ankle_pitch_link",
+      "axis_xyz": [
+        -0.001328786819096,
+        0.9999991171624,
+        -7.2703506126e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.43,
+          0.52
+        ]
+      }
+    },
+    "left_ankle_roll_joint": {
+      "type": "revolute",
+      "parent_body": "left_ankle_pitch_link",
+      "child_body": "left_ankle_roll_link",
+      "axis_xyz": [
+        -0.9999991171624,
+        -0.001328786819098,
+        -2.669852677828e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.26,
+          0.26
+        ]
+      }
+    },
+    "right_hip_pitch_joint": {
+      "type": "revolute",
+      "parent_body": "pelvis",
+      "child_body": "right_hip_pitch_link",
+      "axis_xyz": [
+        0.00132877000898,
+        0.9999991171847,
+        4.641007428134e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.4363323129985824,
+          1.5707963267948966
+        ],
+        "effort_nm": 150.0
+      },
+      "actuator": {
+        "effort_limit_nm": 90.0,
+        "velocity_limit_rad_s": 13.0,
+        "armature": 0.069946997
+      },
+      "default_position_rad": 0.0
+    },
+    "right_hip_roll_joint": {
+      "type": "revolute",
+      "parent_body": "right_hip_pitch_link",
+      "child_body": "right_hip_roll_link",
+      "axis_xyz": [
+        0.9999991171847,
+        -0.00132877000898,
+        0.0
+      ],
+      "limits": {
+        "position_rad": [
+          -0.99,
+          0.139
+        ],
+        "effort_nm": 90.0
+      },
+      "actuator": {
+        "effort_limit_nm": 90.0,
+        "velocity_limit_rad_s": 13.0,
+        "armature": 0.048486568
+      },
+      "default_position_rad": 0.0
+    },
+    "right_hip_yaw_joint": {
+      "type": "revolute",
+      "parent_body": "right_hip_roll_link",
+      "child_body": "right_hip_yaw_link",
+      "axis_xyz": [
+        -2.679482708085e-08,
+        -4.641011493132e-08,
+        1.0
+      ],
+      "limits": {
+        "position_rad": [
+          -0.785,
+          0.785
+        ],
+        "effort_nm": 90.0
+      },
+      "actuator": {
+        "effort_limit_nm": 90.0,
+        "velocity_limit_rad_s": 13.0,
+        "armature": 0.048486568
+      },
+      "default_position_rad": 0.0
+    },
+    "right_knee_joint": {
+      "type": "revolute",
+      "parent_body": "right_hip_yaw_link",
+      "child_body": "right_knee_link",
+      "axis_xyz": [
+        0.001328786819171,
+        0.9999991171624,
+        7.324062355103e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.087,
+          1.57
+        ],
+        "effort_nm": 150.0
+      },
+      "actuator": {
+        "effort_limit_nm": 150.0,
+        "velocity_limit_rad_s": 14.0,
+        "armature": 0.069946997
+      },
+      "default_position_rad": 0.0
+    },
+    "right_ankle_rocker_a_joint": {
+      "type": "revolute",
+      "parent_body": "right_knee_link",
+      "child_body": "right_ankle_rocker_a_link",
+      "axis_xyz": [
+        0.001328786819171,
+        0.9999991171624,
+        7.324062388409e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.43,
+          0.52
+        ],
+        "effort_nm": 36.0
+      },
+      "actuator": {
+        "effort_limit_nm": 36.0,
+        "velocity_limit_rad_s": 9.0,
+        "armature": 0.024624
+      },
+      "default_position_rad": 0.0
+    },
+    "right_ankle_rod_a_joint": {
+      "type": "ball",
+      "parent_body": "right_ankle_rocker_a_link",
+      "child_body": "right_ankle_rod_a_link",
+      "axis_xyz": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "right_ankle_rocker_b_joint": {
+      "type": "revolute",
+      "parent_body": "right_knee_link",
+      "child_body": "right_ankle_rocker_b_link",
+      "axis_xyz": [
+        -0.001328786819171,
+        -0.9999991171624,
+        -7.324062388409e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.52,
+          0.43
+        ],
+        "effort_nm": 36.0
+      },
+      "actuator": {
+        "effort_limit_nm": 36.0,
+        "velocity_limit_rad_s": 9.0,
+        "armature": 0.024624
+      },
+      "default_position_rad": 0.0
+    },
+    "right_ankle_rod_b_joint": {
+      "type": "ball",
+      "parent_body": "right_ankle_rocker_b_link",
+      "child_body": "right_ankle_rod_b_link",
+      "axis_xyz": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "right_ankle_pitch_joint": {
+      "type": "revolute",
+      "parent_body": "right_knee_link",
+      "child_body": "right_ankle_pitch_link",
+      "axis_xyz": [
+        0.001328786819171,
+        0.9999991171624,
+        7.324062355103e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.43,
+          0.52
+        ]
+      }
+    },
+    "right_ankle_roll_joint": {
+      "type": "revolute",
+      "parent_body": "right_ankle_pitch_link",
+      "child_body": "right_ankle_roll_link",
+      "axis_xyz": [
+        0.9999991171624,
+        -0.001328786819174,
+        2.669753024209e-08
+      ],
+      "limits": {
+        "position_rad": [
+          -0.26,
+          0.26
+        ]
+      }
+    }
+  },
+  "root_body": "pelvis",
+  "body_order": [
+    "pelvis",
+    "left_hip_pitch_link",
+    "left_hip_roll_link",
+    "left_hip_yaw_link",
+    "left_knee_link",
+    "left_ankle_rocker_a_link",
+    "left_ankle_rod_a_link",
+    "left_ankle_rocker_b_link",
+    "left_ankle_rod_b_link",
+    "left_ankle_pitch_link",
+    "left_ankle_roll_link",
+    "right_hip_pitch_link",
+    "right_hip_roll_link",
+    "right_hip_yaw_link",
+    "right_knee_link",
+    "right_ankle_rocker_a_link",
+    "right_ankle_rod_a_link",
+    "right_ankle_rocker_b_link",
+    "right_ankle_rod_b_link",
+    "right_ankle_pitch_link",
+    "right_ankle_roll_link"
+  ],
+  "body_orders": {
+    "key_bodies": [
+      "pelvis",
+      "left_ankle_roll_link",
+      "right_ankle_roll_link"
+    ],
+    "contact_bodies": [
+      "left_ankle_roll_link",
+      "right_ankle_roll_link"
+    ]
+  },
+  "bodies": {
+    "pelvis": {
+      "parent_body": null,
+      "parent_joint": null,
+      "roles": [
+        "root"
+      ]
+    },
+    "left_hip_pitch_link": {
+      "parent_body": "pelvis",
+      "parent_joint": "left_hip_pitch_joint",
+      "roles": []
+    },
+    "left_hip_roll_link": {
+      "parent_body": "left_hip_pitch_link",
+      "parent_joint": "left_hip_roll_joint",
+      "roles": []
+    },
+    "left_hip_yaw_link": {
+      "parent_body": "left_hip_roll_link",
+      "parent_joint": "left_hip_yaw_joint",
+      "roles": []
+    },
+    "left_knee_link": {
+      "parent_body": "left_hip_yaw_link",
+      "parent_joint": "left_knee_joint",
+      "roles": []
+    },
+    "left_ankle_rocker_a_link": {
+      "parent_body": "left_knee_link",
+      "parent_joint": "left_ankle_rocker_a_joint",
+      "roles": []
+    },
+    "left_ankle_rod_a_link": {
+      "parent_body": "left_ankle_rocker_a_link",
+      "parent_joint": "left_ankle_rod_a_joint",
+      "roles": []
+    },
+    "left_ankle_rocker_b_link": {
+      "parent_body": "left_knee_link",
+      "parent_joint": "left_ankle_rocker_b_joint",
+      "roles": []
+    },
+    "left_ankle_rod_b_link": {
+      "parent_body": "left_ankle_rocker_b_link",
+      "parent_joint": "left_ankle_rod_b_joint",
+      "roles": []
+    },
+    "left_ankle_pitch_link": {
+      "parent_body": "left_knee_link",
+      "parent_joint": "left_ankle_pitch_joint",
+      "roles": []
+    },
+    "left_ankle_roll_link": {
+      "parent_body": "left_ankle_pitch_link",
+      "parent_joint": "left_ankle_roll_joint",
+      "roles": [
+        "key",
+        "support",
+        "contact"
+      ]
+    },
+    "right_hip_pitch_link": {
+      "parent_body": "pelvis",
+      "parent_joint": "right_hip_pitch_joint",
+      "roles": []
+    },
+    "right_hip_roll_link": {
+      "parent_body": "right_hip_pitch_link",
+      "parent_joint": "right_hip_roll_joint",
+      "roles": []
+    },
+    "right_hip_yaw_link": {
+      "parent_body": "right_hip_roll_link",
+      "parent_joint": "right_hip_yaw_joint",
+      "roles": []
+    },
+    "right_knee_link": {
+      "parent_body": "right_hip_yaw_link",
+      "parent_joint": "right_knee_joint",
+      "roles": []
+    },
+    "right_ankle_rocker_a_link": {
+      "parent_body": "right_knee_link",
+      "parent_joint": "right_ankle_rocker_a_joint",
+      "roles": []
+    },
+    "right_ankle_rod_a_link": {
+      "parent_body": "right_ankle_rocker_a_link",
+      "parent_joint": "right_ankle_rod_a_joint",
+      "roles": []
+    },
+    "right_ankle_rocker_b_link": {
+      "parent_body": "right_knee_link",
+      "parent_joint": "right_ankle_rocker_b_joint",
+      "roles": []
+    },
+    "right_ankle_rod_b_link": {
+      "parent_body": "right_ankle_rocker_b_link",
+      "parent_joint": "right_ankle_rod_b_joint",
+      "roles": []
+    },
+    "right_ankle_pitch_link": {
+      "parent_body": "right_knee_link",
+      "parent_joint": "right_ankle_pitch_joint",
+      "roles": []
+    },
+    "right_ankle_roll_link": {
+      "parent_body": "right_ankle_pitch_link",
+      "parent_joint": "right_ankle_roll_joint",
+      "roles": [
+        "key",
+        "support",
+        "contact"
+      ]
+    }
+  },
+  "body_sites": {
+    "imu": "pelvis",
+    "rl_imu": "pelvis",
+    "pelvis_urdf_frame": "pelvis",
+    "pelvis_urdf_frame_x": "pelvis",
+    "pelvis_urdf_frame_y": "pelvis",
+    "pelvis_urdf_frame_z": "pelvis",
+    "left_chain_a_a_site": "left_ankle_rod_a_link",
+    "left_chain_b_a_site": "left_ankle_rod_b_link",
+    "left_chain_a_b_site": "left_ankle_roll_link",
+    "left_chain_b_b_site": "left_ankle_roll_link",
+    "left_toe": "left_ankle_roll_link",
+    "right_chain_a_a_site": "right_ankle_rod_a_link",
+    "right_chain_b_a_site": "right_ankle_rod_b_link",
+    "right_chain_a_b_site": "right_ankle_roll_link",
+    "right_chain_b_b_site": "right_ankle_roll_link",
+    "right_toe": "right_ankle_roll_link"
+  },
+  "tracking_anchor_body": "pelvis",
+  "default_root_height_m": 0.82
+}

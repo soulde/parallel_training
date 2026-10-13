@@ -125,6 +125,7 @@ case "$command_name" in
             --env "HOME=/tmp/isaaclab-home"
             --env "XDG_CACHE_HOME=/tmp/isaaclab-home/.cache"
             --env "NVIDIA_DRIVER_CAPABILITIES=all"
+            --volume "$ROOT:/workspace/parallel_training:ro"
             --volume "$motion_dir:/motion:ro"
             --volume "$rsl_rl_dir:/opt/rsl_rl:ro"
             --volume "$output_dir:/workspace/parallel_training/logs:rw"
@@ -142,7 +143,6 @@ case "$command_name" in
         if [[ "$command_name" == "smoke" ]]; then
             run_name="amp-rsi-docker-smoke-$(date -u +%Y%m%dT%H%M%SZ)-$$"
             exec docker "${docker_args[@]}" train \
-                --rl_library rsl_rl \
                 --task ParallelTraining-Amp-Parallel-Flat \
                 --num_envs 1 \
                 --max_iterations 1 \
@@ -151,7 +151,6 @@ case "$command_name" in
         fi
 
         exec docker "${docker_args[@]}" train \
-            --rl_library rsl_rl \
             --task ParallelTraining-Amp-Parallel-Flat \
             "${train_args[@]}"
         ;;

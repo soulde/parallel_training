@@ -1,6 +1,6 @@
-"""Assets and kinematic contracts for the parallel-ankle robot."""
+"""Compatibility imports for the separately installable ``parallel_asset`` package."""
 
-from .ankle_mapping import (
+from parallel_asset import (
     ACTUAL_ANKLE_JOINT_NAMES,
     VIRTUAL_ANKLE_JOINT_NAMES,
     actual_to_virtual_ankle,

@@ -7,7 +7,7 @@ import argparse
 import torch
 import warp as wp
 
-from parallel_training.assets.newton_runtime import register_importer_schemas
+from parallel_asset.newton_runtime import register_importer_schemas
 
 register_importer_schemas()
 
@@ -17,7 +17,7 @@ from isaaclab.sim import SimulationCfg, SimulationContext
 from isaaclab.utils import configclass
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg, NewtonManager
 
-from parallel_training.assets.parallel import PARALLEL_NEWTON_ROBOT_CFG
+from parallel_asset.parallel import PARALLEL_NEWTON_ROBOT_CFG
 from parallel_training.tasks.amp.mdp.parallel_interface import (
     MOTOR_JOINT_NAMES,
     VIRTUAL_JOINT_NAMES,

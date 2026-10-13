@@ -15,8 +15,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from generate_collision_geometry import _q_euler_xyz  # noqa: E402
 
-URDF = ROOT / "src/parallel_training/assets/data/urdf/robot.urdf"
-MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+from parallel_asset.resources import get_asset_path  # noqa: E402
+
+URDF = get_asset_path("description/urdf/robot.urdf")
+MJCF = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 
 
 def test_urdf_collisions_are_primitives_for_every_mesh_link():

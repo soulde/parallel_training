@@ -65,7 +65,7 @@ def test_set_validate_builds_transition_mask_from_consecutive_feasible_frames() 
 
 
 def test_set_validate_discards_transitions_touching_unclosable_rod_frames(monkeypatch) -> None:
-    from parallel_training.assets import mjcf_closed_chain
+    from parallel_asset import mjcf_closed_chain
 
     positions = torch.zeros(4, len(VIRTUAL_JOINT_NAMES))
     positions[2, 0] = 0.2
@@ -96,7 +96,7 @@ def test_set_validate_discards_transitions_touching_unclosable_rod_frames(monkey
 
 
 def test_set_validate_computes_precise_motor_closure_without_changing_motion_dtype() -> None:
-    from parallel_training.assets.ankle_mapping import ankle_constraint_terms
+    from parallel_asset.ankle_mapping import ankle_constraint_terms
 
     positions = torch.zeros(3, len(VIRTUAL_JOINT_NAMES), dtype=torch.float32)
     positions[:, 4:6] = torch.tensor([0.16, -0.11])

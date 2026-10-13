@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import torch
 
 from isaaclab.assets import Articulation
 from isaaclab.envs import ManagerBasedRLEnv
 from isaaclab.managers import SceneEntityCfg
 
-from parallel_training.assets.mjcf_markers import _quat_xyzw_to_matrix, load_body_sites
+from parallel_asset.mjcf_markers import _quat_xyzw_to_matrix, load_body_sites
+from parallel_asset.resources import MJCF_PATH
 
 from .parallel_interface import (
     parallel_amp_joint_pos,
@@ -18,9 +17,8 @@ from .parallel_interface import (
     set_articulation_joint_state,
 )
 
-_MJCF_PATH = Path(__file__).resolve().parents[3] / "assets" / "data" / "mjcf" / "xpang_urdf_aligned.xml"
 _TOE_SITE_NAMES = ("left_toe", "right_toe")
-_TOE_SITES = load_body_sites(_MJCF_PATH, _TOE_SITE_NAMES)
+_TOE_SITES = load_body_sites(MJCF_PATH, _TOE_SITE_NAMES)
 
 
 def amp_observation(

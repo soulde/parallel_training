@@ -4,7 +4,7 @@ import mujoco
 import numpy as np
 import torch
 
-from parallel_training.assets.ankle_mapping import (
+from parallel_asset.ankle_mapping import (
     MJCF_PATH,
     actual_to_virtual_ankle,
     ankle_constraint_terms,

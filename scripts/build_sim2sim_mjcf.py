@@ -12,8 +12,10 @@ from pathlib import Path
 
 from generate_collision_geometry import normalize_mjcf_rotations
 
+from parallel_asset.resources import get_asset_path
+
 ROOT = Path(__file__).parents[1]
-SOURCE = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+SOURCE = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 DEST_DIR = ROOT / "sim2sim"
 DEST = DEST_DIR / "xpang_urdf_aligned.xml"
 MESH_SOURCE = SOURCE.parent / "symmetric_meshes"

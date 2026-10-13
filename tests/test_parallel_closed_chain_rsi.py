@@ -1,18 +1,17 @@
 """Closed-chain reset-state regression tests against the checked-in MJCF."""
 
-from pathlib import Path
-
 import mujoco
 import numpy as np
 import torch
 
-from parallel_training.assets.ankle_mapping import (
+from parallel_asset.ankle_mapping import (
     virtual_to_actual_ankle,
     virtual_to_actual_ankle_velocity,
 )
+from parallel_asset.resources import get_asset_path
 from parallel_training.tasks.amp.mdp.parallel_interface import VIRTUAL_JOINT_NAMES
 
-MJCF = Path(__file__).parents[1] / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+MJCF = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 
 
 def test_nonzero_expert_ankle_pose_produces_closed_rod_position_and_velocity_state():
@@ -33,7 +32,7 @@ def test_nonzero_expert_ankle_pose_produces_closed_rod_position_and_velocity_sta
         motor_positions.append(motor_pos)
         motor_velocities.append(motor_vel)
 
-    from parallel_training.assets.mjcf_closed_chain import solve_mjcf_closed_chain_state
+    from parallel_asset.mjcf_closed_chain import solve_mjcf_closed_chain_state
 
     rod_pos, rod_vel = solve_mjcf_closed_chain_state(
         model,

@@ -1,21 +1,29 @@
 # parallel_training
 
-An installable downstream Isaac Lab task package generated with a standard uv `src` layout.
+Development workspace for the installable `parallel-asset` and `parallel_training` Isaac Lab packages.
 
 The registered tasks are:
 
 - `ParallelTraining-Amp-Parallel-Flat`
+- `ParallelTraining-Amp-Parallel-Newton-Flat`
 - `ParallelTraining-Amp-Parallel-Rough`
+- `ParallelTraining-Amp-Parallel-Motor-Flat`
+- `ParallelTraining-Amp-Parallel-Motor-Rough`
 - `ParallelTraining-Velocity-Parallel`
 
-The AMP task uses the MJCF model in `src/parallel_training/assets/data/mjcf/` so Newton/MJWarp imports the
-four ankle loop constraints. Policy actions and observations stay in a 12-DOF serial contract; the
-two rocker motor torques are produced by the virtual-to-real transpose map in
-`tasks/amp/mdp/parallel_interface.py`.
+Both AMP task variants use the packaged closed-chain MJCF so Newton/MJWarp imports the four ankle loop
+constraints. The serial AMP task retains its 12-joint passive-ankle contract; the direct-motor AMP task
+uses the explicit 12-motor order and deployment contract under `parallel_asset`.
 
 The ankle Jacobian now comes from the MJCF rod-length constraints. See
 [ankle kinematics](docs/ankle_kinematics.md) for its derivation, mirror conventions,
 numerical forward kinematics and independent MuJoCo verification commands.
+
+The asset package exposes canonical contracts through `parallel_asset.joints`,
+`parallel_asset.profile.load_profile()`, and
+`parallel_asset.deploy.load_deploy("deploy/amp_motor_flat/deploy.json")`. The direct-motor task config selects this
+deployment file explicitly; it records the 12-motor order, 50 Hz control period, command ranges, observation
+dimensions, and position-actuator gains.
 
 ## Installation
 
@@ -32,7 +40,8 @@ For Isaac Lab 3.0 Early Access, install this project into the EA environment so 
 ```bash
 uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps \
   'rsl-rl-lib @ git+https://github.com/soulde/rsl_rl.git@5d9e2d1388152ac4736e793943b0eb9641356821'
-uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps -e .
+uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps \
+  -e source/parallel_asset -e source/parallel_training
 ```
 
 The AMP runner uses the `soulde/rsl_rl` fork pinned in `pyproject.toml` and `uv.lock`; the EA install command
@@ -146,8 +155,8 @@ repository access is handled by host Git credentials, not by container SSH. `ACC
 `OMNI_KIT_ACCEPT_EULA=YES` unless explicitly overridden.
 
 Transfer the **training-compatible NPZ** directory as well as the repository: canonical `joint_names`, `joint_pos`,
-and `joint_vel` must describe the 12 virtual joints, and body arrays must include the toe marker entries expected by
-AMP. Raw retargeting exports with actual motor joints in those canonical fields are not directly interchangeable.
+and `joint_vel` must follow the configured 12-joint AMP reference order, and body arrays must include the toe marker
+entries expected by AMP. Raw retargeting exports with actual motor joints in those canonical fields are not directly interchangeable.
 Data and checkpoints are intentionally excluded from the image and Git. For full expert RSI, omit
 `--rsi-motion-dir` so AMP and RSI use the same validated motion directory.
 
@@ -199,21 +208,22 @@ The initial velocity policy interface smoke test can be run with IsaacLab-EA as 
 
 ```bash
 OMNI_KIT_ACCEPT_EULA=YES \
-PYTHONPATH=src:/home/jvwei/IsaacLab-EA/source/isaaclab \
+PYTHONPATH=/home/jvwei/IsaacLab-EA/source/isaaclab \
 /home/jvwei/env_isaaclab_ea/bin/python scripts/smoke_parallel_velocity.py \
   --visualizer none --num_envs 1 --steps 3 --device cuda:0
 ```
 
-It checks the 45-dimensional policy observation and 12-dimensional virtual-joint action contract
+It checks the 45-dimensional policy observation and 12-joint action contract
 without starting a training run.
 
 Use `physics=<PRESET>` to select one of the presets shown by `list_envs.py`.
 
 ## Project structure
 
-Task families live in `src/parallel_training/tasks`. Within a manager-based family, task-wide MDP terms live in `mdp`, while
-robot-specific scenes, registrations, and agent configurations live in `config/parallel`. Add another robot by
-creating a sibling of `config/parallel`; add another task by creating a sibling task-family directory.
+The root is a uv development workspace. Robot descriptions, joint contracts, profile, deploy schemas, and robot
+adapters live in `source/parallel_asset/parallel_asset`; task families live in
+`source/parallel_training/parallel_training/tasks`. Within a manager-based family, task-wide MDP terms live in
+`mdp`, while task scenes, registrations, and agent configurations live in `config/parallel`.
 
 ## Development
 
@@ -262,9 +272,9 @@ uv run isaaclab --editor --isaac_path <isaac-sim-path>
 
 ## Isaac Sim UI extension
 
-Add the project root to the Isaac Sim Extension Manager search paths, refresh, and enable the extension under
+Add `source/parallel_training` to the Isaac Sim Extension Manager search paths, refresh, and enable the extension under
 `Third Party`. Launch Isaac Sim through the project's `isaacsim` extra so the UI dependencies are available. Kit loads
-`src/parallel_training/ui_extension_example.py` through `config/extension.toml`.
+`parallel_training/ui_extension_example.py` through `source/parallel_training/config/extension.toml`.
 
 ## Troubleshooting
 

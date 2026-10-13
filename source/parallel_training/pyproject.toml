@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools<82.0.0", "wheel", "toml"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parallel_training"
+version = "0.1.0"
+description = "Isaac Lab tasks for the parallel-ankle robot."
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "parallel-asset[isaaclab]",
+    "isaaclab>=17.0.2,<18",
+    "isaaclab-assets>=0.7.1,<1",
+    "isaaclab-rl>=0.16.3,<1",
+    "isaaclab-tasks>=18.0.1,<19",
+    "isaaclab-newton>=5.4.1,<6",
+    "isaaclab-visualizers>=1.8.0,<2",
+    "viser>=1.0.16,<2",
+    "tensorboard>=2.15,<3",
+    "rsl-rl-lib>=5.4.1,<6",
+]
+
+[project.entry-points."isaaclab.tasks"]
+"parallel_training" = "parallel_training.tasks"
+
+[project.scripts]
+parallel-train = "parallel_training.scripts.train:main"
+parallel-play = "parallel_training.scripts.play:main"
+parallel-velocity-smoke = "parallel_training.scripts.velocity_smoke:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["parallel_training*"]

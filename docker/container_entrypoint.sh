@@ -40,6 +40,23 @@ cleanup_stage
 RSL_RL_STAGE_DIR=""
 trap - EXIT
 
+# Install the two mounted project distributions in dependency order. Their
+# sources remain mounted in the workspace and are not copied into image layers.
+"$ISAAC_PYTHON_SH" -m pip install --disable-pip-version-check --no-deps --editable \
+    /workspace/parallel_training/source/parallel_asset
+"$ISAAC_PYTHON_SH" -m pip install --disable-pip-version-check --no-deps --editable \
+    /workspace/parallel_training/source/parallel_training
+
 # Newton's standalone importers use the usd-exchange runtime, not Kit's USD build.
 export PYTHONPATH="$RSL_RL_INSTALL_TARGET${PYTHONPATH:+:$PYTHONPATH}"
+case "${1-}" in
+    train)
+        shift
+        exec "$ISAAC_PYTHON_SH" -m parallel_training.scripts.train "$@"
+        ;;
+    play)
+        shift
+        exec "$ISAAC_PYTHON_SH" -m parallel_training.scripts.play "$@"
+        ;;
+esac
 exec "$ISAACLAB_SH" "$@"

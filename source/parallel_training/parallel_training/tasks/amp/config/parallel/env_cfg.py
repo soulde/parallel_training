@@ -25,7 +25,7 @@ from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
 import isaaclab_tasks.core.velocity.mdp as velocity_mdp
 
-from parallel_training.assets.parallel import PARALLEL_MOTOR_POSITION_ROBOT_CFG, PARALLEL_NEWTON_ROBOT_CFG
+from parallel_asset.parallel import PARALLEL_MOTOR_POSITION_ROBOT_CFG, PARALLEL_NEWTON_ROBOT_CFG
 
 from ... import mdp
 from ...mdp.parallel_interface import (
@@ -299,7 +299,9 @@ class ParallelAMPRewardsCfg:
     track_ang_vel_z_exp = RewTerm(
         func=mdp.track_ang_vel_z_exp, weight=2.0, params={"command_name": "base_velocity", "sigma": 0.25}
     )
-    track_lin_vel_rms = RewTerm(func=mdp.tracking_lin_vel_xy_rms, weight=-0.02, params={"command_name": "base_velocity"})
+    track_lin_vel_rms = RewTerm(
+        func=mdp.tracking_lin_vel_xy_rms, weight=-0.02, params={"command_name": "base_velocity"}
+    )
     track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.01, params={"command_name": "base_velocity"})
     termination = RewTerm(func=velocity_mdp.is_terminated, weight=-300.0)
     action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.005)
@@ -410,6 +412,7 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
 class AmpMotorFlatEnvCfg(AmpFlatEnvCfg):
     """Flat AMP task with policy observations/actions in motor coordinates."""
 
+    deployment_config: str = "deploy/amp_motor_flat/deploy.json"
     scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
     observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()

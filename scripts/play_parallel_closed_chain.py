@@ -4,15 +4,16 @@
 from __future__ import annotations
 
 import argparse
-from queue import SimpleQueue
 import time
 from pathlib import Path
+from queue import SimpleQueue
 
 import mujoco
 import numpy as np
 
+from parallel_asset.resources import get_asset_path
 
-DEFAULT_MODEL = Path(__file__).parents[1] / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+DEFAULT_MODEL = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 
 
 def _array(npz, key: str):
@@ -110,13 +111,21 @@ def build_model(path: str | Path) -> mujoco.MjModel:
 def joint_qpos_ranges(model: mujoco.MjModel, motion: dict) -> list[tuple[int, int, str]]:
     result = []
     for name, kind, start, stop in zip(
-        motion["joint_names"], motion["joint_types"], motion["joint_pos_offsets"][:-1], motion["joint_pos_offsets"][1:]
+        motion["joint_names"],
+        motion["joint_types"],
+        motion["joint_pos_offsets"][:-1],
+        motion["joint_pos_offsets"][1:],
+        strict=True,
     ):
         try:
             joint = model.joint(name)
         except KeyError as exc:
             raise ValueError(f"RSI joint {name!r} does not exist in the MJCF") from exc
-        expected = {"hinge": (mujoco.mjtJoint.mjJNT_HINGE, 1), "slide": (mujoco.mjtJoint.mjJNT_SLIDE, 1), "ball": (mujoco.mjtJoint.mjJNT_BALL, 4)}
+        expected = {
+            "hinge": (mujoco.mjtJoint.mjJNT_HINGE, 1),
+            "slide": (mujoco.mjtJoint.mjJNT_SLIDE, 1),
+            "ball": (mujoco.mjtJoint.mjJNT_BALL, 4),
+        }
         if kind not in expected or joint.type != expected[kind][0] or stop - start != expected[kind][1]:
             raise ValueError(f"RSI joint metadata mismatch for {name}: type={kind}, width={stop-start}")
         result.append((int(joint.qposadr[0]), int(joint.qposadr[0]) + int(stop - start), name))
@@ -233,9 +242,10 @@ def main() -> None:
         viewer.cam.azimuth = 135
         viewer.cam.elevation = -15
         reset_camera = True
+        previous = None
         while viewer.is_running():
             now = time.monotonic()
-            elapsed = now - previous if "previous" in locals() else 0.0
+            elapsed = now - previous if previous is not None else 0.0
             previous = now
             reset_clock = False
             while True:

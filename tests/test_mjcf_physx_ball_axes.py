@@ -1,11 +1,10 @@
 """Keep MJCF spherical-joint axes compatible with the PhysX tensor backend."""
 
-from pathlib import Path
 import xml.etree.ElementTree as ET
 
+from parallel_asset.resources import get_asset_path
 
-ROOT = Path(__file__).parents[1]
-MJCF = ROOT / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+MJCF = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 
 
 def test_rod_ball_joints_use_physx_supported_x_axis():

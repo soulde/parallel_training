@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 [build-system]
-requires = ["uv_build>=0.12.6,<0.13"]
-build-backend = "uv_build"
+requires = ["setuptools<82.0.0", "wheel", "toml"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "parallel_training"
+name = "parallel-training-workspace"
 version = "0.1.0"
-description = "Isaac Lab environments for parallel_training."
+description = "Development workspace for the parallel robot Isaac Lab packages."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [{ name = "Isaac Lab Project Developers" }]
@@ -18,9 +18,6 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "isaaclab-dev[rsl-rl]",
 ]
-
-[project.entry-points."isaaclab.tasks"]
-"parallel_training" = "parallel_training.tasks"
 
 [project.optional-dependencies]
 isaacsim = ["isaaclab-dev[isaacsim]"]
@@ -32,6 +29,7 @@ ovrtx = ["isaaclab-dev[ovrtx]"]
 dev = ["codespell>=2.4", "pre-commit>=4.2", "pytest>=8.3", "ruff>=0.11"]
 
 [tool.uv]
+package = false
 index-strategy = "unsafe-best-match"
 prerelease = "allow"
 environments = [
@@ -53,22 +51,24 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
+"parallel-asset" = { workspace = true }
+"parallel_training" = { workspace = true }
 "rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "5d9e2d1388152ac4736e793943b0eb9641356821" }
-"isaaclab" = { path = "../IsaacLab/source/isaaclab", editable = true }
-"isaaclab-assets" = { path = "../IsaacLab/source/isaaclab_assets", editable = true }
-"isaaclab-contrib" = { path = "../IsaacLab/source/isaaclab_contrib", editable = true }
-"isaaclab-dev" = { path = "../IsaacLab", editable = true }
-"isaaclab-experimental" = { path = "../IsaacLab/source/isaaclab_experimental", editable = true }
-"isaaclab-mimic" = { path = "../IsaacLab/source/isaaclab_mimic", editable = true }
-"isaaclab-newton" = { path = "../IsaacLab/source/isaaclab_newton", editable = true }
-"isaaclab-ov" = { path = "../IsaacLab/source/isaaclab_ov", editable = true }
-"isaaclab-physx" = { path = "../IsaacLab/source/isaaclab_physx", editable = true }
-"isaaclab-ppisp" = { path = "../IsaacLab/source/isaaclab_ppisp", editable = true }
-"isaaclab-rl" = { path = "../IsaacLab/source/isaaclab_rl", editable = true }
-"isaaclab-tasks" = { path = "../IsaacLab/source/isaaclab_tasks", editable = true }
-"isaaclab-tasks-experimental" = { path = "../IsaacLab/source/isaaclab_tasks_experimental", editable = true }
-"isaaclab-teleop" = { path = "../IsaacLab/source/isaaclab_teleop", editable = true }
-"isaaclab-visualizers" = { path = "../IsaacLab/source/isaaclab_visualizers", editable = true }
+"isaaclab" = { path = "../IsaacLab-EA/source/isaaclab", editable = true }
+"isaaclab-assets" = { path = "../IsaacLab-EA/source/isaaclab_assets", editable = true }
+"isaaclab-contrib" = { path = "../IsaacLab-EA/source/isaaclab_contrib", editable = true }
+"isaaclab-dev" = { path = "../IsaacLab-EA", editable = true }
+"isaaclab-experimental" = { path = "../IsaacLab-EA/source/isaaclab_experimental", editable = true }
+"isaaclab-mimic" = { path = "../IsaacLab-EA/source/isaaclab_mimic", editable = true }
+"isaaclab-newton" = { path = "../IsaacLab-EA/source/isaaclab_newton", editable = true }
+"isaaclab-visualizers" = { path = "../IsaacLab-EA/source/isaaclab_visualizers", editable = true }
+"isaaclab-ov" = { path = "../IsaacLab-EA/source/isaaclab_ov", editable = true }
+"isaaclab-physx" = { path = "../IsaacLab-EA/source/isaaclab_physx", editable = true }
+"isaaclab-ppisp" = { path = "../IsaacLab-EA/source/isaaclab_ppisp", editable = true }
+"isaaclab-rl" = { path = "../IsaacLab-EA/source/isaaclab_rl", editable = true }
+"isaaclab-tasks" = { path = "../IsaacLab-EA/source/isaaclab_tasks", editable = true }
+"isaaclab-tasks-experimental" = { path = "../IsaacLab-EA/source/isaaclab_tasks_experimental", editable = true }
+"isaaclab-teleop" = { path = "../IsaacLab-EA/source/isaaclab_teleop", editable = true }
 "omniverseclient" = { index = "pypi-public" }
 "ovphysx" = { index = "pypi-public" }
 "ovrtx" = { index = "pypi-public" }
@@ -77,8 +77,12 @@ override-dependencies = [
 "torchaudio" = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
 "torchvision" = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
 
-[tool.uv.build-backend]
-module-name = "parallel_training"
+[tool.uv.workspace]
+members = ["source/parallel_asset", "source/parallel_training"]
+
+[tool.setuptools]
+packages = []
+py-modules = []
 
 [tool.ruff]
 line-length = 120
@@ -88,7 +92,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["parallel_training"]
+known-first-party = ["parallel_asset", "parallel_training"]
 section-order = [
     "future",
     "standard-library",
@@ -116,7 +120,7 @@ isaaclab = ["isaaclab", "isaaclab_newton", "isaaclab_ov", "isaaclab_physx"]
 docstring-code-format = true
 
 [tool.pyright]
-include = ["src", "scripts", "tests"]
+include = ["source", "src", "scripts", "tests"]
 exclude = ["**/__pycache__", "**/logs", ".git", ".venv", ".vscode"]
 typeCheckingMode = "basic"
 

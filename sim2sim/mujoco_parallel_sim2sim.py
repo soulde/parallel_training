@@ -18,25 +18,15 @@ import mujoco
 import numpy as np
 import torch
 
+from parallel_asset.joints import AMP_JOINT_NAMES as TRAIN_JOINT_ORDER
+from parallel_asset.resources import get_asset_path
+
 SIM2SIM_DIR = Path(__file__).resolve().parent
-MODEL_PATH = SIM2SIM_DIR.parent / "src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml"
+MODEL_PATH = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
 sys.path.insert(0, str(SIM2SIM_DIR))
 from ankle_fk import AnkleFK  # noqa: E402
 
-TRAIN_JOINT_ORDER = (
-    "left_hip_pitch_joint",
-    "left_hip_roll_joint",
-    "left_hip_yaw_joint",
-    "left_knee_joint",
-    "left_ankle_pitch_joint",
-    "left_ankle_roll_joint",
-    "right_hip_pitch_joint",
-    "right_hip_roll_joint",
-    "right_hip_yaw_joint",
-    "right_knee_joint",
-    "right_ankle_pitch_joint",
-    "right_ankle_roll_joint",
-)
+TRAIN_JOINT_ORDER = tuple(TRAIN_JOINT_ORDER)
 DIRECT_JOINTS = TRAIN_JOINT_ORDER[:4] + TRAIN_JOINT_ORDER[6:10]
 MOTOR_JOINTS = (
     "left_ankle_rocker_a_joint",

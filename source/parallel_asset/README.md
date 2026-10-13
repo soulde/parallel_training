@@ -1,0 +1,11 @@
+# Parallel Robot Assets
+
+Installable Isaac Lab asset package for the parallel-ankle robot. It owns the URDF and closed-chain MJCF descriptions,
+meshes, canonical joint contracts, the version 2 robot profile, deployment schemas, and robot-specific simulator
+adapters. Load files through `parallel_asset.resources.get_asset_path()` so editable and wheel installations use the
+same package-owned paths.
+
+The serial URDF and closed-chain MJCF are distinct model interfaces. See
+[`description/ASSET_PROVENANCE.md`](parallel_asset/description/ASSET_PROVENANCE.md) for model roles and unresolved
+source/license details. Validate the canonical model contract with `parallel_asset.profile.load_profile()` and the
+motor AMP deployment contract with `parallel_asset.deploy.load_deploy("deploy/amp_motor_flat/deploy.json")`.

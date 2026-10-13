@@ -28,7 +28,7 @@ import gymnasium as gym
 import parallel_training.tasks.amp.config.parallel  # noqa: E402,F401
 from parallel_training.rl_test_model import build_test_actor  # noqa: E402
 from parallel_training.tasks.amp.config.parallel.env_cfg import VelocityEnvCfg  # noqa: E402
-from parallel_training.assets.ankle_mapping import ankle_constraint_terms, ankle_geometry, ankle_jacobian
+from parallel_asset.ankle_mapping import ankle_constraint_terms, ankle_geometry, ankle_jacobian
 from parallel_training.tasks.amp.mdp.parallel_interface import MOTOR_JOINT_NAMES, VIRTUAL_JOINT_NAMES
 
 

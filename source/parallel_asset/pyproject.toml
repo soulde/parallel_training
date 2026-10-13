@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools<82.0.0", "wheel", "toml"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parallel-asset"
+version = "0.1.0"
+description = "Robot description and asset contracts for the parallel-ankle robot."
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "jsonschema>=4.25,<5",
+    "torch>=2.0",
+]
+
+[project.optional-dependencies]
+isaaclab = ["isaaclab>=17.0.2,<18", "isaaclab-assets>=0.7.1,<1"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["parallel_asset*"]
+exclude = ["parallel_asset.test*"]

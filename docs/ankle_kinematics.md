@@ -1,6 +1,6 @@
 # MJCF ankle kinematics
 
-The geometry source is `src/parallel_training/assets/data/mjcf/xpang_urdf_aligned.xml`.
+The geometry source is `parallel_asset/description/mjcf/xpang_urdf_aligned.xml`, loaded through `parallel_asset.resources`.
 All calculations use the knee body frame, radians, and metres. Coordinates are
 `qm = [rocker_a, rocker_b]` and `qv = [ankle_pitch, ankle_roll]`, following MJCF
 joint signs (not assumed world-frame Euler angles).
@@ -57,8 +57,8 @@ damped pseudoinverse is silently substituted.
 Validation:
 
 ```bash
-PYTHONPATH=src /home/jvwei/env_isaaclab_ea/bin/python scripts/validate_ankle_geometry.py
-OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH=src \
+/home/jvwei/env_isaaclab_ea/bin/python scripts/validate_ankle_geometry.py
+OMNI_KIT_ACCEPT_EULA=YES \
   /home/jvwei/env_isaaclab_ea/bin/python scripts/smoke_parallel_velocity.py \
   --visualizer none --num_envs 1 --steps 3 --device cuda:0 --check_ankle
 ```

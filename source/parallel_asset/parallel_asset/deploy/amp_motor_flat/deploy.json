@@ -1,0 +1,367 @@
+{
+  "format_version": 1,
+  "task": {
+    "gym_id": "ParallelTraining-Amp-Parallel-Motor-Flat",
+    "simulation_dt": 0.005,
+    "decimation": 4,
+    "action_dim": 12,
+    "policy_observation_dim": 45,
+    "critic_observation_dim": 48,
+    "command_ranges": {
+      "lin_vel_x": [
+        -1.0,
+        2.0
+      ],
+      "lin_vel_y": [
+        -0.5,
+        0.5
+      ],
+      "ang_vel_z": [
+        -1.0,
+        1.0
+      ]
+    }
+  },
+  "profile": "description/profile.json",
+  "model": "description/mjcf/xpang_urdf_aligned.xml",
+  "joint_order": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "left_ankle_rocker_a_joint",
+    "left_ankle_rocker_b_joint",
+    "right_ankle_rocker_a_joint",
+    "right_ankle_rocker_b_joint"
+  ],
+  "amp": {
+    "reference_joint_order": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint"
+    ],
+    "feature_dim": 36,
+    "key_body_names": [
+      "left_ankle_roll_link",
+      "right_ankle_roll_link"
+    ]
+  },
+  "step_dt": 0.02,
+  "actuator": {
+    "stiffness": [
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0
+    ],
+    "damping": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5
+    ]
+  },
+  "actions": {
+    "motor_position": {
+      "type": "joint_position",
+      "dim": [
+        12
+      ],
+      "scale": 0.5,
+      "offset": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joints": [
+        "left_hip_pitch_joint",
+        "left_hip_roll_joint",
+        "left_hip_yaw_joint",
+        "left_knee_joint",
+        "right_hip_pitch_joint",
+        "right_hip_roll_joint",
+        "right_hip_yaw_joint",
+        "right_knee_joint",
+        "left_ankle_rocker_a_joint",
+        "left_ankle_rocker_b_joint",
+        "right_ankle_rocker_a_joint",
+        "right_ankle_rocker_b_joint"
+      ],
+      "clip": [
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ],
+        [
+          -100.0,
+          100.0
+        ]
+      ]
+    }
+  },
+  "observations": {
+    "policy_base_ang_vel": {
+      "type": "base_ang_vel",
+      "dim": [
+        3
+      ],
+      "scale": 1
+    },
+    "policy_projected_gravity": {
+      "type": "projected_gravity",
+      "dim": [
+        3
+      ],
+      "scale": 1
+    },
+    "policy_velocity_commands": {
+      "type": "velocity_command",
+      "dim": [
+        3
+      ],
+      "scale": 1
+    },
+    "policy_joint_pos": {
+      "type": "joint_position",
+      "dim": [
+        12
+      ],
+      "scale": 1,
+      "joints": [
+        "left_hip_pitch_joint",
+        "left_hip_roll_joint",
+        "left_hip_yaw_joint",
+        "left_knee_joint",
+        "right_hip_pitch_joint",
+        "right_hip_roll_joint",
+        "right_hip_yaw_joint",
+        "right_knee_joint",
+        "left_ankle_rocker_a_joint",
+        "left_ankle_rocker_b_joint",
+        "right_ankle_rocker_a_joint",
+        "right_ankle_rocker_b_joint"
+      ]
+    },
+    "policy_joint_vel": {
+      "type": "joint_velocity",
+      "dim": [
+        12
+      ],
+      "scale": 1,
+      "joints": [
+        "left_hip_pitch_joint",
+        "left_hip_roll_joint",
+        "left_hip_yaw_joint",
+        "left_knee_joint",
+        "right_hip_pitch_joint",
+        "right_hip_roll_joint",
+        "right_hip_yaw_joint",
+        "right_knee_joint",
+        "left_ankle_rocker_a_joint",
+        "left_ankle_rocker_b_joint",
+        "right_ankle_rocker_a_joint",
+        "right_ankle_rocker_b_joint"
+      ]
+    },
+    "policy_last_action": {
+      "type": "last_action",
+      "dim": [
+        12
+      ],
+      "scale": 1
+    },
+    "critic_base_ang_vel": {
+      "type": "base_ang_vel",
+      "dim": [
+        3
+      ],
+      "scale": 1
+    },
+    "critic_projected_gravity": {
+      "type": "projected_gravity",
+      "dim": [
+        3
+      ],
+      "scale": 1
+    },
+    "critic_velocity_commands": {
+      "type": "velocity_command",
+      "dim": [
+        3
+      ],
+      "scale": 1
+    },
+    "critic_joint_pos": {
+      "type": "joint_position",
+      "dim": [
+        12
+      ],
+      "scale": 1,
+      "joints": [
+        "left_hip_pitch_joint",
+        "left_hip_roll_joint",
+        "left_hip_yaw_joint",
+        "left_knee_joint",
+        "right_hip_pitch_joint",
+        "right_hip_roll_joint",
+        "right_hip_yaw_joint",
+        "right_knee_joint",
+        "left_ankle_rocker_a_joint",
+        "left_ankle_rocker_b_joint",
+        "right_ankle_rocker_a_joint",
+        "right_ankle_rocker_b_joint"
+      ]
+    },
+    "critic_joint_vel": {
+      "type": "joint_velocity",
+      "dim": [
+        12
+      ],
+      "scale": 1,
+      "joints": [
+        "left_hip_pitch_joint",
+        "left_hip_roll_joint",
+        "left_hip_yaw_joint",
+        "left_knee_joint",
+        "right_hip_pitch_joint",
+        "right_hip_roll_joint",
+        "right_hip_yaw_joint",
+        "right_knee_joint",
+        "left_ankle_rocker_a_joint",
+        "left_ankle_rocker_b_joint",
+        "right_ankle_rocker_a_joint",
+        "right_ankle_rocker_b_joint"
+      ]
+    },
+    "critic_last_action": {
+      "type": "last_action",
+      "dim": [
+        12
+      ],
+      "scale": 1
+    },
+    "critic_base_lin_vel": {
+      "type": "array",
+      "dim": [
+        3
+      ],
+      "scale": 1
+    },
+    "amp_features": {
+      "type": "array",
+      "dim": [
+        36
+      ],
+      "scale": 1
+    },
+    "concat": {
+      "policy": {
+        "dim": 1,
+        "keys": [
+          "policy_base_ang_vel",
+          "policy_projected_gravity",
+          "policy_velocity_commands",
+          "policy_joint_pos",
+          "policy_joint_vel",
+          "policy_last_action"
+        ]
+      },
+      "critic": {
+        "dim": 1,
+        "keys": [
+          "critic_base_lin_vel",
+          "critic_base_ang_vel",
+          "critic_projected_gravity",
+          "critic_velocity_commands",
+          "critic_joint_pos",
+          "critic_joint_vel",
+          "critic_last_action"
+        ]
+      },
+      "amp": {
+        "dim": 1,
+        "keys": [
+          "amp_features"
+        ]
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from parallel_training.assets.ankle_mapping import (
+from parallel_asset.ankle_mapping import (
     actual_to_virtual_ankle,
     actual_to_virtual_ankle_velocity,
     ankle_constraint_terms,

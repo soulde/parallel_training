@@ -12,7 +12,7 @@ from isaaclab.assets import Articulation
 from isaaclab.managers import ActionTerm, ActionTermCfg, SceneEntityCfg
 from isaaclab.utils import configclass
 
-from parallel_training.assets.ankle_mapping import (
+from parallel_asset.ankle_mapping import (
     MJCF_PATH,
     try_virtual_to_actual_ankle,
     try_virtual_to_actual_ankle_velocity,
@@ -20,53 +20,19 @@ from parallel_training.assets.ankle_mapping import (
     virtual_to_actual_ankle_torque,
     virtual_to_actual_ankle_velocity,
 )
+from parallel_asset.joints import (
+    AMP_JOINT_NAMES,
+    DIRECT_JOINT_NAMES,
+    MOTOR_CONTROL_JOINT_NAMES,
+    MOTOR_JOINT_NAMES,
+    RSI_JOINT_NAMES,  # noqa: F401 - Re-exported for the RSL-RL runner configuration.
+)
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
 
-AMP_JOINT_NAMES = (
-    "left_hip_pitch_joint",
-    "left_hip_roll_joint",
-    "left_hip_yaw_joint",
-    "left_knee_joint",
-    "left_ankle_pitch_joint",
-    "left_ankle_roll_joint",
-    "right_hip_pitch_joint",
-    "right_hip_roll_joint",
-    "right_hip_yaw_joint",
-    "right_knee_joint",
-    "right_ankle_pitch_joint",
-    "right_ankle_roll_joint",
-)
 # Compatibility alias for existing datasets, configs, and the retained baseline action.
 VIRTUAL_JOINT_NAMES = AMP_JOINT_NAMES
-DIRECT_JOINT_NAMES = (
-    "left_hip_pitch_joint",
-    "left_hip_roll_joint",
-    "left_hip_yaw_joint",
-    "left_knee_joint",
-    "right_hip_pitch_joint",
-    "right_hip_roll_joint",
-    "right_hip_yaw_joint",
-    "right_knee_joint",
-)
-MOTOR_JOINT_NAMES = (
-    "left_ankle_rocker_a_joint",
-    "left_ankle_rocker_b_joint",
-    "right_ankle_rocker_a_joint",
-    "right_ankle_rocker_b_joint",
-)
-MOTOR_CONTROL_JOINT_NAMES = DIRECT_JOINT_NAMES + MOTOR_JOINT_NAMES
-RSI_JOINT_NAMES = tuple(
-    f"{side}_{suffix}_joint"
-    for side in ("left", "right")
-    for suffix in (
-        "hip_pitch", "hip_roll", "hip_yaw", "knee", "ankle_rocker_a", "ankle_rod_a",
-        "ankle_rocker_b", "ankle_rod_b", "ankle_pitch", "ankle_roll",
-    )
-)
-
-
 def _write_named_joint_state(asset, names, positions, velocities, env_ids, types, pos_offsets, vel_offsets, order):
     """Write the exported named joint blocks, without re-solving the closed mechanism."""
     import warp as wp
@@ -84,8 +50,8 @@ def _write_named_joint_state(asset, names, positions, velocities, env_ids, types
             raise ValueError("Named joint offsets do not match joint types")
     if positions.shape != (len(env_ids), pos_offsets[-1]) or velocities.shape != (len(env_ids), vel_offsets[-1]):
         raise ValueError("Named joint tensor dimensions do not match offsets")
-    if order != "xyzw":
-        raise ValueError("Named RSI state must use XYZW quaternions")
+    if order not in ("xyzw", "wxyz"):
+        raise ValueError("Named RSI state quaternion order must be XYZW or WXYZ")
     if not torch.isfinite(positions).all() or not torch.isfinite(velocities).all():
         raise ValueError("Named joint states must be finite")
     native_positions = positions.clone()
@@ -95,7 +61,9 @@ def _write_named_joint_state(asset, names, positions, velocities, env_ids, types
             quaternion = positions[:, start:start + 4]
             if not torch.allclose(quaternion.norm(dim=-1), torch.ones_like(quaternion[:, 0]),
                                   atol=1e-4, rtol=1e-4):
-                raise ValueError("Ball joint position must be a unit XYZW quaternion")
+                raise ValueError("Ball joint position must be a unit quaternion")
+            if order == "wxyz":
+                native_positions[:, start:start + 4] = quaternion[:, (1, 2, 3, 0)]
     manager, _ = _native_joint_layout(asset)
     q_starts = _native_joint_indices(asset, names, "joint_pos")[env_ids]
     v_starts = _native_joint_indices(asset, names, "joint_vel")[env_ids]
@@ -334,7 +302,7 @@ def set_validate(motion_dataset) -> torch.Tensor:
     motor_velocities_by_motion = []
     rod_positions_by_motion = []
     rod_velocities_by_motion = []
-    from parallel_training.assets.mjcf_closed_chain import solve_mjcf_closed_chain_state
+    from parallel_asset.mjcf_closed_chain import solve_mjcf_closed_chain_state
 
     mjcf_model = mujoco.MjModel.from_xml_path(str(MJCF_PATH))
     for motion_index, motion in enumerate(motion_dataset.motions):

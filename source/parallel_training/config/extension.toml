@@ -1,0 +1,16 @@
+[package]
+version = "0.1.0"
+category = "isaaclab"
+readme = "README.md"
+title = "Parallel Robot Training Tasks"
+author = "Parallel Training Project"
+maintainer = "Parallel Training Project"
+description = "AMP and velocity tasks for the parallel-ankle robot."
+keywords = ["isaaclab", "reinforcement-learning", "amp"]
+
+[dependencies]
+"isaaclab" = {}
+"isaaclab_assets" = {}
+"isaaclab_rl" = {}
+"isaaclab_tasks" = {}
+"isaaclab_newton" = {}
