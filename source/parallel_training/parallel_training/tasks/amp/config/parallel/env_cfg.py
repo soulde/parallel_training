@@ -225,6 +225,23 @@ class ParallelAMPCommandsCfg:
 
 
 @configclass
+class ParallelMotorAMPCommandsCfg(ParallelAMPCommandsCfg):
+    """Reduced forward/backward command range for direct-motor AMP."""
+
+    base_velocity = velocity_mdp.UniformVelocityCommandCfg(
+        asset_name="robot",
+        resampling_time_range=(10.0, 10.0),
+        rel_standing_envs=0.02,
+        rel_heading_envs=0.0,
+        heading_command=False,
+        debug_vis=True,
+        ranges=velocity_mdp.UniformVelocityCommandCfg.Ranges(
+            lin_vel_x=(-0.5, 1.0), lin_vel_y=(-0.5, 0.5), ang_vel_z=(-1.0, 1.0), heading=(0.0, 0.0)
+        ),
+    )
+
+
+@configclass
 class ParallelAMPEventsCfg:
     randomize_contact_material = EventTerm(
         func=velocity_mdp.randomize_rigid_body_material,
@@ -456,6 +473,7 @@ class AmpMotorFlatEnvCfg(AmpFlatEnvCfg):
     observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
     events: ParallelMotorAMPEventsCfg = ParallelMotorAMPEventsCfg()
+    commands: ParallelMotorAMPCommandsCfg = ParallelMotorAMPCommandsCfg()
     rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
 
 
@@ -505,6 +523,7 @@ class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
     observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
     events: ParallelMotorAMPEventsCfg = ParallelMotorAMPEventsCfg()
+    commands: ParallelMotorAMPCommandsCfg = ParallelMotorAMPCommandsCfg()
     rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
 
 
