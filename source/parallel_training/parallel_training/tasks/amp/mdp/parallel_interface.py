@@ -9,6 +9,8 @@ import mujoco
 import torch
 
 from isaaclab.assets import Articulation
+from isaaclab.envs.mdp.actions.actions_cfg import JointPositionActionCfg
+from isaaclab.envs.mdp.actions.joint_actions import JointPositionAction
 from isaaclab.managers import ActionTerm, ActionTermCfg, SceneEntityCfg
 from isaaclab.utils import configclass
 
@@ -432,6 +434,57 @@ def parallel_motor_joint_vel(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) ->
     """Return actuated joint velocities in canonical policy-control order."""
     asset: Articulation = env.scene[asset_cfg.name]
     return _joint_tensor(asset, MOTOR_CONTROL_JOINT_NAMES, "joint_vel")
+
+
+@configclass
+class RandomizedMotorPositionActionCfg(JointPositionActionCfg):
+    """Joint position action with per-environment PD and encoder-zero randomization."""
+
+    class_type: type[RandomizedMotorPositionAction] | str = "{DIR}.parallel_interface:RandomizedMotorPositionAction"
+    stiffness: float = 80.0
+    damping: float = 2.5
+    stiffness_multiplier_range: tuple[float, float] = (0.9, 1.1)
+    damping_multiplier_range: tuple[float, float] = (0.9, 1.1)
+    motor_zero_offset_range: tuple[float, float] = (-0.035, 0.035)
+
+
+class RandomizedMotorPositionAction(JointPositionAction):
+    """Apply motor position targets with Chocolate-style reset randomization."""
+
+    cfg: RandomizedMotorPositionActionCfg
+
+    def __init__(self, cfg: RandomizedMotorPositionActionCfg, env: ManagerBasedEnv):
+        super().__init__(cfg, env)
+        self._motor_zero_offsets = torch.zeros(self.num_envs, self.action_dim, device=self.device)
+
+    def apply_actions(self) -> None:
+        target = self.processed_actions + self._motor_zero_offsets
+        self._asset.set_joint_position_target_index(target=target, joint_ids=self._joint_ids)
+
+    def reset(self, env_ids=None) -> None:
+        super().reset(env_ids)
+        if env_ids is None:
+            env_ids = torch.arange(self.num_envs, device=self.device)
+        count = len(env_ids)
+        kp_scale = torch.empty(count, self.action_dim, device=self.device).uniform_(
+            *self.cfg.stiffness_multiplier_range
+        )
+        kd_scale = torch.empty(count, self.action_dim, device=self.device).uniform_(
+            *self.cfg.damping_multiplier_range
+        )
+        self._asset.write_joint_stiffness_to_sim_index(
+            stiffness=self.cfg.stiffness * kp_scale,
+            joint_ids=self._joint_ids,
+            env_ids=env_ids,
+        )
+        self._asset.write_joint_damping_to_sim_index(
+            damping=self.cfg.damping * kd_scale,
+            joint_ids=self._joint_ids,
+            env_ids=env_ids,
+        )
+        self._motor_zero_offsets[env_ids] = torch.empty(count, self.action_dim, device=self.device).uniform_(
+            *self.cfg.motor_zero_offset_range
+        )
 
 
 @configclass

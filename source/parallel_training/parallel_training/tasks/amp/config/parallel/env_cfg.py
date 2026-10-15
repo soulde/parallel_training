@@ -104,12 +104,14 @@ class ParallelAMPActionsCfg:
 
 @configclass
 class ParallelMotorAMPActionsCfg:
-    motor_position = mdp.JointPositionActionCfg(
+    motor_position = mdp.RandomizedMotorPositionActionCfg(
         asset_name="robot",
         joint_names=list(MOTOR_CONTROL_JOINT_NAMES),
         scale=0.5,
         preserve_order=True,
         use_default_offset=True,
+        stiffness=80.0,
+        damping=2.5,
     )
 
 
@@ -288,6 +290,43 @@ class ParallelAMPEventsCfg:
 
 
 @configclass
+class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
+    """Chocolate-style dynamics randomization for direct motor control."""
+
+    randomize_contact_material = EventTerm(
+        func=velocity_mdp.randomize_rigid_body_material,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
+            "static_friction_range": (0.0, 2.0),
+            "dynamic_friction_range": (0.0, 2.0),
+            "restitution_range": (0.0, 0.5),
+            "num_buckets": 64,
+            "make_consistent": True,
+        },
+    )
+    randomize_base_mass = EventTerm(
+        func=velocity_mdp.randomize_rigid_body_mass,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
+            "mass_distribution_params": (-1.0, 1.0),
+            "operation": "add",
+            "distribution": "uniform",
+        },
+    )
+    push_robot = EventTerm(
+        func=velocity_mdp.push_by_setting_velocity,
+        mode="interval",
+        interval_range_s=(15.0, 15.0),
+        params={
+            "asset_cfg": SceneEntityCfg("robot"),
+            "velocity_range": {"x": (-1.0, 1.0), "y": (-1.0, 1.0)},
+        },
+    )
+
+
+@configclass
 class ParallelAMPRewardsCfg:
     # Match the AMP task-reward terms. Pose/gait shaping terms are
     # intentionally omitted (zero), so AMP supplies the gait/style objective.
@@ -416,6 +455,7 @@ class AmpMotorFlatEnvCfg(AmpFlatEnvCfg):
     scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
     observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
+    events: ParallelMotorAMPEventsCfg = ParallelMotorAMPEventsCfg()
     rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
 
 
@@ -464,6 +504,7 @@ class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
     scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
     observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
+    events: ParallelMotorAMPEventsCfg = ParallelMotorAMPEventsCfg()
     rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
 
 
