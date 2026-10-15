@@ -27,8 +27,9 @@ def amp_observation(
     key_body_names: tuple[str, ...],
     marker_site_names: tuple[str, ...] = (),
 ) -> torch.Tensor:
-    """Build AMP features in RSL-RL order with root-relative keypoints in world axes."""
+    """Build the default RSL-RL AMP features used by the motion dataset."""
     asset: Articulation = env.scene[asset_cfg.name]
+    root_rotation = _quat_xyzw_to_matrix(asset.data.body_quat_w.torch[:, 0])
     keypoint_positions: list[torch.Tensor] = []
     if marker_site_names:
         missing_sites = set(marker_site_names) - _TOE_SITES.keys()
@@ -49,15 +50,22 @@ def amp_observation(
             + site_offsets_w
             - asset.data.root_pos_w.torch[:, None, :]
         )
-        keypoint_positions.append(marker_positions_rel_root_w.flatten(start_dim=1))
+        marker_positions_rel_root = torch.matmul(
+            root_rotation.transpose(-1, -2), marker_positions_rel_root_w.transpose(-1, -2)
+        ).transpose(-1, -2)
+        keypoint_positions.append(marker_positions_rel_root.flatten(start_dim=1))
 
     if key_body_names:
         body_ids = asset.find_bodies(list(key_body_names), preserve_order=True, as_proxy=True)[0].torch
         body_offsets_w = asset.data.body_pos_w.torch[:, body_ids] - asset.data.root_pos_w.torch[:, None, :]
-        keypoint_positions.append(body_offsets_w.flatten(start_dim=1))
+        body_offsets_root = torch.matmul(
+            root_rotation.transpose(-1, -2), body_offsets_w.transpose(-1, -2)
+        ).transpose(-1, -2)
+        keypoint_positions.append(body_offsets_root.flatten(start_dim=1))
 
     return torch.cat(
         (
+            root_rotation[..., :2, :].reshape(root_rotation.shape[0], -1),
             asset.data.root_lin_vel_w.torch,
             asset.data.root_ang_vel_w.torch,
             parallel_amp_joint_pos(env, asset_cfg),
