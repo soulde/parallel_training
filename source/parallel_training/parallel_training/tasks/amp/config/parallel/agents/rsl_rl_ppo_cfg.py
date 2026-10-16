@@ -16,6 +16,7 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     rsi_motion_dir: str = os.environ.get("PARALLEL_AMP_RSI_MOTION_DIR", "")
     motion_file_pattern: str | None = os.environ.get("PARALLEL_AMP_MOTION_FILE_PATTERN") or None
     motion_dataset_format: str = "variable_dof"
+    amp_coordinate_frame: str = os.environ.get("PARALLEL_AMP_COORDINATE_FRAME", "world")
     joint_names: list[str] = list(AMP_JOINT_NAMES)
     rsi_joint_names: list[str] = list(RSI_JOINT_NAMES)
     # MJCF foot collision boxes, expressed in each foot body's axes (full sizes).

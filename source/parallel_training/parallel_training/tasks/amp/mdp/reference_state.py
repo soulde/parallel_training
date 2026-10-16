@@ -11,7 +11,7 @@ from isaaclab.managers import SceneEntityCfg
 
 from parallel_asset.mjcf_markers import _quat_xyzw_to_matrix, load_body_sites
 from parallel_asset.resources import MJCF_PATH
-from parallel_training.amp_heading_frame import heading_amp_features
+from rsl_rl.datasets import amp_features_to_heading_frame
 
 from .parallel_interface import (
     parallel_amp_joint_pos,
@@ -71,7 +71,7 @@ def amp_observation(
     )
     if coordinate_frame == "heading":
         joint_dim = features.shape[-1] - 6 - sum(points.shape[-1] for points in keypoint_positions)
-        return heading_amp_features(features, asset.data.root_link_quat_w.torch, joint_dim)
+        return amp_features_to_heading_frame(features, asset.data.root_link_quat_w.torch, joint_dim)
     if coordinate_frame != "world":
         raise ValueError(f"Unknown AMP coordinate frame: {coordinate_frame}")
     return features

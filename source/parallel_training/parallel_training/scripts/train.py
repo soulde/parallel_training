@@ -78,10 +78,6 @@ def main() -> None:
     from parallel_asset.newton_runtime import register_importer_schemas
 
     register_importer_schemas()
-    if os.environ.get("PARALLEL_AMP_COORDINATE_FRAME", "world") == "heading":
-        from parallel_training.amp_heading_frame import install_heading_motion_features
-
-        install_heading_motion_features()
     if pause_rendering:
         from .visualization import start_viser_rendering_paused
 

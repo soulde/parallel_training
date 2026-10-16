@@ -28,7 +28,7 @@ overrides = [
     { name = "newton-usd-schemas", specifier = ">=0.4.1" },
     { name = "numpy", specifier = ">=2" },
     { name = "packaging", specifier = ">=20,<27" },
-    { name = "rsl-rl-lib", git = "https://github.com/soulde/rsl_rl.git?rev=91f0ff82846bfda90b066cbdd128a309c73ff5d7" },
+    { name = "rsl-rl-lib", git = "https://github.com/soulde/rsl_rl.git?rev=f449bca1b046698b40460b67213d2f30b91caf07" },
     { name = "torch", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and sys_platform != 'win32')", specifier = "==2.11.0" },
     { name = "torch", marker = "platform_machine == 'aarch64' and sys_platform == 'linux'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu130" },
     { name = "torch", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu128" },
@@ -3307,7 +3307,7 @@ requires-dist = [
     { name = "isaaclab-tasks", editable = "../IsaacLab-EA/source/isaaclab_tasks" },
     { name = "isaaclab-visualizers", editable = "../IsaacLab-EA/source/isaaclab_visualizers" },
     { name = "parallel-asset", extras = ["isaaclab"], editable = "source/parallel_asset" },
-    { name = "rsl-rl-lib", git = "https://github.com/soulde/rsl_rl.git?rev=91f0ff82846bfda90b066cbdd128a309c73ff5d7" },
+    { name = "rsl-rl-lib", git = "https://github.com/soulde/rsl_rl.git?rev=f449bca1b046698b40460b67213d2f30b91caf07" },
     { name = "tensorboard", specifier = ">=2.15,<3" },
     { name = "viser", specifier = ">=1.0.16,<2" },
 ]
@@ -3997,7 +3997,7 @@ wheels = [
 [[package]]
 name = "rsl-rl-lib"
 version = "5.4.2"
-source = { git = "https://github.com/soulde/rsl_rl.git?rev=91f0ff82846bfda90b066cbdd128a309c73ff5d7#91f0ff82846bfda90b066cbdd128a309c73ff5d7" }
+source = { git = "https://github.com/soulde/rsl_rl.git?rev=f449bca1b046698b40460b67213d2f30b91caf07#f449bca1b046698b40460b67213d2f30b91caf07" }
 dependencies = [
     { name = "gitpython" },
     { name = "numpy" },

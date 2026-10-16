@@ -18,8 +18,9 @@ Motion files must be available locally under `data/closed_chain_tuned_amp_202610
 `PARALLEL_AMP_COORDINATE_FRAME=heading` enables the experiment. World-frame behavior
 remains the default for historical launchers. The simulator's AMP observation and
 the expert dataset's AMP feature builder call the same heading transformation.
-The project installs a feature-builder adapter before RSL-RL precomputes transitions;
-the pinned dependency and its raw loaders are not edited. Each transition endpoint
+The algorithm passes `amp_coordinate_frame` to RSL-RL's native dataset feature
+builder before it precomputes transitions. No runtime method replacement is used.
+The simulator imports the same public RSL-RL transformation helper. Each transition endpoint
 uses its own root yaw. Root linear/angular velocity and root-relative foot positions
 are rotated by inverse yaw. Joint positions and velocities are unchanged. Z remains
 vertical; roll and pitch are not removed. The AMP state remains 36-dimensional.

@@ -10,7 +10,7 @@ fi
 
 cd "$ROOT"
 source /home/jvwei/env_isaaclab_ea/bin/activate
-export PYTHONPATH="/home/jvwei/.cache/parallel_training/rsl_rl/5d9e2d1388152ac4736e793943b0eb9641356821"
+export PYTHONPATH="/home/jvwei/.cache/parallel_training/rsl_rl/f449bca1b046698b40460b67213d2f30b91caf07"
 export OMNI_KIT_ACCEPT_EULA=YES
 export ACCEPT_EULA=Y
 export PARALLEL_AMP_MOTION_DIR="$ROOT/data/closed_chain_csv50_20261003"

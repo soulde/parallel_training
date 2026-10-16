@@ -20,7 +20,7 @@ esac
 
 cd "$ROOT"
 source /home/jvwei/env_isaaclab_ea/bin/activate
-export PYTHONPATH="/home/jvwei/.cache/parallel_training/rsl_rl/91f0ff82846bfda90b066cbdd128a309c73ff5d7"
+export PYTHONPATH="/home/jvwei/.cache/parallel_training/rsl_rl/f449bca1b046698b40460b67213d2f30b91caf07"
 export OMNI_KIT_ACCEPT_EULA=YES
 export ACCEPT_EULA=Y
 export PARALLEL_AMP_MOTION_DIR="$ROOT/data/closed_chain_tuned_amp_20261008"
