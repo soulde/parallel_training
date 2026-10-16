@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from typing import TYPE_CHECKING
 
@@ -441,8 +442,9 @@ class RandomizedMotorPositionActionCfg(JointPositionActionCfg):
     """Joint position action with per-environment PD and encoder-zero randomization."""
 
     class_type: type[RandomizedMotorPositionAction] | str = "{DIR}.parallel_interface:RandomizedMotorPositionAction"
-    stiffness: float = 80.0
-    damping: float = 2.5
+    stiffness: float = 40.0
+    ankle_stiffness: float = 20.0
+    damping: float = 1.0
     stiffness_multiplier_range: tuple[float, float] = (0.9, 1.1)
     damping_multiplier_range: tuple[float, float] = (0.9, 1.1)
     motor_zero_offset_range: tuple[float, float] = (-0.035, 0.035)
@@ -456,6 +458,14 @@ class RandomizedMotorPositionAction(JointPositionAction):
     def __init__(self, cfg: RandomizedMotorPositionActionCfg, env: ManagerBasedEnv):
         super().__init__(cfg, env)
         self._motor_zero_offsets = torch.zeros(self.num_envs, self.action_dim, device=self.device)
+        self._nominal_stiffness = torch.tensor(
+            [cfg.ankle_stiffness if name in MOTOR_JOINT_NAMES else cfg.stiffness for name in self._joint_names],
+            device=self.device,
+        )
+        if os.environ.get("PARALLEL_DEBUG_PHYSICS") == "1":
+            from parallel_training.scripts.physics_diagnostics import install_physics_recorder
+
+            install_physics_recorder(self)
 
     def apply_actions(self) -> None:
         target = self.processed_actions + self._motor_zero_offsets
@@ -466,6 +476,9 @@ class RandomizedMotorPositionAction(JointPositionAction):
         if env_ids is None:
             env_ids = torch.arange(self.num_envs, device=self.device)
         count = len(env_ids)
+        if hasattr(self, "_physics_reset_serial"):
+            self._physics_reset_serial[env_ids] += 1
+            self._physics_reset_tick[env_ids] = self._physics_tick
         kp_scale = torch.empty(count, self.action_dim, device=self.device).uniform_(
             *self.cfg.stiffness_multiplier_range
         )
@@ -473,7 +486,7 @@ class RandomizedMotorPositionAction(JointPositionAction):
             *self.cfg.damping_multiplier_range
         )
         self._asset.write_joint_stiffness_to_sim_index(
-            stiffness=self.cfg.stiffness * kp_scale,
+            stiffness=self._nominal_stiffness * kp_scale,
             joint_ids=self._joint_ids,
             env_ids=env_ids,
         )

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import torch
+import json
+import os
+from pathlib import Path
 
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
@@ -37,6 +40,15 @@ from ...mdp.parallel_interface import (
 JOINT_LIMIT_PENALTY_NAMES = MOTOR_CONTROL_JOINT_NAMES + tuple(
     name for name in AMP_JOINT_NAMES if name not in MOTOR_CONTROL_JOINT_NAMES
 )
+
+# Opt-in experiment: both expert and simulated AMP features use heading axes.
+AMP_COORDINATE_FRAME = os.environ.get("PARALLEL_AMP_COORDINATE_FRAME", "world")
+if AMP_COORDINATE_FRAME not in ("world", "heading"):
+    raise ValueError(f"Unsupported AMP coordinate frame: {AMP_COORDINATE_FRAME}")
+if AMP_COORDINATE_FRAME == "heading":
+    HEADING_COMMAND_RANGES = json.loads(Path(__file__).with_name("heading_command_ranges.json").read_text())["ranges"]
+else:
+    HEADING_COMMAND_RANGES = {"lin_vel_x": (-0.5, 1.0), "lin_vel_y": (-0.5, 0.5), "ang_vel_z": (-1.0, 1.0)}
 
 # Policy-only uniform noise half-widths, before observation scaling.
 # Approximate estimation error; these are not measured Newton solver residuals.
@@ -110,8 +122,9 @@ class ParallelMotorAMPActionsCfg:
         scale=0.5,
         preserve_order=True,
         use_default_offset=True,
-        stiffness=80.0,
-        damping=2.5,
+        stiffness=40.0,
+        ankle_stiffness=20.0,
+        damping=1.0,
     )
 
 
@@ -158,6 +171,7 @@ class ParallelAMPObservationsCfg:
                     "left_ankle_roll_link",
                     "right_ankle_roll_link",
                 ),
+                "coordinate_frame": AMP_COORDINATE_FRAME,
             },
         )
 
@@ -236,7 +250,7 @@ class ParallelMotorAMPCommandsCfg(ParallelAMPCommandsCfg):
         heading_command=False,
         debug_vis=True,
         ranges=velocity_mdp.UniformVelocityCommandCfg.Ranges(
-            lin_vel_x=(-0.5, 1.0), lin_vel_y=(-0.5, 0.5), ang_vel_z=(-1.0, 1.0), heading=(0.0, 0.0)
+            **HEADING_COMMAND_RANGES, heading=(0.0, 0.0)
         ),
     )
 
@@ -310,13 +324,21 @@ class ParallelAMPEventsCfg:
 class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
     """Chocolate-style dynamics randomization for direct motor control."""
 
+    randomize_motor_armature = EventTerm(
+        func=mdp.randomize_motor_armature,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", joint_names=MOTOR_CONTROL_JOINT_NAMES),
+            "scale_range": (0.9, 1.1),
+        },
+    )
     randomize_contact_material = EventTerm(
         func=velocity_mdp.randomize_rigid_body_material,
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
-            "static_friction_range": (0.0, 2.0),
-            "dynamic_friction_range": (0.0, 2.0),
+            "static_friction_range": (0.0, 3.0),
+            "dynamic_friction_range": (0.0, 3.0),
             "restitution_range": (0.0, 0.5),
             "num_buckets": 64,
             "make_consistent": True,
@@ -360,7 +382,7 @@ class ParallelAMPRewardsCfg:
     )
     track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.01, params={"command_name": "base_velocity"})
     termination = RewTerm(func=velocity_mdp.is_terminated, weight=-300.0)
-    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.005)
+    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.0005)
     joint_acc = RewTerm(
         func=mdp.ControlStepJointAccL2,
         weight=-1.0e-7,
@@ -440,7 +462,10 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
     terminations: ParallelAMPTerminationsCfg = ParallelAMPTerminationsCfg()
     sim: SimulationCfg = SimulationCfg(
         dt=0.005,
-        physics=NewtonCfg(solver_cfg=MJWarpSolverCfg(njmax=1000, iterations=32, integrator="implicitfast")),
+        physics=NewtonCfg(
+            num_substeps=1,
+            solver_cfg=MJWarpSolverCfg(njmax=1000, iterations=32, integrator="implicitfast"),
+        ),
     )
 
     def __post_init__(self):

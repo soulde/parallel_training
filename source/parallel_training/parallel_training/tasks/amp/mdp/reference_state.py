@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import torch
 
 from isaaclab.assets import Articulation
@@ -10,6 +11,7 @@ from isaaclab.managers import SceneEntityCfg
 
 from parallel_asset.mjcf_markers import _quat_xyzw_to_matrix, load_body_sites
 from parallel_asset.resources import MJCF_PATH
+from parallel_training.amp_heading_frame import heading_amp_features
 
 from .parallel_interface import (
     parallel_amp_joint_pos,
@@ -26,10 +28,10 @@ def amp_observation(
     asset_cfg: SceneEntityCfg,
     key_body_names: tuple[str, ...],
     marker_site_names: tuple[str, ...] = (),
+    coordinate_frame: str = "world",
 ) -> torch.Tensor:
     """Build the default RSL-RL AMP features used by the motion dataset."""
     asset: Articulation = env.scene[asset_cfg.name]
-    root_rotation = _quat_xyzw_to_matrix(asset.data.body_quat_w.torch[:, 0])
     keypoint_positions: list[torch.Tensor] = []
     if marker_site_names:
         missing_sites = set(marker_site_names) - _TOE_SITES.keys()
@@ -50,22 +52,15 @@ def amp_observation(
             + site_offsets_w
             - asset.data.root_pos_w.torch[:, None, :]
         )
-        marker_positions_rel_root = torch.matmul(
-            root_rotation.transpose(-1, -2), marker_positions_rel_root_w.transpose(-1, -2)
-        ).transpose(-1, -2)
-        keypoint_positions.append(marker_positions_rel_root.flatten(start_dim=1))
+        keypoint_positions.append(marker_positions_rel_root_w.flatten(start_dim=1))
 
     if key_body_names:
         body_ids = asset.find_bodies(list(key_body_names), preserve_order=True, as_proxy=True)[0].torch
         body_offsets_w = asset.data.body_pos_w.torch[:, body_ids] - asset.data.root_pos_w.torch[:, None, :]
-        body_offsets_root = torch.matmul(
-            root_rotation.transpose(-1, -2), body_offsets_w.transpose(-1, -2)
-        ).transpose(-1, -2)
-        keypoint_positions.append(body_offsets_root.flatten(start_dim=1))
+        keypoint_positions.append(body_offsets_w.flatten(start_dim=1))
 
-    return torch.cat(
+    features = torch.cat(
         (
-            root_rotation[..., :2, :].reshape(root_rotation.shape[0], -1),
             asset.data.root_lin_vel_w.torch,
             asset.data.root_ang_vel_w.torch,
             parallel_amp_joint_pos(env, asset_cfg),
@@ -74,6 +69,12 @@ def amp_observation(
         ),
         dim=-1,
     )
+    if coordinate_frame == "heading":
+        joint_dim = features.shape[-1] - 6 - sum(points.shape[-1] for points in keypoint_positions)
+        return heading_amp_features(features, asset.data.root_link_quat_w.torch, joint_dim)
+    if coordinate_frame != "world":
+        raise ValueError(f"Unknown AMP coordinate frame: {coordinate_frame}")
+    return features
 
 
 def reset_from_amp_reference(
@@ -103,6 +104,8 @@ def reset_from_amp_reference(
     asset: Articulation = env.scene[asset_cfg.name]
     env_origins = env.scene.env_origins[env_ids]
     root_position = reference["root_pos"].to(device=env.device, dtype=torch.float32).clone()
+    if "root_height_offset" in reference:
+        root_position[:, 2] += reference["root_height_offset"].to(device=env.device, dtype=torch.float32)
     # Reference XY is translation-invariant. Rough tasks randomize the spawn
     # within the assigned tile and query that exact point's terrain height.
     root_position[:, :2] = env_origins[:, :2]
@@ -113,17 +116,31 @@ def reset_from_amp_reference(
     else:
         root_position[:, 2] += _amp_reset_ground_height(env, root_position[:, :2], env_ids, terrain_height_sensor)
     root_position[:, 2] += terrain_clearance
-    # The dataset adapter's RSI contract already normalizes root quaternions to XYZW.
+    # Current RSL-RL RSI and Newton's root-pose writer both use XYZW.
     root_quat = reference["root_quat"].to(device=env.device, dtype=torch.float32)
     root_pose = torch.cat((root_position, root_quat), dim=-1)
     root_velocity = torch.cat(
         (reference["root_lin_vel"].to(device=env.device, dtype=torch.float32),
          reference["root_ang_vel"].to(device=env.device, dtype=torch.float32)), dim=-1
     )
+    if "root_height_velocity_offset" in reference:
+        root_velocity[:, 2] += reference["root_height_velocity_offset"].to(
+            device=env.device, dtype=torch.float32
+        )
     joint_pos = reference["joint_pos"].to(device=env.device, dtype=torch.float32)
     joint_vel = reference["joint_vel"].to(device=env.device, dtype=torch.float32)
     env._amp_rsi_last_reference = {name: reference[name].detach() for name in ("joint_pos", "joint_vel")}
     env._amp_rsi_last_reference_env_ids = env_ids.detach()
+    if os.environ.get("PARALLEL_DEBUG_PHYSICS") == "1":
+        if not hasattr(env, "_physics_rsi_reference"):
+            env._physics_rsi_reference = {
+                name: torch.zeros((env.num_envs, value.shape[1]), device=env.device)
+                for name, value in {"root_pose": root_pose, "root_velocity": root_velocity,
+                                    "joint_pos": joint_pos, "joint_vel": joint_vel}.items()
+            }
+        for name, value in {"root_pose": root_pose, "root_velocity": root_velocity,
+                            "joint_pos": joint_pos, "joint_vel": joint_vel}.items():
+            env._physics_rsi_reference[name][env_ids] = value
 
     asset.write_root_pose_to_sim_index(root_pose=root_pose, env_ids=env_ids)
     asset.write_root_link_velocity_to_sim_index(root_velocity=root_velocity, env_ids=env_ids)

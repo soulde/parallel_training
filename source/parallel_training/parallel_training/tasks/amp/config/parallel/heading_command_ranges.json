@@ -1,0 +1,84 @@
+{
+  "method": "Frame-weighted 1st/99th percentiles of 1-second displacement/yaw-rate windows; XY rotated by midpoint heading.",
+  "motion_file_pattern": "amp_(?!walk_sideway)(?!.*__A236(?:_|\\.)).*\\.npz",
+  "ranges": {
+    "lin_vel_x": [
+      -0.5,
+      0.7
+    ],
+    "lin_vel_y": [
+      -0.25,
+      0.25
+    ],
+    "ang_vel_z": [
+      -0.7,
+      0.7
+    ]
+  },
+  "window_count": 5627,
+  "sources": [
+    {
+      "file": "amp_turn_walk_270_R_003__A237_valid_000.npz",
+      "sha256": "e504eef4832da395321428595cd1de4e559245ac3f0dbac5f72dc39e6deee7f9"
+    },
+    {
+      "file": "amp_turn_walk_360_R_003__A255_valid_000.npz",
+      "sha256": "c8a561990f6f1d283e85a4fa41d14e21bc2907bce45e48492a232a245b60428d"
+    },
+    {
+      "file": "amp_walk_backward_loop_002__A026_valid_000.npz",
+      "sha256": "842361165aca42cc568b63fcb4065eb4045333bda81251dfc9063ddd91ef802c"
+    },
+    {
+      "file": "amp_walk_backward_loop_002__A033_valid_000.npz",
+      "sha256": "1a544c3f3fea0a1c05a7fbfbfe4cb84dadece45337b707679807598ff7732b4c"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_001__A054_valid_000.npz",
+      "sha256": "f75fe2f48c996764595ce58f692343ccd0d9cde0a9625e73e4e0a59c818c00df"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_normal_pace_001__A445_valid_000.npz",
+      "sha256": "404266a1c610b8ac0ad6d58333c9cc0be7c2d74d306dc19aa4f51e822dcecdf6"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_M_valid_000.npz",
+      "sha256": "9786365f290d1d37d018725037c537818d6f320dd00d67a6c9861451decc7ac7"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_valid_000.npz",
+      "sha256": "e39ae276daffc50f220728c6c3288aa546de3a810e68cbdf6e257a749b6d5f72"
+    },
+    {
+      "file": "amp_walk_ff_loop_225_R_001__A420_valid_000.npz",
+      "sha256": "5a5e63e50403e288b0cfc4db58edc0c3ab05e006f61120273edeb989b5a8f971"
+    },
+    {
+      "file": "amp_walk_ff_loop_315_R_001__A237_valid_000.npz",
+      "sha256": "072f5edc119ed46b30b888ca34c4d9070ee926b410bacfdaea26e7efada4fe48"
+    },
+    {
+      "file": "amp_walk_ff_loop_360_R_003__A234_valid_000.npz",
+      "sha256": "37e130ee14732562270b2e12d68a7f2373e88d57547d0ec5f572440eccb08ae5"
+    },
+    {
+      "file": "amp_walk_forward_normal_004__A417_valid_000.npz",
+      "sha256": "9088ebfb254ca4ad0a4a3504776c41e9c03afdaf8fd97ee25ba09bfec434f803"
+    }
+  ],
+  "measured_ranges": {
+    "lin_vel_x": [
+      -0.56,
+      0.761
+    ],
+    "lin_vel_y": [
+      -0.295,
+      0.288
+    ],
+    "ang_vel_z": [
+      -1.99,
+      0.732
+    ]
+  },
+  "range_selection": "User override 2026-10-16; measured percentiles retained separately."
+}

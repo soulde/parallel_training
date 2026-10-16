@@ -18,6 +18,12 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     motion_dataset_format: str = "variable_dof"
     joint_names: list[str] = list(AMP_JOINT_NAMES)
     rsi_joint_names: list[str] = list(RSI_JOINT_NAMES)
+    # MJCF foot collision boxes, expressed in each foot body's axes (full sizes).
+    rsi_support_body_boxes: dict = {
+        "left_ankle_roll_link": ([0.00991336265, -0.000015916422, -0.0349999189], [0.18, 0.088, 0.02]),
+        "right_ankle_roll_link": ([0.00991336265, 0.0, -0.0349999189], [0.18, 0.088, 0.02]),
+    }
+    rsi_support_clearance: float = 0.005
     key_body_names: list[str] = ["left_ankle_roll_link", "right_ankle_roll_link"]
     amp_include_root_height: bool = False
     reference_state_initialization: bool = True
@@ -33,7 +39,7 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     # Match robot_lab DR02's 0.35 AMP style mix while retaining its 0.2 AMP
     # coefficient: task=0.65, style=0.2 * (1 - 0.65) = 0.07.
     task_reward_scale: float = 0.65
-    style_reward_scale: float = 0.07
+    style_reward_scale: float = float(os.environ.get("PARALLEL_AMP_STYLE_REWARD_SCALE", "0.07"))
 
 
 @configclass

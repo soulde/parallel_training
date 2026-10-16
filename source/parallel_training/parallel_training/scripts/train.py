@@ -15,13 +15,16 @@ def _install_nan_diagnostics() -> None:
     import torch
     from rsl_rl.algorithms.ppo import PPO
 
-    debug_state: dict[str, Any] = {"action": None}
+    debug_state: dict[str, Any] = {"action": None, "policy_obs": None, "distribution": None}
     original_act = PPO.act
     original_check_nan = rsl_utils.check_nan
 
     def act_with_diagnostics(self, obs):
         actions = original_act(self, obs)
         debug_state["action"] = actions.detach()
+        debug_state["policy_obs"] = obs["policy"].detach().clone()
+        params = getattr(self.actor, "output_distribution_params", ())
+        debug_state["distribution"] = tuple(value.detach() for value in params)
         return actions
 
     def check_nan_with_diagnostics(observations, rewards, dones):
@@ -31,18 +34,36 @@ def _install_nan_diagnostics() -> None:
                 bad_rows, bad_columns = bad.nonzero(as_tuple=True)
                 bad_env_ids = bad_rows.unique()
                 action = debug_state["action"]
+                policy_obs = debug_state["policy_obs"]
+                distribution = debug_state["distribution"]
                 action_info = None
                 if action is not None:
                     action_info = {
                         int(env_id): action[env_id].detach().cpu().tolist()
                         for env_id in bad_env_ids[:8].tolist()
                     }
+                obs_info = None
+                if policy_obs is not None:
+                    obs_info = {
+                        int(env_id): policy_obs[env_id].detach().cpu().tolist()
+                        for env_id in bad_env_ids[:8].tolist()
+                    }
+                distribution_info = None
+                if distribution:
+                    distribution_info = [
+                        {
+                            int(env_id): value[env_id].detach().cpu().tolist()
+                            for env_id in bad_env_ids[:8].tolist()
+                        }
+                        for value in distribution
+                    ]
                 print(
                     f"[NaN diagnostic] group={group} shape={tuple(tensor.shape)} "
                     f"env_ids={bad_env_ids[:16].cpu().tolist()} "
                     f"nan_columns={bad_columns.unique().cpu().tolist()} "
                     f"done_values={dones[bad_env_ids[:8]].detach().cpu().tolist()} "
-                    f"last_actions={action_info}",
+                    f"pre_step_policy_obs={obs_info} last_actions={action_info} "
+                    f"action_distribution_params={distribution_info}",
                     flush=True,
                 )
                 break
@@ -57,6 +78,10 @@ def main() -> None:
     from parallel_asset.newton_runtime import register_importer_schemas
 
     register_importer_schemas()
+    if os.environ.get("PARALLEL_AMP_COORDINATE_FRAME", "world") == "heading":
+        from parallel_training.amp_heading_frame import install_heading_motion_features
+
+        install_heading_motion_features()
     if pause_rendering:
         from .visualization import start_viser_rendering_paused
 

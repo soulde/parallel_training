@@ -24,7 +24,7 @@ export PYTHONPATH="/home/jvwei/.cache/parallel_training/rsl_rl/5d9e2d1388152ac47
 export OMNI_KIT_ACCEPT_EULA=YES
 export ACCEPT_EULA=Y
 export PARALLEL_AMP_MOTION_DIR="$ROOT/data/closed_chain_tuned_amp_20261008"
-export PARALLEL_AMP_RSI_MOTION_DIR="$ROOT/data/closed_chain_tuned_rsi_all_20261008"
+unset PARALLEL_AMP_RSI_MOTION_DIR
 export PARALLEL_AMP_MOTION_FILE_PATTERN='amp_.*\.npz'
 
 RUN_NAME="direct-motor-amp-tuned-20261008-${MODE}-${NUM_ENVS}x${MAX_ITERATIONS}-$(date -u +%Y%m%dT%H%M%SZ)-$$"

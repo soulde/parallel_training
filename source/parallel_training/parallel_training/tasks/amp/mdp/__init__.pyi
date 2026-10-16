@@ -5,6 +5,7 @@
 
 __all__ = [
     "joint_pos_target_l2",
+    "randomize_motor_armature",
     "track_lin_vel_xy_exp",
     "track_ang_vel_z_exp",
     "tracking_lin_vel_xy_rms",
@@ -48,3 +49,5 @@ from .rewards import (
     tracking_ang_vel_z_rms,
     tracking_lin_vel_xy_rms,
 )
+
+from .motor_randomization import randomize_motor_armature

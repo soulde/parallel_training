@@ -60,7 +60,7 @@ PARALLEL_NEWTON_ROBOT_CFG = ArticulationCfg(
 # Keep the zero-gain asset above unchanged for tasks with custom effort control.
 PARALLEL_MOTOR_POSITION_ROBOT_CFG = PARALLEL_NEWTON_ROBOT_CFG.replace(
     actuators={
-        name: actuator_cfg.replace(stiffness=80.0, damping=2.5)
+        name: actuator_cfg.replace(stiffness=20.0 if name == "ankle_motors" else 40.0, damping=1.0)
         for name, actuator_cfg in PARALLEL_NEWTON_ROBOT_CFG.actuators.items()
     }
 )

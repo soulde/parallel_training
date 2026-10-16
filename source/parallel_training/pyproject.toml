@@ -33,3 +33,6 @@ parallel-velocity-smoke = "parallel_training.scripts.velocity_smoke:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["parallel_training*"]
+
+[tool.setuptools.package-data]
+"parallel_training.tasks.amp.config.parallel" = ["*.json"]
