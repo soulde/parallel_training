@@ -53,7 +53,7 @@ override-dependencies = [
 [tool.uv.sources]
 "parallel-asset" = { workspace = true }
 "parallel_training" = { workspace = true }
-"rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "f449bca1b046698b40460b67213d2f30b91caf07" }
+"rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "71bcfc17521a89acf71eaa6ef3be7264ce981a60" }
 "isaaclab" = { path = "../IsaacLab-EA/source/isaaclab", editable = true }
 "isaaclab-assets" = { path = "../IsaacLab-EA/source/isaaclab_assets", editable = true }
 "isaaclab-contrib" = { path = "../IsaacLab-EA/source/isaaclab_contrib", editable = true }

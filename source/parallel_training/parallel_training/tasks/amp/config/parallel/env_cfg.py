@@ -20,7 +20,8 @@ from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg, RayCasterCfg, patterns
 from isaaclab.sim import SimulationCfg
-from isaaclab.terrains import TerrainImporterCfg
+from isaaclab.terrains import TerrainImporterCfg, TerrainGeneratorCfg
+import isaaclab.terrains as terrain_gen
 from isaaclab.terrains.config.rough import ROUGH_TERRAINS_CFG
 from isaaclab.utils import configclass
 from isaaclab.utils.noise import UniformNoiseCfg as Unoise
@@ -31,6 +32,7 @@ import isaaclab_tasks.core.velocity.mdp as velocity_mdp
 from parallel_asset.parallel import PARALLEL_MOTOR_POSITION_ROBOT_CFG, PARALLEL_NEWTON_ROBOT_CFG
 
 from ... import mdp
+from ...mdp.link_velocity_command import LinkVelocityCommand
 from ...mdp.parallel_interface import (
     AMP_JOINT_NAMES,
     MOTOR_CONTROL_JOINT_NAMES,
@@ -43,9 +45,9 @@ JOINT_LIMIT_PENALTY_NAMES = MOTOR_CONTROL_JOINT_NAMES + tuple(
 
 # Opt-in experiment: both expert and simulated AMP features use heading axes.
 AMP_COORDINATE_FRAME = os.environ.get("PARALLEL_AMP_COORDINATE_FRAME", "world")
-if AMP_COORDINATE_FRAME not in ("world", "heading"):
+if AMP_COORDINATE_FRAME not in ("world", "heading", "body"):
     raise ValueError(f"Unsupported AMP coordinate frame: {AMP_COORDINATE_FRAME}")
-if AMP_COORDINATE_FRAME == "heading":
+if AMP_COORDINATE_FRAME in ("heading", "body"):
     HEADING_COMMAND_RANGES = json.loads(Path(__file__).with_name("heading_command_ranges.json").read_text())["ranges"]
 else:
     HEADING_COMMAND_RANGES = {"lin_vel_x": (-0.5, 1.0), "lin_vel_y": (-0.5, 0.5), "ang_vel_z": (-1.0, 1.0)}
@@ -122,9 +124,9 @@ class ParallelMotorAMPActionsCfg:
         scale=0.5,
         preserve_order=True,
         use_default_offset=True,
-        stiffness=40.0,
-        ankle_stiffness=20.0,
-        damping=1.0,
+        stiffness=80.0,
+        ankle_stiffness=80.0,
+        damping=2.5,
     )
 
 
@@ -171,6 +173,7 @@ class ParallelAMPObservationsCfg:
                     "left_ankle_roll_link",
                     "right_ankle_roll_link",
                 ),
+                "marker_site_names": ("left_toe", "right_toe"),
                 "coordinate_frame": AMP_COORDINATE_FRAME,
             },
         )
@@ -224,8 +227,22 @@ class ParallelAMPRoughObservationsCfg(ParallelAMPObservationsCfg):
 
 
 @configclass
+class ParallelMotorAMPRoughObservationsCfg(ParallelMotorAMPObservationsCfg):
+    @configclass
+    class CriticCfg(ParallelMotorAMPObservationsCfg.CriticCfg):
+        height_scan = ObsTerm(
+            func=velocity_mdp.height_scan,
+            params={"sensor_cfg": SceneEntityCfg("height_scanner")},
+            clip=(-1.0, 1.0),
+        )
+
+    critic: CriticCfg = CriticCfg()
+
+
+@configclass
 class ParallelAMPCommandsCfg:
     base_velocity = velocity_mdp.UniformVelocityCommandCfg(
+        class_type=LinkVelocityCommand,
         asset_name="robot",
         resampling_time_range=(10.0, 10.0),
         rel_standing_envs=0.02,
@@ -243,6 +260,7 @@ class ParallelMotorAMPCommandsCfg(ParallelAMPCommandsCfg):
     """Reduced forward/backward command range for direct-motor AMP."""
 
     base_velocity = velocity_mdp.UniformVelocityCommandCfg(
+        class_type=LinkVelocityCommand,
         asset_name="robot",
         resampling_time_range=(10.0, 10.0),
         rel_standing_envs=0.02,
@@ -322,8 +340,13 @@ class ParallelAMPEventsCfg:
 
 @configclass
 class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
-    """Chocolate-style dynamics randomization for direct motor control."""
+    """Direct motor randomization with legacy pushes/mass and wider friction."""
 
+    restore_ball_joint_friction = EventTerm(
+        func=mdp.restore_ball_joint_friction_from_mjcf,
+        mode="startup",
+        params={"asset_cfg": SceneEntityCfg("robot")},
+    )
     randomize_motor_armature = EventTerm(
         func=mdp.randomize_motor_armature,
         mode="startup",
@@ -337,8 +360,8 @@ class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
-            "static_friction_range": (0.0, 3.0),
-            "dynamic_friction_range": (0.0, 3.0),
+            "static_friction_range": (0.05, 1.6),
+            "dynamic_friction_range": (0.05, 1.2),
             "restitution_range": (0.0, 0.5),
             "num_buckets": 64,
             "make_consistent": True,
@@ -349,18 +372,21 @@ class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
-            "mass_distribution_params": (-1.0, 1.0),
-            "operation": "add",
+            "mass_distribution_params": (0.9, 1.1),
+            "operation": "scale",
             "distribution": "uniform",
         },
     )
     push_robot = EventTerm(
         func=velocity_mdp.push_by_setting_velocity,
         mode="interval",
-        interval_range_s=(15.0, 15.0),
+        interval_range_s=(10.0, 15.0),
         params={
             "asset_cfg": SceneEntityCfg("robot"),
-            "velocity_range": {"x": (-1.0, 1.0), "y": (-1.0, 1.0)},
+            "velocity_range": {
+                "x": (-0.5, 0.5), "y": (-0.5, 0.5), "z": (-0.2, 0.2),
+                "roll": (-0.52, 0.52), "pitch": (-0.52, 0.52), "yaw": (-0.78, 0.78),
+            },
         },
     )
 
@@ -375,22 +401,22 @@ class ParallelAMPRewardsCfg:
         params={"command_name": "base_velocity", "sigma": 0.25},
     )
     track_ang_vel_z_exp = RewTerm(
-        func=mdp.track_ang_vel_z_exp, weight=2.0, params={"command_name": "base_velocity", "sigma": 0.25}
+        func=mdp.track_ang_vel_z_exp, weight=2.0, params={"command_name": "base_velocity", "sigma": 0.0625}
     )
     track_lin_vel_rms = RewTerm(
-        func=mdp.tracking_lin_vel_xy_rms, weight=-0.02, params={"command_name": "base_velocity"}
+        func=mdp.tracking_lin_vel_xy_rms, weight=-0.2, params={"command_name": "base_velocity"}
     )
-    track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.01, params={"command_name": "base_velocity"})
+    track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.1, params={"command_name": "base_velocity"})
     termination = RewTerm(func=velocity_mdp.is_terminated, weight=-300.0)
-    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.0005)
+    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-0.01)
     joint_acc = RewTerm(
         func=mdp.ControlStepJointAccL2,
-        weight=-1.0e-7,
+        weight=-2.0e-5,
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=AMP_JOINT_NAMES)},
     )
     joint_torque = RewTerm(
         func=velocity_mdp.joint_torques_l2,
-        weight=-2.0e-6,
+        weight=-2.0e-5,
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=MOTOR_CONTROL_JOINT_NAMES)},
     )
     collision = RewTerm(
@@ -434,6 +460,21 @@ class ParallelAMPRewardsCfg:
 class ParallelMotorAMPRewardsCfg(ParallelAMPRewardsCfg):
     """Penalize limit violations on controlled motors and AMP ankle joints."""
 
+    track_lin_vel_xy_exp = RewTerm(
+        func=mdp.track_lin_vel_xy_exp,
+        weight=4.0,
+        params={
+            "command_name": "base_velocity",
+            "sigma": 0.25,
+            # Equal relative errors at the maximum X/Y commands cost equally.
+            "axis_error_scale": (
+                1.0,
+                max(abs(v) for v in HEADING_COMMAND_RANGES["lin_vel_x"])
+                / max(abs(v) for v in HEADING_COMMAND_RANGES["lin_vel_y"]),
+            ),
+        },
+    )
+
     joint_pos_limits = RewTerm(
         func=mdp.joint_pos_limits,
         weight=-1.0,
@@ -473,7 +514,8 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
         self.episode_length_s = 40.0
         self.sim.render_interval = self.decimation
         self.compute_final_obs = True
-        self.commands.base_velocity.debug_vis = False
+        # Show commanded (green) and measured (blue) planar velocity in train/play.
+        self.commands.base_velocity.debug_vis = True
         self.scene.contact_forces.history_length = 1
         self.rewards.joint_pos_limits.func = newton_joint_pos_limits
         # Flat AMP ends an episode on trunk contact, matching the DR02 task.
@@ -528,12 +570,13 @@ class AmpRoughEnvCfg(AmpFlatEnvCfg):
         )
         self.sim.physics_material = self.scene.terrain.physics_material
         self.scene.height_scanner = RayCasterCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/pelvis",
+            prim_path="{ENV_REGEX_NS}/Robot/Geometry/pelvis",
             offset=RayCasterCfg.OffsetCfg(pos=(0.0, 0.0, 20.0)),
             ray_alignment="yaw",
             pattern_cfg=patterns.GridPatternCfg(resolution=0.1, size=[1.6, 1.0]),
             debug_vis=False,
             mesh_prim_paths=["/World/ground"],
+            global_world_only=True,
         )
         self.scene.height_scanner.update_period = self.decimation * self.sim.dt
         self.events.reset_from_reference.params["xy_range"] = (-1.0, 1.0)
@@ -545,11 +588,34 @@ class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
     """Rough-terrain AMP with direct motor actions and motor observations."""
 
     scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
-    observations: ParallelMotorAMPObservationsCfg = ParallelMotorAMPObservationsCfg()
+    observations: ParallelMotorAMPRoughObservationsCfg = ParallelMotorAMPRoughObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
     events: ParallelMotorAMPEventsCfg = ParallelMotorAMPEventsCfg()
     commands: ParallelMotorAMPCommandsCfg = ParallelMotorAMPCommandsCfg()
     rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
+
+    def __post_init__(self):
+        super().__post_init__()
+        # Deterministic columns give exactly half flat / half uneven patches.
+        # Random uniform height levels are 1..8 cm above each patch reference.
+        self.scene.terrain.terrain_generator = TerrainGeneratorCfg(
+            seed=42, size=(8.0, 8.0), border_width=10.0,
+            num_rows=5, num_cols=10, horizontal_scale=0.1,
+            vertical_scale=0.005, slope_threshold=0.75,
+            curriculum=True, use_cache=False,
+            sub_terrains={
+                "flat": terrain_gen.MeshPlaneTerrainCfg(proportion=0.5),
+                "rough_1to8cm": terrain_gen.HfRandomUniformTerrainCfg(
+                    proportion=0.5, noise_range=(0.01, 0.08), noise_step=0.005,
+                    downsampled_scale=0.2, border_width=0.25,
+                ),
+            },
+        )
+        # Restore Isaac Lab height-scan clipping after the shared AMP obs setup.
+        self.observations.critic.height_scan.clip = (-1.0, 1.0)
+        # Both terrain types are available from the start; no level promotion.
+        self.curriculum.terrain_levels = None
+        self.scene.terrain.max_init_terrain_level = 4
 
 
 @configclass

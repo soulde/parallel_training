@@ -1,10 +1,46 @@
 """Dynamics randomization for the active motors of the Newton articulation."""
 
 import torch
+import math
+import re
+import xml.etree.ElementTree as ET
 
 from isaaclab.managers import SceneEntityCfg
 
 from parallel_asset.joints import MOTOR_CONTROL_JOINT_NAMES
+from parallel_asset.resources import MJCF_PATH
+
+
+def restore_ball_joint_friction_from_mjcf(env, env_ids, asset_cfg: SceneEntityCfg) -> None:
+    """Restore authored ball-joint dry friction lost by the Newton USD importer.
+
+    Use the articulation property API so user buffers, native model and solver
+    notifications stay consistent. Each ball's three scalar DOFs receive its
+    MJCF frictionloss value (N m); motor and other passive joints are untouched.
+    """
+    asset = env.scene[asset_cfg.name]
+    coefficients = {
+        joint.attrib["name"]: float(joint.attrib.get("frictionloss", "0"))
+        for joint in ET.parse(MJCF_PATH).getroot().iter("joint")
+        if joint.attrib.get("type") == "ball" and "name" in joint.attrib
+    }
+    if not coefficients or any(not math.isfinite(value) or value < 0 for value in coefficients.values()):
+        raise ValueError("MJCF ball joints must have finite nonnegative frictionloss")
+    patterns = [re.escape(name) + r":[0-2]" for name in coefficients]
+    joint_ids, names = asset.find_joints(patterns, preserve_order=True, as_proxy=True)
+    if len(names) != 3 * len(coefficients):
+        raise ValueError("Expected exactly three articulation DOFs per MJCF ball joint")
+    if env_ids is None:
+        env_ids = torch.arange(asset.num_instances, device=asset.device)
+    else:
+        env_ids = torch.as_tensor(env_ids, device=asset.device, dtype=torch.long)
+    values = torch.tensor(
+        [coefficients[name.rsplit(":", 1)[0]] for name in names], device=asset.device, dtype=torch.float32
+    ).expand(len(env_ids), -1).contiguous()
+    asset.write_joint_friction_coefficient_to_sim_index(
+        joint_friction_coeff=values, joint_ids=joint_ids.torch, env_ids=env_ids
+    )
+    print(f"[Ball friction] Restored MJCF frictionloss on {len(names)} DOFs: {coefficients}", flush=True)
 
 
 def randomize_motor_armature(

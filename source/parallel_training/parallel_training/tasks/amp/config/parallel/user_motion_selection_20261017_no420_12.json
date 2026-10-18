@@ -1,0 +1,26 @@
+{
+  "selection": "User reviewed all 18 motions individually; retain A236; exclude 315 A237 and five sideway clips. User added A236_M on 2026-10-16; AMP style coefficient halved to 0.07. User excluded A420 and requested fresh training on 2026-10-17.",
+  "retained": [
+    "amp_turn_walk_270_R_003__A237_valid_000.npz",
+    "amp_turn_walk_360_R_003__A255_valid_000.npz",
+    "amp_walk_backward_loop_002__A026_valid_000.npz",
+    "amp_walk_backward_loop_002__A033_valid_000.npz",
+    "amp_walk_ff_loop_180_R_001__A054_valid_000.npz",
+    "amp_walk_ff_loop_180_R_normal_pace_001__A445_valid_000.npz",
+    "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_M_valid_000.npz",
+    "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_valid_000.npz",
+    "amp_walk_ff_loop_270_R_001__A236_M_valid_000.npz",
+    "amp_walk_ff_loop_270_R_003__A236_valid_000.npz",
+    "amp_walk_ff_loop_360_R_003__A234_valid_000.npz",
+    "amp_walk_forward_normal_004__A417_valid_000.npz"
+  ],
+  "excluded": [
+    "amp_walk_ff_loop_315_R_001__A237_valid_000.npz",
+    "amp_walk_sideway_045_loop_003__A024_valid_000.npz",
+    "amp_walk_sideway_090_loop_002__A024_valid_000.npz",
+    "amp_walk_sideway_135_loop_002__A039_valid_000.npz",
+    "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+    "amp_walk_sideway_right_loop_003__A032_valid_000.npz",
+    "amp_walk_ff_loop_225_R_001__A420_valid_000.npz"
+  ]
+}

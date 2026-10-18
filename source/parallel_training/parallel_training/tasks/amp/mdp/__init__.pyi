@@ -6,6 +6,7 @@
 __all__ = [
     "joint_pos_target_l2",
     "randomize_motor_armature",
+    "restore_ball_joint_friction_from_mjcf",
     "track_lin_vel_xy_exp",
     "track_ang_vel_z_exp",
     "tracking_lin_vel_xy_rms",
@@ -50,4 +51,4 @@ from .rewards import (
     tracking_lin_vel_xy_rms,
 )
 
-from .motor_randomization import randomize_motor_armature
+from .motor_randomization import randomize_motor_armature, restore_ball_joint_friction_from_mjcf

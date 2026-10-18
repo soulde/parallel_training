@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 import torch
 
 from isaaclab.managers import ManagerTermBase, SceneEntityCfg
-from isaaclab.utils.math import quat_apply_inverse, wrap_to_pi, yaw_quat
+from isaaclab.utils.math import quat_apply_inverse, wrap_to_pi
 
 from .parallel_interface import AMP_JOINT_NAMES, _joint_tensor
 
@@ -29,12 +29,22 @@ def joint_pos_target_l2(env: ManagerBasedRLEnv, target: float, asset_cfg: SceneE
     return torch.sum(torch.square(joint_pos - target), dim=1)
 
 
-def track_lin_vel_xy_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float) -> torch.Tensor:
-    """AMP linear-velocity tracking reward in the root yaw frame."""
+def track_lin_vel_xy_exp(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    sigma: float,
+    axis_error_scale: tuple[float, float] = (1.0, 1.0),
+) -> torch.Tensor:
+    """Track full body-frame velocity with configurable per-axis error scaling.
+
+    Scaling is applied before squaring; (1, 2.8) weights lateral squared
+    error by 7.84 while preserving the longitudinal reward bandwidth.
+    """
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
-    base_velocity = quat_apply_inverse(yaw_quat(asset.data.root_quat_w.torch), asset.data.root_lin_vel_w.torch)
-    error = torch.sum(torch.square(command[:, :2] - base_velocity[:, :2]), dim=1)
+    base_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_link_lin_vel_w.torch)
+    scale = command.new_tensor(axis_error_scale)
+    error = torch.sum(torch.square((command[:, :2] - base_velocity[:, :2]) * scale), dim=1)
     return torch.exp(-error / sigma)
 
 
@@ -48,10 +58,10 @@ def track_ang_vel_z_exp(env: ManagerBasedRLEnv, command_name: str, sigma: float)
 
 
 def tracking_lin_vel_xy_rms(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
-    """Root-mean-square linear-velocity tracking error used by AMP."""
+    """Root-mean-square linear-velocity tracking error in the full body frame."""
     asset = env.scene["robot"]
     command = env.command_manager.get_command(command_name)
-    base_velocity = quat_apply_inverse(yaw_quat(asset.data.root_quat_w.torch), asset.data.root_lin_vel_w.torch)
+    base_velocity = quat_apply_inverse(asset.data.root_quat_w.torch, asset.data.root_link_lin_vel_w.torch)
     error = command[:, :2] - base_velocity[:, :2]
     return torch.sqrt(torch.mean(torch.square(error), dim=1) + 1e-8)
 

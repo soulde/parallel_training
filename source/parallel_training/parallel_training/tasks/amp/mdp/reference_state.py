@@ -11,7 +11,7 @@ from isaaclab.managers import SceneEntityCfg
 
 from parallel_asset.mjcf_markers import _quat_xyzw_to_matrix, load_body_sites
 from parallel_asset.resources import MJCF_PATH
-from rsl_rl.datasets import amp_features_to_heading_frame
+from rsl_rl.datasets import amp_features_to_heading_frame, amp_features_to_body_frame
 
 from .parallel_interface import (
     parallel_amp_joint_pos,
@@ -61,7 +61,8 @@ def amp_observation(
 
     features = torch.cat(
         (
-            asset.data.root_lin_vel_w.torch,
+            # Dataset velocities are derivatives of the root link origin, not its COM.
+            asset.data.root_link_lin_vel_w.torch,
             asset.data.root_ang_vel_w.torch,
             parallel_amp_joint_pos(env, asset_cfg),
             parallel_amp_joint_vel(env, asset_cfg),
@@ -69,6 +70,9 @@ def amp_observation(
         ),
         dim=-1,
     )
+    if coordinate_frame == "body":
+        joint_dim = features.shape[-1] - 6 - sum(points.shape[-1] for points in keypoint_positions)
+        return amp_features_to_body_frame(features, asset.data.root_link_quat_w.torch, joint_dim)
     if coordinate_frame == "heading":
         joint_dim = features.shape[-1] - 6 - sum(points.shape[-1] for points in keypoint_positions)
         return amp_features_to_heading_frame(features, asset.data.root_link_quat_w.torch, joint_dim)
@@ -164,13 +168,32 @@ def _amp_reset_ground_height(
     from isaaclab.utils.warp import raycast_mesh
 
     sensor = env.scene.sensors[sensor_name]
-    mesh = sensor.meshes[(sensor.cfg.mesh_prim_paths[0], str(sensor.device))]
     ray_starts = torch.zeros((len(env_ids), 3), device=xy.device, dtype=xy.dtype)
     ray_starts[:, :2] = xy
     ray_starts[:, 2] = env.scene.env_origins[env_ids, 2] + 20.0
     ray_directions = torch.zeros_like(ray_starts)
     ray_directions[:, 2] = -1.0
-    ground_z = raycast_mesh(ray_starts, ray_directions, mesh)[0][:, 2]
+    mesh = sensor.meshes.get((sensor.cfg.mesh_prim_paths[0], str(sensor.device)))
+    if mesh is not None:
+        ground_z = raycast_mesh(ray_starts, ray_directions, mesh)[0][:, 2]
+    else:
+        # Newton EA raycasters use the live scene BVH rather than mesh caches.
+        import newton
+        import warp as wp
+        from isaaclab_newton.physics import NewtonManager
+
+        worlds = torch.full((len(env_ids),), -1, dtype=torch.int32, device=xy.device)
+        distance = wp.empty(len(env_ids), dtype=wp.float32, device=str(xy.device))
+        newton.intersect_ray(
+            NewtonManager.get_model(),
+            ray_origins=wp.from_torch(ray_starts.contiguous(), dtype=wp.vec3),
+            ray_directions=wp.from_torch(ray_directions.contiguous(), dtype=wp.vec3),
+            ray_worlds=wp.from_torch(worlds), enable_global_world=False,
+            out_dist=distance,
+        )
+        distance_t = wp.to_torch(distance)
+        ground_z = ray_starts[:, 2] - distance_t
+        ground_z = ground_z.masked_fill(distance_t < 0.0, float("nan"))
     if not torch.isfinite(ground_z).all():
         raise RuntimeError("AMP RSI terrain height query missed the ground at a sampled spawn position")
     return ground_z

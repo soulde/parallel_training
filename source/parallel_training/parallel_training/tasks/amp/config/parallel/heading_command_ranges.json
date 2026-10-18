@@ -3,16 +3,16 @@
   "motion_file_pattern": "amp_(?!walk_sideway)(?!.*__A236(?:_|\\.)).*\\.npz",
   "ranges": {
     "lin_vel_x": [
-      -0.5,
-      0.7
+      -0.6,
+      1.0
     ],
     "lin_vel_y": [
-      -0.25,
-      0.25
+      -0.5,
+      0.5
     ],
     "ang_vel_z": [
-      -0.7,
-      0.7
+      -1.0,
+      1.0
     ]
   },
   "window_count": 5627,
@@ -80,5 +80,5 @@
       0.732
     ]
   },
-  "range_selection": "User override 2026-10-16; measured percentiles retained separately."
+  "range_selection": "User override: vx [-0.6,1.0], vy [-0.5,0.5], yaw [-1.0,1.0] on 2026-10-17"
 }

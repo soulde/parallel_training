@@ -7,6 +7,8 @@ from isaaclab.utils import configclass
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
 
 from parallel_training.tasks.amp.mdp.parallel_interface import AMP_JOINT_NAMES, RSI_JOINT_NAMES
+from parallel_asset.mjcf_markers import load_body_sites
+from parallel_asset.resources import MJCF_PATH
 
 
 @configclass
@@ -26,6 +28,10 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     }
     rsi_support_clearance: float = 0.005
     key_body_names: list[str] = ["left_ankle_roll_link", "right_ankle_roll_link"]
+    marker_body_points: dict = {
+        name: {"body_name": site.body_name, "position": list(site.pos)}
+        for name, site in load_body_sites(MJCF_PATH, ("left_toe", "right_toe")).items()
+    }
     amp_include_root_height: bool = False
     reference_state_initialization: bool = True
     discriminator_hidden_dims: list[int] = [512, 256]
@@ -37,10 +43,9 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     discriminator_gradient_penalty_scale: float = 10.0
     discriminator_logit_regularization_scale: float = 0.0
     amp_replay_buffer_size: int = 1_000_000
-    # Match robot_lab DR02's 0.35 AMP style mix while retaining its 0.2 AMP
-    # coefficient: task=0.65, style=0.2 * (1 - 0.65) = 0.07.
+    # Task/style coefficients are independent legacy scales; AMP converts them internally.
     task_reward_scale: float = 0.65
-    style_reward_scale: float = float(os.environ.get("PARALLEL_AMP_STYLE_REWARD_SCALE", "0.07"))
+    style_reward_scale: float = float(os.environ.get("PARALLEL_AMP_STYLE_REWARD_SCALE", "0.05"))
 
 
 @configclass
