@@ -596,8 +596,10 @@ class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
 
     def __post_init__(self):
         super().__post_init__()
+        # Use one 5 ms physics step as requested; policy period remains 20 ms.
+        self.sim.physics.num_substeps = 1
         # Deterministic columns give exactly half flat / half uneven patches.
-        # Random uniform height levels are 1..8 cm above each patch reference.
+        # Random uniform height levels are 1..2 cm above each patch reference.
         self.scene.terrain.terrain_generator = TerrainGeneratorCfg(
             seed=42, size=(8.0, 8.0), border_width=10.0,
             num_rows=5, num_cols=10, horizontal_scale=0.1,
@@ -605,8 +607,8 @@ class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
             curriculum=True, use_cache=False,
             sub_terrains={
                 "flat": terrain_gen.MeshPlaneTerrainCfg(proportion=0.5),
-                "rough_1to8cm": terrain_gen.HfRandomUniformTerrainCfg(
-                    proportion=0.5, noise_range=(0.01, 0.08), noise_step=0.005,
+                "rough_1to2cm": terrain_gen.HfRandomUniformTerrainCfg(
+                    proportion=0.5, noise_range=(0.01, 0.02), noise_step=0.005,
                     downsampled_scale=0.2, border_width=0.25,
                 ),
             },

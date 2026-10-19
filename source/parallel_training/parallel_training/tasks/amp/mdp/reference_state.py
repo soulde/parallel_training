@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import xml.etree.ElementTree as ET
 import torch
 
 from isaaclab.assets import Articulation
@@ -21,6 +22,25 @@ from .parallel_interface import (
 
 _TOE_SITE_NAMES = ("left_toe", "right_toe")
 _TOE_SITES = load_body_sites(MJCF_PATH, _TOE_SITE_NAMES)
+
+
+def _validate_limited_rod_rsi(positions, layout):
+    """Reject stale RSI data outside authored ball limits; never rewrite reference motion."""
+    limits = {
+        j.get("name"): float(j.get("range").split()[1])
+        for j in ET.parse(MJCF_PATH).getroot().findall(".//joint[@type='ball']")
+        if j.get("limited") == "true"
+    }
+    for i, name in enumerate(layout["joint_names"]):
+        if name not in limits:
+            continue
+        a, b = layout["joint_pos_offsets"][i:i + 2]
+        q = positions[:, a:b]
+        q = q / q.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+        w_index = 0 if layout["quaternion_order"] == "wxyz" else 3
+        angle = 2 * torch.acos(q[:, w_index].abs().clamp(0, 1))
+        if bool((angle > limits[name] + 1e-5).any()):
+            raise ValueError(f"RSI data exceeds total ball rotation limit; regenerate retargeting: {name}")
 
 
 def amp_observation(
@@ -133,7 +153,8 @@ def reset_from_amp_reference(
         )
     joint_pos = reference["joint_pos"].to(device=env.device, dtype=torch.float32)
     joint_vel = reference["joint_vel"].to(device=env.device, dtype=torch.float32)
-    env._amp_rsi_last_reference = {name: reference[name].detach() for name in ("joint_pos", "joint_vel")}
+    _validate_limited_rod_rsi(joint_pos, layout)
+    env._amp_rsi_last_reference = {"joint_pos": joint_pos.detach(), "joint_vel": joint_vel.detach()}
     env._amp_rsi_last_reference_env_ids = env_ids.detach()
     if os.environ.get("PARALLEL_DEBUG_PHYSICS") == "1":
         if not hasattr(env, "_physics_rsi_reference"):
