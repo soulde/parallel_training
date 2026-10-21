@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-isaaclab = ["isaaclab>=17.0.2,<18", "isaaclab-assets>=0.7.1,<1"]
+isaaclab = ["isaaclab>=28,<29", "isaaclab-assets>=2,<3"]
 
 [tool.setuptools.packages.find]
 where = ["."]

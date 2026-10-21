@@ -7,7 +7,7 @@ if [[ $# -ne 1 ]]; then
 fi
 
 cd /home/jvwei/parallel_training
-source /home/jvwei/env_isaaclab_ea/bin/activate
+source /home/jvwei/env_isaaclab/bin/activate
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1

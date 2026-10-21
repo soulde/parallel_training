@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd /home/jvwei/parallel_training
-source /home/jvwei/env_isaaclab_ea/bin/activate
+source /home/jvwei/env_isaaclab/bin/activate
 export OMNI_KIT_ACCEPT_EULA=YES
 
 exec python /home/jvwei/parallel_training/scripts/smoke_parallel_velocity.py \

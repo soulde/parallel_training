@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-IMAGE="parallel-training:isaac-lab-3.0.0-rc1"
+IMAGE="parallel-training:isaac-lab-3.0.0"
 
 usage() {
     cat <<'USAGE'

@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$ROOT"
 TEST_ENVS="${PARALLEL_NEWTON_ENVS:-1}"
 TEST_ITERS="${PARALLEL_NEWTON_ITERS:-1}"
-source /home/jvwei/env_isaaclab_ea/bin/activate
+source /home/jvwei/env_isaaclab/bin/activate
 # Use the same pinned algorithm checkout as Docker, not the old host checkout.
 export PYTHONPATH="${PARALLEL_RSL_RL_SOURCE:-/home/jvwei/.cache/parallel_training/rsl_rl/71bcfc17521a89acf71eaa6ef3be7264ce981a60}"
 export OMNI_KIT_ACCEPT_EULA=YES

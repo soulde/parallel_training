@@ -41,12 +41,13 @@ override-dependencies = [
     "numpy>=2",
     "mujoco~=3.11.0",
     "mujoco-warp~=3.11.0",
-    "newton[sim]==1.5.2",
+    "newton[sim]==1.6.1",
     "newton-usd-schemas>=0.4.1",
     "torch==2.11.0",
     "torchvision==0.26.0",
     "torchaudio==2.11.0",
     "packaging>=20,<27",
+    "urllib3>=2.8.0",
     "rsl-rl-lib==5.4.2",
 ]
 
@@ -54,28 +55,28 @@ override-dependencies = [
 "parallel-asset" = { workspace = true }
 "parallel_training" = { workspace = true }
 "rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "71bcfc17521a89acf71eaa6ef3be7264ce981a60" }
-"isaaclab" = { path = "../IsaacLab-EA/source/isaaclab", editable = true }
-"isaaclab-assets" = { path = "../IsaacLab-EA/source/isaaclab_assets", editable = true }
-"isaaclab-contrib" = { path = "../IsaacLab-EA/source/isaaclab_contrib", editable = true }
-"isaaclab-dev" = { path = "../IsaacLab-EA", editable = true }
-"isaaclab-experimental" = { path = "../IsaacLab-EA/source/isaaclab_experimental", editable = true }
-"isaaclab-mimic" = { path = "../IsaacLab-EA/source/isaaclab_mimic", editable = true }
-"isaaclab-newton" = { path = "../IsaacLab-EA/source/isaaclab_newton", editable = true }
-"isaaclab-visualizers" = { path = "../IsaacLab-EA/source/isaaclab_visualizers", editable = true }
-"isaaclab-ov" = { path = "../IsaacLab-EA/source/isaaclab_ov", editable = true }
-"isaaclab-physx" = { path = "../IsaacLab-EA/source/isaaclab_physx", editable = true }
-"isaaclab-ppisp" = { path = "../IsaacLab-EA/source/isaaclab_ppisp", editable = true }
-"isaaclab-rl" = { path = "../IsaacLab-EA/source/isaaclab_rl", editable = true }
-"isaaclab-tasks" = { path = "../IsaacLab-EA/source/isaaclab_tasks", editable = true }
-"isaaclab-tasks-experimental" = { path = "../IsaacLab-EA/source/isaaclab_tasks_experimental", editable = true }
-"isaaclab-teleop" = { path = "../IsaacLab-EA/source/isaaclab_teleop", editable = true }
+"isaaclab" = { path = "../IsaacLab/source/isaaclab", editable = true }
+"isaaclab-assets" = { path = "../IsaacLab/source/isaaclab_assets", editable = true }
+"isaaclab-contrib" = { path = "../IsaacLab/source/isaaclab_contrib", editable = true }
+"isaaclab-dev" = { path = "../IsaacLab", editable = true }
+"isaaclab-experimental" = { path = "../IsaacLab/source/isaaclab_experimental", editable = true }
+"isaaclab-mimic" = { path = "../IsaacLab/source/isaaclab_mimic", editable = true }
+"isaaclab-newton" = { path = "../IsaacLab/source/isaaclab_newton", editable = true }
+"isaaclab-visualizers" = { path = "../IsaacLab/source/isaaclab_visualizers", editable = true }
+"isaaclab-ov" = { path = "../IsaacLab/source/isaaclab_ov", editable = true }
+"isaaclab-physx" = { path = "../IsaacLab/source/isaaclab_physx", editable = true }
+"isaaclab-ppisp" = { path = "../IsaacLab/source/isaaclab_ppisp", editable = true }
+"isaaclab-rl" = { path = "../IsaacLab/source/isaaclab_rl", editable = true }
+"isaaclab-tasks" = { path = "../IsaacLab/source/isaaclab_tasks", editable = true }
+"isaaclab-tasks-experimental" = { path = "../IsaacLab/source/isaaclab_tasks_experimental", editable = true }
+"isaaclab-teleop" = { path = "../IsaacLab/source/isaaclab_teleop", editable = true }
 "omniverseclient" = { index = "pypi-public" }
 "ovphysx" = { index = "pypi-public" }
 "ovrtx" = { index = "pypi-public" }
 "ovstage" = { index = "pypi-public" }
-"torch" = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
-"torchaudio" = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
-"torchvision" = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
+"torch" = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu130", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
+"torchaudio" = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu130", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
+"torchvision" = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu130", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
 
 [tool.uv.workspace]
 members = ["source/parallel_asset", "source/parallel_training"]

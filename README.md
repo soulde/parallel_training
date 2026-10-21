@@ -34,21 +34,16 @@ environment uses the Newton backend and does not install Isaac Sim:
 uv sync
 ```
 
-For Isaac Lab 3.0 Early Access, install this project into the EA environment so the
-`isaaclab.tasks` entry point discovers the tasks automatically:
+For Isaac Lab 3.0 GA, install the official `v3.0.0` checkout and this project into the
+dedicated simulator environment. On this machine, run:
 
 ```bash
-uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps \
-  'rsl-rl-lib @ git+https://github.com/soulde/rsl_rl.git@5d9e2d1388152ac4736e793943b0eb9641356821'
-uv pip install --python ~/env_isaaclab_ea/bin/python --no-deps \
-  -e source/parallel_asset -e source/parallel_training
+scripts/setup_isaaclab_ga_host.sh
 ```
 
-The AMP runner uses the `soulde/rsl_rl` fork pinned in `pyproject.toml` and `uv.lock`; the EA install command
-above installs that same commit into the simulator environment. The host needs HTTPS access to the repository when
-installing it; configure GitHub credentials only if repository visibility requires them.
+This installs the local task packages and the AMP-enabled `soulde/rsl_rl` revision pinned by the setup script.
 
-Then run the commands below with `~/env_isaaclab_ea/bin/isaaclab`; no task-registration
+Then run the commands below with `~/env_isaaclab/bin/isaaclab`; no task-registration
 callback or manual `PYTHONPATH` is required.
 
 This project was generated from an Isaac Lab source checkout. Its `pyproject.toml` uses editable relative paths to that
@@ -123,9 +118,9 @@ The task only adjusts the terrain spawn position and writes the supplied state t
 to XYZW at that boundary. It does not solve, filter, or validate physical closed-chain feasibility during training;
 that is the dataset preparation stage's responsibility. Interface shape/type checks remain enabled.
 
-## Docker training (Isaac Lab 3.0.0-rc1)
+## Docker training (Isaac Lab 3.0.0 GA)
 
-The project provides a headless Docker workflow based on `nvcr.io/nvidia/isaac-lab:3.0.0-rc1`. The host needs Docker
+The project provides a headless Docker workflow based on `nvcr.io/nvidia/isaac-lab:3.0.0`. The host needs Docker
 Engine, Docker Buildx/BuildKit, NVIDIA Container Toolkit, a compatible NVIDIA driver, and access to the NGC image.
 This workflow uses Docker CLI directly; it does not require Compose. Run the commands below from the repository root.
 
@@ -204,12 +199,12 @@ revision in `pyproject.toml`. A mismatched or modified `~/rsl_rl` checkout is le
 commit-specific cache instead. If the container cannot access the GPU, verify that `docker run --gpus all` works with
 the host's NVIDIA Container Toolkit.
 
-The initial velocity policy interface smoke test can be run with IsaacLab-EA as follows:
+The initial velocity policy interface smoke test can be run with Isaac Lab 3.0 GA as follows:
 
 ```bash
 OMNI_KIT_ACCEPT_EULA=YES \
-PYTHONPATH=/home/jvwei/IsaacLab-EA/source/isaaclab \
-/home/jvwei/env_isaaclab_ea/bin/python scripts/smoke_parallel_velocity.py \
+PYTHONPATH=/home/jvwei/IsaacLab/source/isaaclab \
+/home/jvwei/env_isaaclab/bin/python scripts/smoke_parallel_velocity.py \
   --visualizer none --num_envs 1 --steps 3 --device cuda:0
 ```
 

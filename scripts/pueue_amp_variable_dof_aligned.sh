@@ -23,7 +23,7 @@ case "$MODE" in
 esac
 
 cd "$ROOT"
-source /home/jvwei/env_isaaclab_ea/bin/activate
+source /home/jvwei/env_isaaclab/bin/activate
 export PYTHONPATH="/home/jvwei/rsl_rl"
 export OMNI_KIT_ACCEPT_EULA=YES
 export ACCEPT_EULA=Y

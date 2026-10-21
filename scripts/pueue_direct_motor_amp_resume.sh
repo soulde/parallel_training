@@ -9,7 +9,7 @@ if [[ ! -s "$CHECKPOINT" ]]; then
 fi
 
 cd "$ROOT"
-source /home/jvwei/env_isaaclab_ea/bin/activate
+source /home/jvwei/env_isaaclab/bin/activate
 export PYTHONPATH="/home/jvwei/.cache/parallel_training/rsl_rl/71bcfc17521a89acf71eaa6ef3be7264ce981a60"
 export OMNI_KIT_ACCEPT_EULA=YES
 export ACCEPT_EULA=Y

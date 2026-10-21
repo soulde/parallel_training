@@ -4,8 +4,14 @@ set -euo pipefail
 RSL_RL_SOURCE_DIR="${RSL_RL_SOURCE_DIR:-/opt/rsl_rl}"
 RSL_RL_RUNTIME_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/rsl_rl"
 RSL_RL_INSTALL_TARGET="$RSL_RL_RUNTIME_DIR/site-packages"
-ISAAC_PYTHON_SH="${ISAAC_PYTHON_SH:-/isaac-sim/python.sh}"
+export VIRTUAL_ENV="${VIRTUAL_ENV:-/opt/isaaclab-venv}"
+export PATH="$VIRTUAL_ENV/bin:$PATH"
+ISAAC_PYTHON_SH="${ISAAC_PYTHON_SH:-$VIRTUAL_ENV/bin/python}"
 ISAACLAB_SH="${ISAACLAB_SH:-/workspace/isaaclab/isaaclab.sh}"
+if [[ ! -x "$ISAAC_PYTHON_SH" ]]; then
+    printf 'Error: Isaac Lab Python environment is missing or not executable: %s\n' "$ISAAC_PYTHON_SH" >&2
+    exit 2
+fi
 if [[ ! -x "$ISAACLAB_SH" ]]; then
     printf 'Error: Isaac Lab launcher is missing or not executable: %s\n' "$ISAACLAB_SH" >&2
     exit 2
