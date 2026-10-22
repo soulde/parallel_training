@@ -38,7 +38,7 @@ result = {
     'ranges': {key: np.round(limits[:, i], 3).tolist() for i, key in enumerate(('lin_vel_x', 'lin_vel_y', 'ang_vel_z'))},
     'window_count': len(values), 'sources': sources,
 }
-output = ROOT / 'source/parallel_training/parallel_training/tasks/amp/config/parallel/heading_command_ranges.json'
+output = ROOT / 'src/parallel_training/parallel_training/tasks/amp/config/parallel/heading_command_ranges.json'
 if output.exists():
     previous = json.loads(output.read_text())
     if previous.get('range_selection', '').startswith('User override'):

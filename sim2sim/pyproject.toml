@@ -14,7 +14,7 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-parallel-asset = { path = "../source/parallel_asset", editable = true }
+parallel-asset = { path = "../src/parallel_asset", editable = true }
 torch = { index = "pytorch-cpu" }
 
 [[tool.uv.index]]

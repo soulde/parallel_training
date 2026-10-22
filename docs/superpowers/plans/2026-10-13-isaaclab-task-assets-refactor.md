@@ -4,7 +4,7 @@
 
 **Goal:** Split robot assets and Isaac Lab tasks into independently installable `parallel-asset` and `parallel_training` distributions while preserving existing task and model behavior.
 
-**Architecture:** A root uv workspace manages `source/parallel_asset` and `source/parallel_training`. The asset distribution owns package resources, robot contracts, the profile and deploy schemas, and model adapters; the training distribution depends on the asset API and alone owns Isaac Lab task registration. Existing `parallel_training.assets` imports remain as thin compatibility shims where callers still use them.
+**Architecture:** A root uv workspace manages `src/parallel_asset` and `src/parallel_training`. The asset distribution owns package resources, robot contracts, the profile and deploy schemas, and model adapters; the training distribution depends on the asset API and alone owns Isaac Lab task registration. Existing `parallel_training.assets` imports remain as thin compatibility shims where callers still use them.
 
 **Tech Stack:** Python 3.12, uv workspace, setuptools editable distributions, Isaac Lab 3.0 EA task entry points, JSON Schema, pytest, MuJoCo XML parsing, `importlib.resources`.
 
@@ -33,12 +33,12 @@
 ## File Map
 
 - `pyproject.toml`: root uv workspace, shared tooling and development dependency configuration.
-- `source/parallel_asset/pyproject.toml`: setuptools build backend and independently buildable asset distribution metadata.
-- `source/parallel_asset/setup.py` and `source/parallel_asset/config/extension.toml`: Isaac Lab asset extension metadata.
-- `source/parallel_training/setup.py` and `source/parallel_training/config/extension.toml`: Isaac Lab training extension metadata.
-- `source/parallel_asset/parallel_asset/`: asset API, joint contracts, robot configurations, description resources, schemas, profile, deploy files, and robot-specific adapters.
-- `source/parallel_training/pyproject.toml`: setuptools build backend, training distribution metadata, dependency on `parallel-asset`, and sole Isaac Lab task entry point.
-- `source/parallel_training/parallel_training/`: moved task package plus compatibility shims for legacy `parallel_training.assets` imports.
+- `src/parallel_asset/pyproject.toml`: setuptools build backend and independently buildable asset distribution metadata.
+- `src/parallel_asset/setup.py` and `src/parallel_asset/config/extension.toml`: Isaac Lab asset extension metadata.
+- `src/parallel_training/setup.py` and `src/parallel_training/config/extension.toml`: Isaac Lab training extension metadata.
+- `src/parallel_asset/parallel_asset/`: asset API, joint contracts, robot configurations, description resources, schemas, profile, deploy files, and robot-specific adapters.
+- `src/parallel_training/pyproject.toml`: setuptools build backend, training distribution metadata, dependency on `parallel-asset`, and sole Isaac Lab task entry point.
+- `src/parallel_training/parallel_training/`: moved task package plus compatibility shims for legacy `parallel_training.assets` imports.
 - `tests/`: package independence, resource loading, schema semantics, deploy consistency, task registration and behavior regression coverage.
 - `scripts/`, `sim2sim/`, `README.md`: update repository consumers to use the new asset API and document installation and contracts.
 - Existing Docker build/run/entrypoint files: install both distributions through the repository's container workflow.
@@ -50,13 +50,13 @@
 
 **Files:**
 - Modify: `pyproject.toml`
-- Create: `source/parallel_asset/pyproject.toml`
-- Create: `source/parallel_asset/setup.py`
-- Create: `source/parallel_asset/config/extension.toml`
-- Create: `source/parallel_asset/parallel_asset/__init__.py`
-- Create: `source/parallel_training/pyproject.toml`
-- Create: `source/parallel_training/setup.py`
-- Create: `source/parallel_training/config/extension.toml`
+- Create: `src/parallel_asset/pyproject.toml`
+- Create: `src/parallel_asset/setup.py`
+- Create: `src/parallel_asset/config/extension.toml`
+- Create: `src/parallel_asset/parallel_asset/__init__.py`
+- Create: `src/parallel_training/pyproject.toml`
+- Create: `src/parallel_training/setup.py`
+- Create: `src/parallel_training/config/extension.toml`
 - Create: `tests/test_package_metadata.py`
 
 **Interfaces:**
@@ -68,17 +68,17 @@
 - [x] **Step 2: Run `source ~/env_isaaclab_ea/bin/activate && pytest -q tests/test_package_metadata.py`** and confirm the tests fail against the single-distribution layout.
 - [x] **Step 3: Convert the root project to the development workspace** while retaining shared uv sources, constraints, lint and test settings; add both package pyprojects with the Isaac Lab compatible setuptools backend and correct package metadata.
 - [x] **Step 4: Run `source ~/env_isaaclab_ea/bin/activate && pytest -q tests/test_package_metadata.py && uv lock --check`**; confirm only training metadata declares the task entry point.
-- [x] **Step 5: Run `uv build source/parallel_asset && uv build source/parallel_training`** and inspect both wheel metadata for distribution names, dependencies, and entry points.
+- [x] **Step 5: Run `uv build src/parallel_asset && uv build src/parallel_training`** and inspect both wheel metadata for distribution names, dependencies, and entry points.
 
 ### Task 2: Move robot assets and establish the one-way asset API
 
 **Files:**
-- Move: `src/parallel_training/assets/data/urdf/` to `source/parallel_asset/parallel_asset/description/urdf/`
-- Move: `src/parallel_training/assets/data/mjcf/` to `source/parallel_asset/parallel_asset/description/mjcf/`
-- Move/adapt: `src/parallel_training/assets/{ankle_mapping.py,mjcf_closed_chain.py,mjcf_markers.py,newton_runtime.py,parallel.py}` into `source/parallel_asset/parallel_asset/`
+- Move: `src/parallel_training/assets/data/urdf/` to `src/parallel_asset/parallel_asset/description/urdf/`
+- Move: `src/parallel_training/assets/data/mjcf/` to `src/parallel_asset/parallel_asset/description/mjcf/`
+- Move/adapt: `src/parallel_training/assets/{ankle_mapping.py,mjcf_closed_chain.py,mjcf_markers.py,newton_runtime.py,parallel.py}` into `src/parallel_asset/parallel_asset/`
 - Modify: `src/parallel_training/tasks/amp/mdp/parallel_interface.py`
-- Create: `source/parallel_asset/parallel_asset/joints.py`
-- Create: `source/parallel_asset/parallel_asset/resources.py`
+- Create: `src/parallel_asset/parallel_asset/joints.py`
+- Create: `src/parallel_asset/parallel_asset/resources.py`
 - Create: `tests/test_parallel_asset_package.py`
 - Create: `tests/test_parallel_asset_resources.py`
 
@@ -91,15 +91,15 @@
 - [x] **Step 2: Run `source ~/env_isaaclab_ea/bin/activate && pytest -q tests/test_parallel_asset_package.py tests/test_parallel_asset_resources.py`** and confirm missing package/API/resource failures.
 - [x] **Step 3: Move robot asset code/resources** and define canonical joint constants in `parallel_asset.joints`; configure `setup.py` package data to include nested resources but exclude bytecode, then resolve package resources with `importlib.resources`.
 - [x] **Step 4: Update task MDP imports** to consume `parallel_asset.joints`; ensure no asset module imports training or MDP code.
-- [x] **Step 5: Run `source ~/env_isaaclab_ea/bin/activate && pytest -q tests/test_parallel_asset_package.py tests/test_parallel_asset_resources.py && uv build source/parallel_asset`**; confirm all XML/STL resources are present in the wheel.
+- [x] **Step 5: Run `source ~/env_isaaclab_ea/bin/activate && pytest -q tests/test_parallel_asset_package.py tests/test_parallel_asset_resources.py && uv build src/parallel_asset`**; confirm all XML/STL resources are present in the wheel.
 
 ### Task 3: Add the canonical profile v2 and semantic validator
 
 **Files:**
-- Create: `source/parallel_asset/parallel_asset/description/profile.json`
-- Create: `source/parallel_asset/parallel_asset/description/schemas/profile.schema.json` (the skill's canonical v2 schema, with source/version recorded)
-- Create: `source/parallel_asset/parallel_asset/profile.py`
-- Modify: `source/parallel_asset/pyproject.toml`
+- Create: `src/parallel_asset/parallel_asset/description/profile.json`
+- Create: `src/parallel_asset/parallel_asset/description/schemas/profile.schema.json` (the skill's canonical v2 schema, with source/version recorded)
+- Create: `src/parallel_asset/parallel_asset/profile.py`
+- Modify: `src/parallel_asset/pyproject.toml`
 - Create: `tests/test_parallel_asset_profile.py`
 
 **Interfaces:**
@@ -115,10 +115,10 @@
 ### Task 4: Add the direct-motor AMP deployment contract
 
 **Files:**
-- Create: `source/parallel_asset/parallel_asset/deploy/schemas/deploy.schema.json` (the skill's canonical schema, with source/version recorded)
-- Create: `source/parallel_asset/parallel_asset/deploy/amp_motor_flat/deploy.json`
-- Create: `source/parallel_asset/parallel_asset/deploy.py`
-- Modify: `source/parallel_asset/pyproject.toml`
+- Create: `src/parallel_asset/parallel_asset/deploy/schemas/deploy.schema.json` (the skill's canonical schema, with source/version recorded)
+- Create: `src/parallel_asset/parallel_asset/deploy/amp_motor_flat/deploy.json`
+- Create: `src/parallel_asset/parallel_asset/deploy.py`
+- Modify: `src/parallel_asset/pyproject.toml`
 - Create: `tests/test_parallel_asset_deploy.py`
 
 **Interfaces:**
@@ -134,10 +134,10 @@
 ### Task 5: Move training code, keep compatibility, and preserve registration
 
 **Files:**
-- Move: `src/parallel_training/tasks/` to `source/parallel_training/parallel_training/tasks/`
-- Move/adapt: training-only `src/parallel_training` modules to `source/parallel_training/parallel_training/`
-- Create/modify: `source/parallel_training/parallel_training/assets/` compatibility shims
-- Modify: `source/parallel_training/pyproject.toml`
+- Move: `src/parallel_training/tasks/` to `src/parallel_training/parallel_training/tasks/`
+- Move/adapt: training-only `src/parallel_training` modules to `src/parallel_training/parallel_training/`
+- Create/modify: `src/parallel_training/parallel_training/assets/` compatibility shims
+- Modify: `src/parallel_training/pyproject.toml`
 - Modify: `tests/test_registration.py`
 - Modify: `tests/test_parallel_asset_imports.py`
 - Modify: relevant task regression tests under `tests/`
@@ -159,8 +159,8 @@
 - Modify: `scripts/*.py` imports that currently use `parallel_training.assets`
 - Modify: `sim2sim/mujoco_parallel_sim2sim.py`, `sim2sim/pyproject.toml`, `sim2sim/README.md` as needed
 - Modify: `README.md`
-- Create/modify: `source/parallel_asset/parallel_asset/description/ASSET_PROVENANCE.md`
-- Create/move as needed: `source/parallel_asset/parallel_asset/retargeting/`
+- Create/modify: `src/parallel_asset/parallel_asset/description/ASSET_PROVENANCE.md`
+- Create/move as needed: `src/parallel_asset/parallel_asset/retargeting/`
 - Modify: tests referencing old resource locations or import paths
 
 **Interfaces:**
@@ -178,7 +178,7 @@
 ### Task 7: Integrate package-owned launchers and Docker workflow
 
 **Files:**
-- Create/adapt: `source/parallel_training/parallel_training/scripts/` train/play modules from existing repository scripts
+- Create/adapt: `src/parallel_training/parallel_training/scripts/` train/play modules from existing repository scripts
 - Modify: `scripts/train_parallel_newton.py`, `scripts/train_parallel_velocity_ea.py`, and play scripts to delegate to package-owned entry points
 - Modify: existing Docker build/run/entrypoint files if this repository has a Docker workflow
 - Modify: `README.md`

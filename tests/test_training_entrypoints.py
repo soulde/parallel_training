@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_training_entrypoints_resolve_without_starting_isaac_sim() -> None:
-    metadata = tomllib.loads((ROOT / "source/parallel_training/pyproject.toml").read_text())
+    metadata = tomllib.loads((ROOT / "src/parallel_training/pyproject.toml").read_text())
     scripts = metadata["project"]["scripts"]
     expected = {
         "parallel-train": "parallel_training.scripts.train:main",

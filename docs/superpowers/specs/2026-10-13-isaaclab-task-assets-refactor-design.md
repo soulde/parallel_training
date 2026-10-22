@@ -16,13 +16,13 @@ Refactor `parallel_training` into two installable distributions so robot assets 
 
 Create two sibling source distributions:
 
-1. `source/parallel_asset/`
+1. `src/parallel_asset/`
    - Python import package: `parallel_asset`.
    - Distribution: `parallel-asset`.
    - Owns robot descriptions, mesh resources, robot configuration, joint/action contracts, asset profile, deploy contracts, and robot-specific simulator/retarget adapters.
    - Must not import `parallel_training`, Isaac Lab task modules, or task MDP modules.
 
-2. `source/parallel_training/`
+2. `src/parallel_training/`
    - Python import package and distribution: `parallel_training`.
    - Owns AMP and velocity task implementations, MDP terms, environment/runner configurations, and the `isaaclab.tasks` entry point.
    - Depends on `parallel-asset` and resolves model/config resources through the asset package API.

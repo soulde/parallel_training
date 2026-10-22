@@ -79,7 +79,7 @@ override-dependencies = [
 "torchvision" = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }, { index = "pytorch-cu130", marker = "sys_platform == 'win32'" }, { index = "pytorch-cu130", marker = "sys_platform == 'linux' and platform_machine == 'aarch64'" }]
 
 [tool.uv.workspace]
-members = ["source/parallel_asset", "source/parallel_training"]
+members = ["src/parallel_asset", "src/parallel_training"]
 
 [tool.setuptools]
 packages = []

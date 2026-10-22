@@ -32,8 +32,8 @@ if [[ "$1 $2 $3" == '-m pip install' ]]; then
                 shift
             fi
         done
-        [[ "$package" == /workspace/parallel_training/source/parallel_asset || \
-            "$package" == /workspace/parallel_training/source/parallel_training ]] || exit 6
+        [[ "$package" == /workspace/parallel_training/src/parallel_asset || \
+            "$package" == /workspace/parallel_training/src/parallel_training ]] || exit 6
         printf '%s\n' "$package" >> "$PACKAGE_INSTALL_LOG"
         exit 0
     fi
@@ -111,8 +111,8 @@ source_copy="$(<"$TMP_DIR/install-source.log")"
     || fail 'entrypoint injected incompatible Kit USD modules'
 [[ "$log" == *'ARG=train'* && "$log" == *'ARG=--task'* && "$log" == *'ARG=AMP-Test'* ]] \
     || fail 'entrypoint did not forward all Isaac Lab arguments'
-[[ "$(sed -n '1p' "$TMP_DIR/package-install.log")" == /workspace/parallel_training/source/parallel_asset ]] \
+[[ "$(sed -n '1p' "$TMP_DIR/package-install.log")" == /workspace/parallel_training/src/parallel_asset ]] \
     || fail 'asset distribution was not installed first'
-[[ "$(sed -n '2p' "$TMP_DIR/package-install.log")" == /workspace/parallel_training/source/parallel_training ]] \
+[[ "$(sed -n '2p' "$TMP_DIR/package-install.log")" == /workspace/parallel_training/src/parallel_training ]] \
     || fail 'training distribution was not installed after the asset distribution'
 printf 'Docker runtime entrypoint tests passed.\n'
