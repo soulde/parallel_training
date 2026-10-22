@@ -11,6 +11,15 @@ from parallel_asset.joints import MOTOR_CONTROL_JOINT_NAMES
 from parallel_asset.resources import MJCF_PATH
 
 
+def _normalize_env_ids(env_ids, num_envs: int, device: torch.device) -> torch.Tensor:
+    """Accept explicit IDs, all environments, or Isaac Lab's full-reset slice."""
+    if env_ids is None:
+        return torch.arange(num_envs, device=device)
+    if isinstance(env_ids, slice):
+        return torch.arange(num_envs, device=device)[env_ids]
+    return torch.as_tensor(env_ids, device=device, dtype=torch.long)
+
+
 def restore_ball_joint_friction_from_mjcf(env, env_ids, asset_cfg: SceneEntityCfg) -> None:
     """Restore authored ball-joint dry friction lost by the Newton USD importer.
 
@@ -30,10 +39,7 @@ def restore_ball_joint_friction_from_mjcf(env, env_ids, asset_cfg: SceneEntityCf
     joint_ids, names = asset.find_joints(patterns, preserve_order=True, as_proxy=True)
     if len(names) != 3 * len(coefficients):
         raise ValueError("Expected exactly three articulation DOFs per MJCF ball joint")
-    if env_ids is None:
-        env_ids = torch.arange(asset.num_instances, device=asset.device)
-    else:
-        env_ids = torch.as_tensor(env_ids, device=asset.device, dtype=torch.long)
+    env_ids = _normalize_env_ids(env_ids, asset.num_instances, asset.device)
     values = torch.tensor(
         [coefficients[name.rsplit(":", 1)[0]] for name in names], device=asset.device, dtype=torch.float32
     ).expand(len(env_ids), -1).contiguous()
@@ -62,10 +68,7 @@ def randomize_motor_armature(
     nominal = asset._parallel_nominal_motor_armature
     if not bool(torch.isfinite(nominal).all()) or not bool((nominal > 0.0).all()):
         raise ValueError("Active motors require finite positive nominal armature")
-    if env_ids is None:
-        env_ids = torch.arange(asset.num_instances, device=asset.device)
-    else:
-        env_ids = torch.as_tensor(env_ids, device=asset.device, dtype=torch.long)
+    env_ids = _normalize_env_ids(env_ids, asset.num_instances, asset.device)
     values = nominal[env_ids] * torch.empty_like(nominal[env_ids]).uniform_(lower, upper)
     asset.write_joint_armature_to_sim_index(
         armature=values, joint_ids=joint_ids, env_ids=env_ids

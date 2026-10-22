@@ -103,14 +103,20 @@ def amp_observation(
 
 def reset_from_amp_reference(
     env: ManagerBasedRLEnv,
-    env_ids: torch.Tensor,
+    env_ids: torch.Tensor | slice | None,
     asset_cfg: SceneEntityCfg,
     terrain_clearance: float = 0.03,
     xy_range: tuple[float, float] | None = None,
     terrain_height_sensor: str | None = None,
 ) -> None:
     """Consume the fixed RSI state contract; no dataset filtering or closed-chain reconstruction."""
-    if env_ids is None or len(env_ids) == 0:
+    if env_ids is None:
+        env_ids = torch.arange(env.num_envs, dtype=torch.long, device=env.device)
+    elif isinstance(env_ids, slice):
+        env_ids = torch.arange(env.num_envs, dtype=torch.long, device=env.device)[env_ids]
+    else:
+        env_ids = torch.as_tensor(env_ids, dtype=torch.long, device=env.device)
+    if env_ids.numel() == 0:
         return
     sampler = getattr(env, "_amp_rsi_sampler", None)
     if sampler is None:
@@ -123,7 +129,6 @@ def reset_from_amp_reference(
     if layout is None:
         raise RuntimeError("AMP RSI reset requires a registered joint layout")
 
-    env_ids = torch.as_tensor(env_ids, dtype=torch.long, device=env.device)
     reference = sampler(env_ids)
     asset: Articulation = env.scene[asset_cfg.name]
     env_origins = env.scene.env_origins[env_ids]

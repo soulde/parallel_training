@@ -33,7 +33,7 @@ export UV_CONCURRENT_DOWNLOADS="${UV_CONCURRENT_DOWNLOADS:-4}"
 export UV_CONCURRENT_INSTALLS="${UV_CONCURRENT_INSTALLS:-2}"
 
 "$UV_BIN" sync --project "$ISAACLAB_SRC" --python "$PYTHON_BIN" --locked \
-    --extra isaacsim --extra rsl-rl --extra viser
+    --extra isaacsim --extra importers --extra rsl-rl --extra viser
 
 "$UV_BIN" pip install --python "$ISAACLAB_ENV/bin/python" \
     --editable "$ROOT/src/parallel_asset[isaaclab]" \

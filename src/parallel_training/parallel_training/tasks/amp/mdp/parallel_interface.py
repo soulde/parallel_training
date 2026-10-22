@@ -36,6 +36,17 @@ if TYPE_CHECKING:
 
 # Compatibility alias for existing datasets, configs, and the retained baseline action.
 VIRTUAL_JOINT_NAMES = AMP_JOINT_NAMES
+
+
+def _normalize_env_ids(env_ids, num_envs: int, device: torch.device) -> torch.Tensor:
+    """Convert Isaac Lab's full-reset slice or explicit IDs to a device tensor."""
+    if env_ids is None:
+        return torch.arange(num_envs, device=device)
+    if isinstance(env_ids, slice):
+        return torch.arange(num_envs, device=device)[env_ids]
+    return torch.as_tensor(env_ids, dtype=torch.long, device=device)
+
+
 def _write_named_joint_state(asset, names, positions, velocities, env_ids, types, pos_offsets, vel_offsets, order):
     """Write the exported named joint blocks, without re-solving the closed mechanism."""
     import warp as wp
@@ -473,8 +484,7 @@ class RandomizedMotorPositionAction(JointPositionAction):
 
     def reset(self, env_ids=None) -> None:
         super().reset(env_ids)
-        if env_ids is None:
-            env_ids = torch.arange(self.num_envs, device=self.device)
+        env_ids = _normalize_env_ids(env_ids, self.num_envs, self.device)
         count = len(env_ids)
         if hasattr(self, "_physics_reset_serial"):
             self._physics_reset_serial[env_ids] += 1
@@ -574,10 +584,11 @@ class ParallelVirtualJointPDAction(ActionTerm):
         self._asset.set_joint_effort_target_index(target=target, joint_ids=ids)
 
     def reset(self, env_ids=None) -> None:
-        if env_ids is None:
+        if env_ids is None or isinstance(env_ids, slice):
+            env_ids = _normalize_env_ids(env_ids, self.num_envs, self.device)
             self._raw_actions.zero_()
-            env_ids = torch.arange(self.num_envs, device=self.device)
         else:
+            env_ids = _normalize_env_ids(env_ids, self.num_envs, self.device)
             self._raw_actions[env_ids] = 0.0
         count = len(env_ids)
         self._kp[env_ids] = self.cfg.kp * torch.empty(count, 12, device=self.device).uniform_(*self.cfg.kp_scale_range)
