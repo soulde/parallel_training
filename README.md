@@ -83,10 +83,12 @@ isaaclab benchmark runtime --task <TASK_NAME> --num_envs 16 --num_steps 1000
 isaaclab benchmark training --rl_library <RL_LIBRARY> --task <TASK_NAME> --max_iterations 10
 ```
 
-For AMP, point the runner at a target-compatible motion directory before training:
+For AMP, point the runner at a target-compatible local motion directory or ModelScope dataset before training. The
+updated local RSL-RL checkout resolves `modelscope://owner/repo` (or a ModelScope dataset page URL) and caches its
+`.npz` files through `modelscope-hub`:
 
 ```bash
-export PARALLEL_AMP_MOTION_DIR=/absolute/path/to/parallel_motion_npz
+export PARALLEL_AMP_MOTION_DIR=modelscope://owner/repo
 # Optional: keep RSI reset poses separate from expert AMP transitions.
 export PARALLEL_AMP_RSI_MOTION_DIR=/absolute/path/to/rsi_pose_npz
 isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Flat

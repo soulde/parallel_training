@@ -18,8 +18,8 @@ UV_BIN="${UV_BIN:-$(command -v uv || true)}"
 PYTHON_BIN="${ISAACLAB_PYTHON_312:-$("$UV_BIN" python find 3.12)}"
 [[ -x "$PYTHON_BIN" ]] || { echo "Python 3.12 not found: $PYTHON_BIN" >&2; exit 1; }
 [[ -d "$RSL_RL_SRC/.git" ]] || { echo "RSL-RL checkout not found: $RSL_RL_SRC (set RSL_RL_SRC)" >&2; exit 1; }
-[[ "$(git -C "$RSL_RL_SRC" rev-parse HEAD)" == "71bcfc17521a89acf71eaa6ef3be7264ce981a60" ]] || {
-    echo "Expected AMP RSL-RL revision 71bcfc17521a89acf71eaa6ef3be7264ce981a60 at $RSL_RL_SRC" >&2
+[[ "$(git -C "$RSL_RL_SRC" rev-parse HEAD)" == "80cb4ee4edde948445700c80da0a03816c81470" ]] || {
+    echo "Expected AMP RSL-RL revision 80cb4ee4edde948445700c80da0a03816c81470 at $RSL_RL_SRC" >&2
     exit 1
 }
 

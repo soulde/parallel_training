@@ -25,7 +25,7 @@ index-strategy = "unsafe-best-match"
 prerelease = "allow"
 
 [tool.uv.sources]
-"rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "71bcfc17521a89acf71eaa6ef3be7264ce981a60" }
+"rsl-rl-lib" = { git = "https://github.com/soulde/rsl_rl.git", rev = "80cb4ee4edde948445700c80da0a03816c81470" }
 
 [tool.setuptools]
 packages = []
