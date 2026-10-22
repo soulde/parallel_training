@@ -11,12 +11,13 @@ def _metadata(relative_path: str) -> dict:
         return tomllib.load(stream)
 
 
-def test_root_uv_workspace_contains_asset_and_training_distributions() -> None:
+def test_root_uv_project_does_not_bind_an_isaaclab_checkout() -> None:
     root = _metadata("pyproject.toml")
-    members = root["tool"]["uv"]["workspace"]["members"]
+    uv_config = root["tool"]["uv"]
 
-    assert "src/parallel_asset" in members
-    assert "src/parallel_training" in members
+    assert "workspace" not in uv_config
+    assert not any(name.startswith("isaaclab") for name in uv_config.get("sources", {}))
+    assert not any("isaaclab" in str(dependency).lower() for dependency in root["project"].get("dependencies", []))
 
 
 def test_training_distribution_depends_on_asset_distribution() -> None:
