@@ -485,6 +485,7 @@ class ParallelMotorAMPRewardsCfg(ParallelAMPRewardsCfg):
 @configclass
 class ParallelAMPTerminationsCfg:
     time_out = DoneTerm(func=velocity_mdp.time_out, time_out=True)
+    terrain_out_of_bounds: DoneTerm | None = None
     torso_contact = DoneTerm(
         func=velocity_mdp.illegal_contact,
         params={"sensor_cfg": SceneEntityCfg("contact_forces", body_names="pelvis"), "threshold": 1.0},
@@ -558,6 +559,11 @@ class AmpRoughEnvCfg(AmpFlatEnvCfg):
 
     def __post_init__(self):
         super().__post_init__()
+        self.terminations.terrain_out_of_bounds = DoneTerm(
+            func=velocity_mdp.terrain_out_of_bounds,
+            params={"distance_buffer": 3.0},
+            time_out=True,
+        )
         self.scene.terrain.terrain_type = "generator"
         self.scene.terrain.terrain_generator = ROUGH_TERRAINS_CFG.copy().replace(curriculum=True)
         self.scene.terrain.max_init_terrain_level = 5
