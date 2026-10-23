@@ -477,7 +477,7 @@ class ParallelMotorAMPRewardsCfg(ParallelAMPRewardsCfg):
 
     joint_pos_limits = RewTerm(
         func=mdp.joint_pos_limits,
-        weight=-1.0,
+        weight=-10.0,
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=JOINT_LIMIT_PENALTY_NAMES)},
     )
 
