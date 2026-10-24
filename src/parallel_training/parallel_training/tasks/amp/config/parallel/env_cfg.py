@@ -408,7 +408,7 @@ class ParallelAMPRewardsCfg:
     )
     track_ang_vel_rms = RewTerm(func=mdp.tracking_ang_vel_z_rms, weight=-0.1, params={"command_name": "base_velocity"})
     termination = RewTerm(func=velocity_mdp.is_terminated, weight=-300.0)
-    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-1.0e-4)
+    action_rate = RewTerm(func=velocity_mdp.action_rate_l2, weight=-5.0e-4)
     joint_acc = RewTerm(
         func=mdp.ControlStepJointAccL2,
         weight=0.0,
