@@ -1,9 +1,12 @@
 # Parallel Robot Assets
 
-Installable Isaac Lab asset package for the parallel-ankle robot. It owns the URDF and closed-chain MJCF descriptions,
-meshes, canonical joint contracts, the version 2 robot profile, deployment schemas, and robot-specific simulator
-adapters. Load files through `parallel_asset.resources.get_asset_path()` so editable and wheel installations use the
-same package-owned paths.
+Installable asset package for the parallel-ankle robot. It owns the URDF and closed-chain MJCF descriptions, meshes,
+canonical joint contracts, the version 2 robot profile, deployment schemas, and robot-specific simulator adapters.
+The base install contains only Python resource helpers and asset files; it does not install Torch or Isaac Lab. Load
+files through `parallel_asset.resources.get_asset_path()` so editable and wheel installations use the same paths.
+
+Optional extras add heavier APIs: `contracts` for JSON Schema validation, `geometry` for Torch/MuJoCo kinematics, and
+`isaaclab` for Isaac Lab robot configuration.
 
 The serial URDF and closed-chain MJCF are distinct model interfaces. See
 [`description/ASSET_PROVENANCE.md`](parallel_asset/description/ASSET_PROVENANCE.md) for model roles and unresolved

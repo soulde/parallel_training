@@ -45,7 +45,7 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
     amp_replay_buffer_size: int = 1_000_000
     # Task/style coefficients are independent legacy scales; AMP converts them internally.
     task_reward_scale: float = 0.65
-    style_reward_scale: float = float(os.environ.get("PARALLEL_AMP_STYLE_REWARD_SCALE", "0.05"))
+    style_reward_scale: float = float(os.environ.get("PARALLEL_AMP_STYLE_REWARD_SCALE", "0.06"))
 
 
 @configclass

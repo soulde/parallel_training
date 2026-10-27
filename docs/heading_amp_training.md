@@ -1,17 +1,13 @@
-# Heading-frame motor AMP experiment
+# Archived: Heading-frame motor AMP experiment
 
-Launch with Pueue:
+This note records an earlier experiment. Its one-off Pueue launcher has been removed; new host training uses the GA
+environment at `/home/jvwei/env_isaaclab`.
 
-```bash
-pueue add -- ./scripts/pueue_direct_motor_amp_heading_30k.sh smoke
-# After the smoke job succeeds:
-pueue add -- ./scripts/pueue_direct_motor_amp_heading_30k.sh formal
-```
+There is no current heading-specific launcher; the old `pueue_direct_motor_amp_*` entry point was removed.
 
-The launcher explicitly activates `~/env_isaaclab_ea`, uses the pinned RSL-RL
-snapshot, and starts a fresh 4096-environment, 30000-iteration run with seed 42.
-Existing checkpoints are not resumed. Each launch creates a unique run directory.
-Motion files must be available locally under `data/closed_chain_tuned_amp_20261008`.
+The historical launcher activated `~/env_isaaclab_ea`, used the pinned RSL-RL snapshot, and started a fresh
+4096-environment, 30000-iteration run with seed 42. Existing checkpoints were not resumed. Each launch created a
+unique run directory. Motion files were read from `data/closed_chain_tuned_amp_20261008`.
 
 ## Feature boundary
 

@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 __all__ = [
+    "root_below_terrain",
+    "terrain_boundary_reached",
     "joint_pos_target_l2",
     "randomize_motor_armature",
     "restore_ball_joint_friction_from_mjcf",
@@ -52,3 +54,5 @@ from .rewards import (
 )
 
 from .motor_randomization import randomize_motor_armature, restore_ball_joint_friction_from_mjcf
+
+from .terminations import root_below_terrain, terrain_boundary_reached

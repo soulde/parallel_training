@@ -4,7 +4,7 @@
 
 **Goal:** Split robot assets and Isaac Lab tasks into independently installable `parallel-asset` and `parallel_training` distributions while preserving existing task and model behavior.
 
-**Architecture:** A root uv workspace manages `src/parallel_asset` and `src/parallel_training`. The asset distribution owns package resources, robot contracts, the profile and deploy schemas, and model adapters; the training distribution depends on the asset API and alone owns Isaac Lab task registration. Existing `parallel_training.assets` imports remain as thin compatibility shims where callers still use them.
+**Architecture:** A root uv workspace manages `src/parallel_asset` and `src/parallel_training`. The asset distribution owns package resources, robot contracts, the profile and deploy schemas, and model adapters; the training distribution depends on the asset API and alone owns Isaac Lab task registration. Callers import asset APIs directly from `parallel_asset`.
 
 **Tech Stack:** Python 3.12, uv workspace, setuptools editable distributions, Isaac Lab 3.0 EA task entry points, JSON Schema, pytest, MuJoCo XML parsing, `importlib.resources`.
 
@@ -38,7 +38,7 @@
 - `src/parallel_training/setup.py` and `src/parallel_training/config/extension.toml`: Isaac Lab training extension metadata.
 - `src/parallel_asset/parallel_asset/`: asset API, joint contracts, robot configurations, description resources, schemas, profile, deploy files, and robot-specific adapters.
 - `src/parallel_training/pyproject.toml`: setuptools build backend, training distribution metadata, dependency on `parallel-asset`, and sole Isaac Lab task entry point.
-- `src/parallel_training/parallel_training/`: moved task package plus compatibility shims for legacy `parallel_training.assets` imports.
+- `src/parallel_training/parallel_training/`: moved task package; asset APIs are imported directly from `parallel_asset`.
 - `tests/`: package independence, resource loading, schema semantics, deploy consistency, task registration and behavior regression coverage.
 - `scripts/`, `sim2sim/`, `README.md`: update repository consumers to use the new asset API and document installation and contracts.
 - Existing Docker build/run/entrypoint files: install both distributions through the repository's container workflow.
@@ -136,7 +136,7 @@
 **Files:**
 - Move: `src/parallel_training/tasks/` to `src/parallel_training/parallel_training/tasks/`
 - Move/adapt: training-only `src/parallel_training` modules to `src/parallel_training/parallel_training/`
-- Create/modify: `src/parallel_training/parallel_training/assets/` compatibility shims
+- Remove: former `src/parallel_training/parallel_training/assets/` compatibility shims after migrating callers to `parallel_asset`
 - Modify: `src/parallel_training/pyproject.toml`
 - Modify: `tests/test_registration.py`
 - Modify: `tests/test_parallel_asset_imports.py`
@@ -144,7 +144,7 @@
 
 **Interfaces:**
 - Existing `parallel_training.tasks` imports and Gym IDs remain valid.
-- Existing `parallel_training.assets.<module>` imports delegate to `parallel_asset` for migrated public modules.
+- All repository imports use `parallel_asset` for the migrated public modules.
 - Training package imports the asset package; asset package remains independent.
 
 - [x] **Step 1: Add/adjust failing compatibility tests** for existing import paths, installed task entry-point discovery, all current Gym IDs, action/observation dimensions, RSI contract, and AMP reference dimensions.
@@ -156,8 +156,8 @@
 ### Task 6: Migrate repository consumers and document provenance/install workflow
 
 **Files:**
-- Modify: `scripts/*.py` imports that currently use `parallel_training.assets`
-- Modify: `sim2sim/mujoco_parallel_sim2sim.py`, `sim2sim/pyproject.toml`, `sim2sim/README.md` as needed
+- Modify: `scripts/*.py` imports that use the old training-owned asset namespace
+- The former standalone `sim2sim` runner and profile have been retired; deployment simulation is managed by `robot_deploy_real`.
 - Modify: `README.md`
 - Create/modify: `src/parallel_asset/parallel_asset/description/ASSET_PROVENANCE.md`
 - Create/move as needed: `src/parallel_asset/parallel_asset/retargeting/`

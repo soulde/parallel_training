@@ -94,6 +94,19 @@ export PARALLEL_AMP_RSI_MOTION_DIR=/absolute/path/to/rsi_pose_npz
 isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Flat
 ```
 
+`motion_dir` also accepts a ModelScope or Hugging Face repository URL. Set it directly in
+`RslRlAmpAlgorithmCfg`, or use the environment variable override shown above:
+
+```python
+motion_dir = "modelscope://soulde/parallel-ball45-mujoco-limited-ramped-20261019"
+# Or: "huggingface://<owner>/<repo>"
+```
+
+The repository snapshot is cached by the corresponding Hub client and only `.npz` files are downloaded.
+These shorthand forms default to dataset repositories. Full HTTPS URLs are also accepted and can point to
+either model or dataset repositories. Private repositories use the credentials already configured with
+`modelscope login` or `hf auth login`. `rsi_motion_dir` supports the same URL forms.
+
 The task uses the `named-joints-v1` variable-DOF NPZ format with WXYZ quaternions, joint names/types,
 and separate position/velocity offsets. AMP selects the 12 policy joints; RSI selects all 20 robot joints,
 including rocker motors and rod ball joints. Key body points must already exist in the exported body arrays.

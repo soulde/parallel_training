@@ -1,4 +1,4 @@
-"""Run a minimal policy observation/action smoke test in Isaac Lab EA."""
+"""Run a minimal policy observation/action smoke test in Isaac Lab GA."""
 
 # Imports below the AppLauncher are intentional: Isaac Lab modules need the Kit app initialized first.
 # ruff: noqa: E402, I001

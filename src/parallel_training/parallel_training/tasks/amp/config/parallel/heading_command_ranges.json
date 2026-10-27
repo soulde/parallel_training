@@ -4,7 +4,7 @@
   "ranges": {
     "lin_vel_x": [
       -0.6,
-      1.0
+      0.7
     ],
     "lin_vel_y": [
       -0.3,
@@ -80,5 +80,5 @@
       0.732
     ]
   },
-  "range_selection": "User override: vx [-0.6,1.0], vy [-0.3,0.3], yaw [-1.0,1.0] on 2026-10-24"
+  "range_selection": "User override: vx [-0.6,0.7], vy [-0.3,0.3], yaw [-1.0,1.0] on 2026-10-24"
 }

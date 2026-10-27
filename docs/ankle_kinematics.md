@@ -57,9 +57,9 @@ damped pseudoinverse is silently substituted.
 Validation:
 
 ```bash
-/home/jvwei/env_isaaclab_ea/bin/python scripts/validate_ankle_geometry.py
+/home/jvwei/env_isaaclab/bin/python scripts/validate_ankle_geometry.py
 OMNI_KIT_ACCEPT_EULA=YES \
-  /home/jvwei/env_isaaclab_ea/bin/python scripts/smoke_parallel_velocity.py \
+  /home/jvwei/env_isaaclab/bin/python scripts/smoke_parallel_velocity.py \
   --visualizer none --num_envs 1 --steps 3 --device cuda:0 --check_ankle
 ```
 

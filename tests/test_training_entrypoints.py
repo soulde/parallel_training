@@ -15,6 +15,7 @@ def test_training_entrypoints_resolve_without_starting_isaac_sim() -> None:
     expected = {
         "parallel-train": "parallel_training.scripts.train:main",
         "parallel-play": "parallel_training.scripts.play:main",
+        "parallel-play-keyboard": "parallel_training.scripts.play_keyboard:main",
         "parallel-velocity-smoke": "parallel_training.scripts.velocity_smoke:main",
     }
     assert scripts == expected

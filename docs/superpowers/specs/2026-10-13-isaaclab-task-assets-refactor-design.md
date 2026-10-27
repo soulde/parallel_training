@@ -41,7 +41,7 @@ The repository root becomes the development workspace and retains shared formatt
 - Store the copied, versioned profile schema at `parallel_asset/description/schemas/profile.schema.json` and the deployment schema at `parallel_asset/deploy/schemas/deploy.schema.json`.
 - Store task deployment documents at `parallel_asset/deploy/<task>/deploy.json`. They record `step_dt`, effective actuator gains in canonical joint order, action and observation interfaces, and profile-aware references. The training configuration explicitly selects its deployment document.
 - Keep robot-specific retargeting profiles, source scaling/offset data, format adapters, and simulator adapters in the asset distribution. Generic retargeting algorithms and source-dataset parsers remain in their existing tool package. Register asset adapters through package entry points when the consuming tool discovers targets that way.
-- Keep compatibility import shims under `parallel_training.assets` only where existing scripts or user-facing APIs require them. Shims must delegate to `parallel_asset` and must not restore a dependency from asset code to training code.
+- Import asset APIs directly from `parallel_asset`; do not keep a second `parallel_training.assets` import namespace.
 - Keep the existing `isaaclab.tasks` task IDs and their registration behavior. The entry point is declared only by the training distribution.
 - Provide package-owned train/play entry points in the training distribution; repository shell/Python wrappers delegate to them and preserve current CLI defaults.
 
@@ -57,7 +57,7 @@ The repository root becomes the development workspace and retains shared formatt
 
 - Preserve Gym task IDs, action/observation dimensions, AMP reference dimensions, task rewards, termination behavior, RSI behavior, and existing motion dataset paths.
 - Preserve the direct-motor task's 12-motor action order and established actuator settings. Preserve legacy task configurations that remain registered.
-- Update internal imports to use `parallel_asset` contracts. Keep thin compatibility shims for established `parallel_training.assets` imports when needed; remove a shim only with evidence that it is unused and no documented public API depends on it.
+- Update all internal imports to use `parallel_asset` contracts and remove the former `parallel_training.assets` compatibility namespace.
 - Move robot-specific sim2sim or retargeting adapters into the asset distribution only if they are robot-description adapters. Generic tooling may remain a separate package but must consume the asset API instead of reaching into training internals.
 - Do not stage, copy, rename, or rewrite the untracked `data/` motion files.
 

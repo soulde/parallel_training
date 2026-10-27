@@ -203,7 +203,7 @@ def _amp_reset_ground_height(
     if mesh is not None:
         ground_z = raycast_mesh(ray_starts, ray_directions, mesh)[0][:, 2]
     else:
-        # Newton EA raycasters use the live scene BVH rather than mesh caches.
+        # Newton raycasters use the live scene BVH rather than mesh caches.
         import newton
         import warp as wp
         from isaaclab_newton.physics import NewtonManager

@@ -9,7 +9,7 @@ def test_newton_parallel_asset_config_does_not_import_pxr_before_kit() -> None:
         [
             sys.executable,
             "-c",
-            "from parallel_training.assets.parallel import PARALLEL_NEWTON_ROBOT_CFG; import sys; "
+            "from parallel_asset.parallel import PARALLEL_NEWTON_ROBOT_CFG; import sys; "
             "assert PARALLEL_NEWTON_ROBOT_CFG.spawn.func == "
             "'isaaclab.sim.spawners.from_files.from_files:spawn_from_mjcf'; "
             "assert PARALLEL_NEWTON_ROBOT_CFG.spawn.articulation_props is None; "

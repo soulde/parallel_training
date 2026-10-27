@@ -24,7 +24,7 @@ esac
 
 cd "$ROOT"
 source /home/jvwei/env_isaaclab/bin/activate
-export PYTHONPATH="/home/jvwei/rsl_rl"
+export PYTHONPATH="$ROOT/src/parallel_training:$ROOT/src/parallel_asset:/home/jvwei/rsl_rl${PYTHONPATH:+:$PYTHONPATH}"
 export OMNI_KIT_ACCEPT_EULA=YES
 export ACCEPT_EULA=Y
 export PARALLEL_AMP_MOTION_DIR="$ROOT/data/closed_chain_tuned_amp_20261008"
