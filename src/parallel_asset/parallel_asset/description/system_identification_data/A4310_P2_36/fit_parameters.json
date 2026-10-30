@@ -1,0 +1,62 @@
+{
+  "model": "J*omega_dot + B*omega + Tc*tanh(omega/sign_speed) + bias = measured_torque",
+  "parameters": {
+    "equivalent_inertia_kg_m2": 0.018508462967881174,
+    "viscous_friction_Nm_per_rad_s": 0.019966962148674827,
+    "coulomb_friction_Nm": 0.2772407478680263,
+    "torque_bias_Nm": -0.012162684644644529
+  },
+  "approx_95_percent_local_ci": {
+    "equivalent_inertia_kg_m2": [
+      0.018364123633591314,
+      0.018652802302171034
+    ],
+    "viscous_friction_Nm_per_rad_s": [
+      0.01832874451301151,
+      0.021605179784338145
+    ],
+    "coulomb_friction_Nm": [
+      0.2712952488264875,
+      0.2831862469095652
+    ],
+    "torque_bias_Nm": [
+      -0.013828980295691977,
+      -0.01049638899359708
+    ]
+  },
+  "standard_errors_are": "local least-squares covariance approximation; does not include Kt uncertainty",
+  "sign_speed_rad_s": 0.03,
+  "training_velocity_rmse_rad_s": 0.42117163664452467,
+  "training_velocity_r_squared": 0.9844898693018402,
+  "holdout_velocity_rmse_rad_s": 0.25550721752218775,
+  "fit_jacobian_condition_number": 1755.110838627157,
+  "excitation_coverage": {
+    "positive_speed_samples": 1968,
+    "negative_speed_samples": 1817,
+    "speed_min_rad_s": -6.84395604396,
+    "speed_max_rad_s": 15.978021978
+  },
+  "warnings": [],
+  "samples": {
+    "data/encos_ec_a4310_id2_inertia_friction_2nm.csv": {
+      "valid": 2081,
+      "training": 1665,
+      "holdout": 416,
+      "model": "ENCOS EC-A4310-P2-36",
+      "kt_nm_per_a": 1.4
+    },
+    "data/encos_ec_a4310_id2_sweep_2nm_1_100hz_repeat.csv": {
+      "valid": 2081,
+      "training": 1665,
+      "holdout": 416,
+      "model": "ENCOS EC-A4310-P2-36",
+      "kt_nm_per_a": 1.4
+    }
+  },
+  "optimizer": {
+    "success": true,
+    "message": "`ftol` termination condition is satisfied.",
+    "cost": 26.061190172733202,
+    "nfev": 154
+  }
+}

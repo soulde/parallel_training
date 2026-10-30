@@ -70,10 +70,24 @@ def validate_deploy(deploy: Mapping[str, object]) -> None:
         raise ValueError("motor_position action scale/offset differs from the effective task action")
 
     gains = deploy["actuator"]
-    if gains["stiffness"] != [80.0] * 12:
-        raise ValueError("actuator.stiffness must match the effective motor position gains")
-    if gains["damping"] != [2.5] * 12:
-        raise ValueError("actuator.damping must match the effective motor position gains")
+    from .actuator_gains import compute_position_gains
+
+    computed_gains = compute_position_gains()
+    motor_by_joint = [
+        "A10020", "A8112", "A8112", "A10020",
+        "A10020", "A8112", "A8112", "A10020",
+        "A4310", "A4310", "A4310", "A4310",
+    ]
+    expected_stiffness = [computed_gains[motor][0] for motor in motor_by_joint]
+    expected_damping = [computed_gains[motor][1] for motor in motor_by_joint]
+    if any(not math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-12)
+           for actual, expected in zip(gains["stiffness"], expected_stiffness)):
+        raise ValueError("actuator.stiffness must be computed from motor_tuning and identified inertia")
+    if any(not math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-12)
+           for actual, expected in zip(gains["damping"], expected_damping)):
+        raise ValueError("actuator.damping must be computed from motor_tuning and identified inertia")
+    if expected_damping[1] > 5.0:
+        raise ValueError("A8112 damping gain exceeds its 0-5 setting range")
     if len(gains["stiffness"]) != len(profile["joint_order"]) or len(gains["damping"]) != len(profile["joint_order"]):
         raise ValueError("actuator gain vectors must follow the canonical joint order")
 

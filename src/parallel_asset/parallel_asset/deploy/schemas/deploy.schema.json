@@ -48,11 +48,78 @@
           },
           "minItems": 1,
           "description": "关节PD控制器阻尼Kd，按关节顺序排列"
+        },
+        "motor_tuning": {
+          "type": "object",
+          "description": "每种电机位置PD参考自然频率和阻尼比；Kp/Kd由辨识惯量计算",
+          "required": [
+            "A10020",
+            "A8112",
+            "A4310"
+          ],
+          "properties": {
+            "A10020": {
+              "type": "object",
+              "required": [
+                "natural_frequency_hz",
+                "damping_ratio"
+              ],
+              "properties": {
+                "natural_frequency_hz": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "damping_ratio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "A8112": {
+              "type": "object",
+              "required": [
+                "natural_frequency_hz",
+                "damping_ratio"
+              ],
+              "properties": {
+                "natural_frequency_hz": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "damping_ratio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "A4310": {
+              "type": "object",
+              "required": [
+                "natural_frequency_hz",
+                "damping_ratio"
+              ],
+              "properties": {
+                "natural_frequency_hz": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "damping_ratio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
         "stiffness",
-        "damping"
+        "damping",
+        "motor_tuning"
       ]
     },
     "actions": {
