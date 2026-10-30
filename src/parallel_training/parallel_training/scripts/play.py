@@ -10,9 +10,9 @@ from .cli import adapt_runner_args
 
 def main() -> None:
     backend_args, _ = adapt_runner_args(sys.argv[1:], mode="play")
-    from parallel_asset.newton_runtime import register_importer_schemas
+    from parallel_asset.newton_runtime import install_mjcf_ball_limits
 
-    register_importer_schemas()
+    install_mjcf_ball_limits()
     for task_package in entry_points(group="isaaclab.tasks"):
         task_package.load()
     sys.argv = [sys.argv[0], *backend_args]

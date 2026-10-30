@@ -22,7 +22,7 @@ the PhysX solver.
 
 ## Baseline configuration
 
-The project baseline task is `ParallelTraining-Amp-Parallel-Newton-Flat`, using
+The project baseline task is `ParallelTraining-Amp-Parallel-Motor-Flat`, using
 Isaac Lab EA's Newton/MJWarp backend, 5 ms physics steps, solver cap 32, and a
 20 ms policy action period. Training uses the one-frame all-zero RSI dataset at
 `/home/jvwei/datasets/soma_uniform/rsi_zero_pose_20261002`; expert AMP transitions
@@ -55,7 +55,7 @@ are covered by adapter tests and training smoke runs.
 
 ## Implemented zero-RSI task and training validation
 
-The baseline task is `ParallelTraining-Amp-Parallel-Newton-Flat`. Native
+The baseline task is `ParallelTraining-Amp-Parallel-Motor-Flat`. Native
 position-coordinate indexing is implemented in `assets/newton_joint_state.py`;
 the shared virtual interface delegates Newton position reads/writes to it.
 Full zero-ankle RSI resets all four ball quaternions to xyzw identity and rates

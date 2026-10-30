@@ -14,6 +14,6 @@ export PARALLEL_AMP_MOTION_DIR="${PARALLEL_AMP_MOTION_DIR:-$ROOT/data/closed_cha
 # None means RSI uses the same dataset, with its independently configured joints.
 unset PARALLEL_AMP_RSI_MOTION_DIR
 exec python scripts/train_parallel_newton.py \
-    --task ParallelTraining-Amp-Parallel-Newton-Flat --num_envs "$TEST_ENVS" \
+    --task ParallelTraining-Amp-Parallel-Motor-Flat --num_envs "$TEST_ENVS" \
     --max_iterations "$TEST_ITERS" --device cuda:0 \
     --run_name "newton-${TEST_ENVS}x${TEST_ITERS}-$(date -u +%Y%m%dT%H%M%SZ)-$$" "$@"

@@ -4,14 +4,11 @@ import isaaclab.sim as sim_utils
 from isaaclab.actuators import DCMotorCfg
 from isaaclab.assets import ArticulationCfg
 
-from .actuator_gains import compute_joint_gains
-from .joints import AMP_JOINT_NAMES
+from .joints import AMP_JOINT_NAMES, MOTOR_CONTROL_JOINT_NAMES
 from .resources import MJCF_PATH, get_asset_path
 
 ASSET_ROOT = get_asset_path("description")
 PARALLEL_ROBOT_JOINT_NAMES = AMP_JOINT_NAMES
-
-_GROUP_STIFFNESS, _GROUP_DAMPING = compute_joint_gains()
 
 PARALLEL_NEWTON_ROBOT_CFG = ArticulationCfg(
     spawn=sim_utils.MjcfFileCfg(
@@ -67,21 +64,25 @@ PARALLEL_NEWTON_ROBOT_CFG = ArticulationCfg(
     },
 )
 
-# Standard JointPositionAction uses these DCMotor PD gains for direct motor control.
-# Keep the zero-gain asset above unchanged for tasks with custom effort control.
-PARALLEL_MOTOR_POSITION_ROBOT_CFG = PARALLEL_NEWTON_ROBOT_CFG.replace(
-    actuators={
-        "hip_pitch": PARALLEL_NEWTON_ROBOT_CFG.actuators["hip_pitch"].replace(
-            stiffness=_GROUP_STIFFNESS["hip_pitch"], damping=_GROUP_DAMPING["hip_pitch"]
+def motor_position_robot_cfg(
+    stiffness_by_joint: dict[str, float], damping_by_joint: dict[str, float]
+) -> ArticulationCfg:
+    """Build a direct-motor articulation using gains resolved by the task deploy."""
+    groups = {
+        "hip_pitch": ("left_hip_pitch_joint", "right_hip_pitch_joint"),
+        "hip_roll_yaw": (
+            "left_hip_roll_joint", "left_hip_yaw_joint", "right_hip_roll_joint", "right_hip_yaw_joint"
         ),
-        "hip_roll_yaw": PARALLEL_NEWTON_ROBOT_CFG.actuators["hip_roll_yaw"].replace(
-            stiffness=_GROUP_STIFFNESS["hip_roll_yaw"], damping=_GROUP_DAMPING["hip_roll_yaw"]
-        ),
-        "knees": PARALLEL_NEWTON_ROBOT_CFG.actuators["knees"].replace(
-            stiffness=_GROUP_STIFFNESS["hip_pitch"], damping=_GROUP_DAMPING["hip_pitch"]
-        ),
-        "ankle_motors": PARALLEL_NEWTON_ROBOT_CFG.actuators["ankle_motors"].replace(
-            stiffness=_GROUP_STIFFNESS["ankle_motors"], damping=_GROUP_DAMPING["ankle_motors"]
-        ),
+        "knees": ("left_knee_joint", "right_knee_joint"),
+        "ankle_motors": tuple(name for name in MOTOR_CONTROL_JOINT_NAMES if "ankle_rocker" in name),
     }
-)
+    actuators = {}
+    for group, joints in groups.items():
+        kp_values = {float(stiffness_by_joint[joint]) for joint in joints}
+        kd_values = {float(damping_by_joint[joint]) for joint in joints}
+        if len(kp_values) != 1 or len(kd_values) != 1:
+            raise ValueError(f"deploy gains differ within Isaac Lab actuator group {group}")
+        actuators[group] = PARALLEL_NEWTON_ROBOT_CFG.actuators[group].replace(
+            stiffness=kp_values.pop(), damping=kd_values.pop()
+        )
+    return PARALLEL_NEWTON_ROBOT_CFG.replace(actuators=actuators)

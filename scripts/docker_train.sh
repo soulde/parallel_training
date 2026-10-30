@@ -143,7 +143,7 @@ case "$command_name" in
         if [[ "$command_name" == "smoke" ]]; then
             run_name="amp-rsi-docker-smoke-$(date -u +%Y%m%dT%H%M%SZ)-$$"
             exec docker "${docker_args[@]}" train \
-                --task ParallelTraining-Amp-Parallel-Flat \
+                --task ParallelTraining-Amp-Parallel-Motor-Flat \
                 --num_envs 1 \
                 --max_iterations 1 \
                 --device cuda:0 \
@@ -151,7 +151,7 @@ case "$command_name" in
         fi
 
         exec docker "${docker_args[@]}" train \
-            --task ParallelTraining-Amp-Parallel-Flat \
+            --task ParallelTraining-Amp-Parallel-Motor-Flat \
             "${train_args[@]}"
         ;;
     *)

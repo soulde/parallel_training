@@ -74,6 +74,32 @@
       "left_ankle_rod_b_joint",
       "right_ankle_rod_a_joint",
       "right_ankle_rod_b_joint"
+    ],
+    "passive_ankle_coordinates": [
+      "ankle_pitch",
+      "ankle_roll"
+    ],
+    "rsi": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "left_ankle_rocker_a_joint",
+      "left_ankle_rod_a_joint",
+      "left_ankle_rocker_b_joint",
+      "left_ankle_rod_b_joint",
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "right_ankle_rocker_a_joint",
+      "right_ankle_rod_a_joint",
+      "right_ankle_rocker_b_joint",
+      "right_ankle_rod_b_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint"
     ]
   },
   "joints": {
@@ -629,5 +655,11 @@
     "right_toe": "right_ankle_roll_link"
   },
   "tracking_anchor_body": "pelvis",
-  "default_root_height_m": 0.82
+  "default_root_height_m": 0.82,
+  "closed_chain_equalities": [
+    "left_chain_a",
+    "left_chain_b",
+    "right_chain_a",
+    "right_chain_b"
+  ]
 }

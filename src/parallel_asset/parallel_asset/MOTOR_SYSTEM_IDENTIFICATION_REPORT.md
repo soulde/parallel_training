@@ -53,7 +53,7 @@ J 是减速器/模组输出端等效惯量，已经包含整套模组的传动�
 
 ### 位置执行器 Kp/Kd 参考值
 
-`deploy/amp_motor_flat/deploy.json` 是自然频率、阻尼比以及导出 Kp/Kd 向量的唯一来源。自然频率与阻尼比按电机配置，辨识惯量 J 从 `profile.json` 读取，并按以下公式生成 Isaac Lab `DCMotorCfg.stiffness`（N·m/rad）和 `damping`（N·m·s/rad）：
+每个 motor task 通过 `deployment_config` 选择自己的 deploy；deploy 引用所属机器人 asset 唯一的 `profile.json`。共享 `parallel_asset` 包不选择默认 deploy 或 profile；它只提供按调用方传入 deploy/profile 计算增益的解析器及通用零增益机器人配置。deploy 的 `actuator.gain_method` 可设为 `natural_frequency_damping_ratio`，并通过 `motor_by_joint` 将受控关节映射到电机型号。自然频率与阻尼比按电机配置，辨识惯量 J 从该 deploy 引用的 profile 读取，并按以下公式生成 Isaac Lab `DCMotorCfg.stiffness`（N·m/rad）和 `damping`（N·m·s/rad）：
 
 ```text
 ωn = 2π fn
@@ -69,7 +69,7 @@ Kd = 2 ζ J ωn
 | A8112 / hip roll、yaw | 8 Hz | 1.0 | 115.1212 | 4.5805 |
 | A4310 / ankle rocker A/B | 10 Hz | 1.0 | 73.0685 | 2.3258 |
 
-这些是由辨识惯量和所选闭环带宽参数换算的仿真位置控制增益，不是力矩响应中独立辨识出的 Kp/Kd；MJCF 中的物理粘性摩擦 B 仍单独保留。零增益的 `PARALLEL_NEWTON_ROBOT_CFG` 仍用于自定义力矩控制。`deploy.py` 校验导出向量与配置频率、阻尼比及 profile 惯量计算值一致，并限制 A8112 的 Kd 不超过 5。
+这些是由辨识惯量和所选闭环带宽参数换算的仿真位置控制增益，不是力矩响应中独立辨识出的 Kp/Kd；MJCF 中的物理粘性摩擦 B 仍单独保留。deploy 中可选的 `stiffness`/`damping` 数组只作为兼容快照，不是自然频率模式的运行时增益来源；旧 deploy 可使用 `gain_method: explicit` 并直接提供数组。Isaac Lab task 与 `robot_deploy_real` 都按各自选中的 deploy 和 profile 解析增益。deploy 格式规范由专用检查器单独检查，训练及部署直接使用选中的配置。
 ## 5. 关节执行器上限核对
 
 已经按官方峰值扭矩设置 `parallel.py` 的 effort/saturation、`profile.json` 的 effort 上限和 MJCF actuator 力矩范围；速度则按用户指定值设置为低于官方峰值速度的保守上限。

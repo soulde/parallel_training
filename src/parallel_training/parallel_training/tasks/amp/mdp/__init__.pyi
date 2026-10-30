@@ -16,9 +16,6 @@ __all__ = [
     "penalized_contacts",
     "ControlStepJointAccL2",
     "pelvis_to_feet_height_below_minimum",
-    "parallel_virtual_joint_pos",
-    "parallel_virtual_joint_vel",
-    "ParallelVirtualJointPDActionCfg",
     "parallel_amp_joint_pos",
     "parallel_amp_joint_vel",
     "parallel_motor_joint_pos",
@@ -32,14 +29,11 @@ __all__ = [
 from isaaclab.envs.mdp import *  # noqa: F401, F403
 
 from .parallel_interface import (
-    ParallelVirtualJointPDActionCfg,
     RandomizedMotorPositionActionCfg,
     parallel_amp_joint_pos,
     parallel_amp_joint_vel,
     parallel_motor_joint_pos,
     parallel_motor_joint_vel,
-    parallel_virtual_joint_pos,
-    parallel_virtual_joint_vel,
 )
 from .reference_state import amp_observation, reset_from_amp_reference
 from .rewards import (

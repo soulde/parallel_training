@@ -102,6 +102,21 @@
         "natural_frequency_hz": 10.0,
         "damping_ratio": 1.0
       }
+    },
+    "gain_method": "natural_frequency_damping_ratio",
+    "motor_by_joint": {
+      "left_hip_pitch_joint": "A10020",
+      "left_hip_roll_joint": "A8112",
+      "left_hip_yaw_joint": "A8112",
+      "left_knee_joint": "A10020",
+      "right_hip_pitch_joint": "A10020",
+      "right_hip_roll_joint": "A8112",
+      "right_hip_yaw_joint": "A8112",
+      "right_knee_joint": "A10020",
+      "left_ankle_rocker_a_joint": "A4310",
+      "left_ankle_rocker_b_joint": "A4310",
+      "right_ankle_rocker_a_joint": "A4310",
+      "right_ankle_rocker_b_joint": "A4310"
     }
   },
   "actions": {

@@ -7,9 +7,9 @@ import argparse
 import torch
 import warp as wp
 
-from parallel_asset.newton_runtime import register_importer_schemas
+from parallel_asset.newton_runtime import install_mjcf_ball_limits
 
-register_importer_schemas()
+install_mjcf_ball_limits()
 
 from isaaclab.app import launch_simulation  # noqa: E402
 from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
@@ -17,13 +17,8 @@ from isaaclab.sim import SimulationCfg, SimulationContext
 from isaaclab.utils import configclass
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg, NewtonManager
 
+from parallel_asset.joints import MOTOR_JOINT_NAMES
 from parallel_asset.parallel import PARALLEL_NEWTON_ROBOT_CFG
-from parallel_training.tasks.amp.mdp.parallel_interface import (
-    MOTOR_JOINT_NAMES,
-    VIRTUAL_JOINT_NAMES,
-    _joint_tensor,
-    set_articulation_joint_state,
-)
 
 
 def main():
@@ -70,15 +65,6 @@ def main():
                 robot.data._reset_pose()
                 robot.data._reset_velocity()
                 scene.reset()
-                if args.dynamic:
-                    set_articulation_joint_state(
-                        robot, VIRTUAL_JOINT_NAMES,
-                        torch.zeros((4, 12), device=robot.device),
-                        torch.zeros((4, 12), device=robot.device),
-                        torch.arange(4, device=robot.device),
-                    )
-                    if _joint_tensor(robot, VIRTUAL_JOINT_NAMES, "joint_pos").abs().max() > 1e-6:
-                        raise RuntimeError("Named joint reset readback mismatch")
                 print(f"[Newton probe] full reset step={step}", flush=True)
             if args.dynamic:
                 motor_ids = robot.find_joints(list(MOTOR_JOINT_NAMES), preserve_order=True, as_proxy=True)[0].torch

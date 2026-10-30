@@ -1,67 +1,21 @@
-"""Canonical joint names and orders for the parallel-ankle robot."""
+"""Joint names and orders sourced from this robot asset's profile."""
 
-AMP_JOINT_NAMES = (
-    "left_hip_pitch_joint",
-    "left_hip_roll_joint",
-    "left_hip_yaw_joint",
-    "left_knee_joint",
-    "left_ankle_pitch_joint",
-    "left_ankle_roll_joint",
-    "right_hip_pitch_joint",
-    "right_hip_roll_joint",
-    "right_hip_yaw_joint",
-    "right_knee_joint",
-    "right_ankle_pitch_joint",
-    "right_ankle_roll_joint",
-)
+from __future__ import annotations
 
-DIRECT_JOINT_NAMES = (
-    "left_hip_pitch_joint",
-    "left_hip_roll_joint",
-    "left_hip_yaw_joint",
-    "left_knee_joint",
-    "right_hip_pitch_joint",
-    "right_hip_roll_joint",
-    "right_hip_yaw_joint",
-    "right_knee_joint",
-)
+import json
 
-MOTOR_JOINT_NAMES = (
-    "left_ankle_rocker_a_joint",
-    "left_ankle_rocker_b_joint",
-    "right_ankle_rocker_a_joint",
-    "right_ankle_rocker_b_joint",
-)
+from .resources import get_asset_path
 
-MOTOR_CONTROL_JOINT_NAMES = DIRECT_JOINT_NAMES + MOTOR_JOINT_NAMES
+_PROFILE = json.loads(get_asset_path("description/profile.json").read_text())
+_GROUPS = _PROFILE["joint_groups"]
+_ORDERS = _PROFILE["joint_orders"]
 
-PASSIVE_ANKLE_JOINT_NAMES = (
-    "left_ankle_pitch_joint",
-    "left_ankle_roll_joint",
-    "right_ankle_pitch_joint",
-    "right_ankle_roll_joint",
-)
-PASSIVE_ANKLE_COORDINATE_NAMES = ("ankle_pitch", "ankle_roll")
-
-ROD_JOINT_NAMES = tuple(
-    f"{side}_ankle_rod_{chain}_joint" for side in ("left", "right") for chain in "ab"
-)
-
-ROD_EQUALITY_NAMES = tuple(f"{side}_chain_{chain}" for side in ("left", "right") for chain in "ab")
-
-RSI_JOINT_NAMES = tuple(
-    f"{side}_{suffix}_joint"
-    for side in ("left", "right")
-    for suffix in (
-        "hip_pitch",
-        "hip_roll",
-        "hip_yaw",
-        "knee",
-        "ankle_rocker_a",
-        "ankle_rod_a",
-        "ankle_rocker_b",
-        "ankle_rod_b",
-        "ankle_pitch",
-        "ankle_roll",
-    )
-)
+AMP_JOINT_NAMES = tuple(_ORDERS["amp_reference"])
+DIRECT_JOINT_NAMES = tuple(_GROUPS["direct"])
+MOTOR_JOINT_NAMES = tuple(_GROUPS["ankle_motors"])
+MOTOR_CONTROL_JOINT_NAMES = tuple(_ORDERS["motor_control"])
+PASSIVE_ANKLE_JOINT_NAMES = tuple(_ORDERS["passive_ankle"])
+PASSIVE_ANKLE_COORDINATE_NAMES = tuple(_ORDERS["passive_ankle_coordinates"])
+ROD_JOINT_NAMES = tuple(_ORDERS["rod"])
+ROD_EQUALITY_NAMES = tuple(_PROFILE["closed_chain_equalities"])
+RSI_JOINT_NAMES = tuple(_ORDERS["rsi"])

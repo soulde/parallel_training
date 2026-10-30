@@ -10,6 +10,7 @@
     "joint_order",
     "joint_groups",
     "joint_orders",
+    "closed_chain_equalities",
     "joints",
     "root_body",
     "body_order",
@@ -53,6 +54,10 @@
         }
       },
       "additionalProperties": false
+    },
+    "closed_chain_equalities": {
+      "$ref": "#/$defs/nameList",
+      "description": "Ordered MJCF equality names used to close the parallel ankle rods."
     },
     "joints": {
       "type": "object",

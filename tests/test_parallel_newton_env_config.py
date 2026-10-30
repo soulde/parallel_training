@@ -2,9 +2,9 @@
 
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
-from parallel_training.tasks.amp.config.parallel.agents.rsl_rl_ppo_cfg import AmpFlatPPORunnerCfg
+from parallel_training.tasks.amp.config.parallel.agents.rsl_rl_ppo_cfg import AmpMotorBasePPORunnerCfg
 from parallel_training.tasks.amp.config.parallel.env_cfg import (
-    AmpFlatEnvCfg,
+    AmpMotorBaseEnvCfg,
     AmpMotorFlatEnvCfg,
     serializable_uniform_noise,
 )
@@ -14,8 +14,8 @@ def test_motor_task_selects_the_packaged_deployment_contract():
     assert AmpMotorFlatEnvCfg().deployment_config == "deploy/amp_motor_flat/deploy.json"
 
 
-def test_amp_flat_env_uses_newton_baseline_settings():
-    cfg = AmpFlatEnvCfg()
+def test_amp_motor_base_uses_newton_settings():
+    cfg = AmpMotorBaseEnvCfg()
 
     assert isinstance(cfg.sim.physics, NewtonCfg)
     assert isinstance(cfg.sim.physics.solver_cfg, MJWarpSolverCfg)
@@ -50,8 +50,8 @@ def test_amp_flat_env_uses_newton_baseline_settings():
 
 
 def test_variable_dof_amp_and_rsi_contracts_match_configured_bodies():
-    env = AmpFlatEnvCfg()
-    algorithm = AmpFlatPPORunnerCfg().algorithm
+    env = AmpMotorBaseEnvCfg()
+    algorithm = AmpMotorBasePPORunnerCfg().algorithm
     assert algorithm.motion_dataset_format == "variable_dof"
     assert set(algorithm.joint_names) < set(algorithm.rsi_joint_names)
     assert len(algorithm.rsi_joint_names) == 20
@@ -62,4 +62,4 @@ def test_variable_dof_amp_and_rsi_contracts_match_configured_bodies():
     assert algorithm.style_reward_scale == 0.04
     assert algorithm.discriminator_updates == 20
     assert algorithm.amp_replay_buffer_size == 1_000_000
-    assert AmpFlatPPORunnerCfg().clip_actions == 100.0
+    assert AmpMotorBasePPORunnerCfg().clip_actions == 100.0

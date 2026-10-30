@@ -1,20 +1,4 @@
-"""Register the schemas required by the standalone MJCF importer, before USD initialization."""
-
-import sys
-from pathlib import Path
-
-
-def register_importer_schemas():
-    from pxr import Plug
-
-    for pattern in (
-        "isaacsim/extscache/omni.usd.schema.physx-*/plugins/*/resources/plugInfo.json",
-        "mujoco_usd_converter/plugins/plugInfo.json",
-        "newton_usd_schemas/plugInfo.json",
-    ):
-        for plugin in Path(sys.prefix).glob(f"lib/python*/site-packages/{pattern}"):
-            Plug.Registry().RegisterPlugins(str(plugin))
-    install_mjcf_ball_limits()
+"""Apply the Newton compatibility fix required by this robot's limited ball joints."""
 
 
 def install_mjcf_ball_limits():

@@ -10,5 +10,5 @@ Optional extras add heavier APIs: `contracts` for JSON Schema validation, `geome
 
 The serial URDF and closed-chain MJCF are distinct model interfaces. See
 [`description/ASSET_PROVENANCE.md`](parallel_asset/description/ASSET_PROVENANCE.md) for model roles and unresolved
-source/license details. Validate the canonical model contract with `parallel_asset.profile.load_profile()` and the
+source/license details. Load the task-selected robot profile with `parallel_asset.profile.load_profile(path)` and validate the canonical model contract with `parallel_asset.profile.validate_profile()` and the
 motor AMP deployment contract with `parallel_asset.deploy.load_deploy("deploy/amp_motor_flat/deploy.json")`.

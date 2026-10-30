@@ -13,14 +13,14 @@ import parallel_training.tasks  # noqa: F401
 def test_task_registrations():
     """The generated tasks must expose valid environment and agent entry points."""
     expected = {
-        "ParallelTraining-Amp-Parallel-Flat": {
+        "ParallelTraining-Amp-Parallel-Motor-Flat": {
             "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
-            "env_cfg_entry_point": "parallel_training.tasks.amp.config.parallel.env_cfg:AmpFlatEnvCfg",
+            "env_cfg_entry_point": "parallel_training.tasks.amp.config.parallel.env_cfg:AmpMotorFlatEnvCfg",
             "default_agent": "rsl_rl",
         },
-        "ParallelTraining-Amp-Parallel-Rough": {
+        "ParallelTraining-Amp-Parallel-Motor-Rough": {
             "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
-            "env_cfg_entry_point": "parallel_training.tasks.amp.config.parallel.env_cfg:AmpRoughEnvCfg",
+            "env_cfg_entry_point": "parallel_training.tasks.amp.config.parallel.env_cfg:AmpMotorRoughEnvCfg",
             "default_agent": "rsl_rl",
         },
     }

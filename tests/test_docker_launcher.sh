@@ -118,7 +118,7 @@ rsi_arg_line="$(rg -n -F "ARG=$TMP_DIR/rsi data:/rsi_motion:ro" "$DOCKER_LOG" | 
 assert_contains "$(<"$DOCKER_LOG")" "ARG=ACCEPT_EULA=Y"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=OMNI_KIT_ACCEPT_EULA=YES"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=--task"
-assert_contains "$(<"$DOCKER_LOG")" "ARG=ParallelTraining-Amp-Parallel-Flat"
+assert_contains "$(<"$DOCKER_LOG")" "ARG=ParallelTraining-Amp-Parallel-Motor-Flat"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=--max_iterations"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=PARALLEL_AMP_MOTION_DIR=/motion"
 assert_contains "$(<"$DOCKER_LOG")" "ARG=PARALLEL_AMP_RSI_MOTION_DIR=/rsi_motion"

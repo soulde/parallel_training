@@ -49,7 +49,7 @@ class RslRlAmpAlgorithmCfg(RslRlPpoAlgorithmCfg):
 
 
 @configclass
-class AmpFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+class AmpMotorBasePPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 30_000
     save_interval = 500
@@ -80,17 +80,12 @@ class AmpFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
 
 
 @configclass
-class AmpMotorFlatPPORunnerCfg(AmpFlatPPORunnerCfg):
+class AmpMotorFlatPPORunnerCfg(AmpMotorBasePPORunnerCfg):
     experiment_name = "parallel_amp_motor_flat"
     clip_actions = 100.0
 
 
 @configclass
-class AmpRoughPPORunnerCfg(AmpFlatPPORunnerCfg):
-    experiment_name = "parallel_amp_rough"
-
-
-@configclass
-class AmpMotorRoughPPORunnerCfg(AmpRoughPPORunnerCfg):
+class AmpMotorRoughPPORunnerCfg(AmpMotorBasePPORunnerCfg):
     experiment_name = "parallel_amp_motor_rough"
     clip_actions = 100.0

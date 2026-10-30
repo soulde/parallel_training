@@ -31,6 +31,22 @@
       "type": "object",
       "description": "执行器配置",
       "properties": {
+        "gain_method": {
+          "type": "string",
+          "enum": [
+            "explicit",
+            "natural_frequency_damping_ratio"
+          ],
+          "description": "关节PD增益来源"
+        },
+        "motor_by_joint": {
+          "type": "object",
+          "description": "每个受控关节使用的电机型号",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "stiffness": {
           "type": "array",
           "items": {
@@ -51,75 +67,63 @@
         },
         "motor_tuning": {
           "type": "object",
-          "description": "每种电机位置PD参考自然频率和阻尼比；Kp/Kd由辨识惯量计算",
-          "required": [
-            "A10020",
-            "A8112",
-            "A4310"
-          ],
-          "properties": {
-            "A10020": {
-              "type": "object",
-              "required": [
-                "natural_frequency_hz",
-                "damping_ratio"
-              ],
-              "properties": {
-                "natural_frequency_hz": {
-                  "type": "number",
-                  "exclusiveMinimum": 0
-                },
-                "damping_ratio": {
-                  "type": "number",
-                  "exclusiveMinimum": 0
-                }
+          "description": "Per-motor natural frequency and damping ratio.",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "natural_frequency_hz",
+              "damping_ratio"
+            ],
+            "properties": {
+              "natural_frequency_hz": {
+                "type": "number",
+                "exclusiveMinimum": 0
               },
-              "additionalProperties": false
+              "damping_ratio": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
             },
-            "A8112": {
-              "type": "object",
-              "required": [
-                "natural_frequency_hz",
-                "damping_ratio"
-              ],
-              "properties": {
-                "natural_frequency_hz": {
-                  "type": "number",
-                  "exclusiveMinimum": 0
-                },
-                "damping_ratio": {
-                  "type": "number",
-                  "exclusiveMinimum": 0
-                }
-              },
-              "additionalProperties": false
-            },
-            "A4310": {
-              "type": "object",
-              "required": [
-                "natural_frequency_hz",
-                "damping_ratio"
-              ],
-              "properties": {
-                "natural_frequency_hz": {
-                  "type": "number",
-                  "exclusiveMinimum": 0
-                },
-                "damping_ratio": {
-                  "type": "number",
-                  "exclusiveMinimum": 0
-                }
-              },
-              "additionalProperties": false
-            }
-          },
-          "additionalProperties": false
+            "additionalProperties": false
+          }
         }
       },
-      "required": [
-        "stiffness",
-        "damping",
-        "motor_tuning"
+      "oneOf": [
+        {
+          "properties": {
+            "gain_method": {
+              "const": "explicit"
+            }
+          },
+          "required": [
+            "stiffness",
+            "damping"
+          ]
+        },
+        {
+          "properties": {
+            "gain_method": {
+              "const": "natural_frequency_damping_ratio"
+            }
+          },
+          "required": [
+            "gain_method",
+            "motor_by_joint",
+            "motor_tuning"
+          ]
+        },
+        {
+          "not": {
+            "required": [
+              "gain_method"
+            ]
+          },
+          "required": [
+            "stiffness",
+            "damping"
+          ]
+        }
       ]
     },
     "actions": {

@@ -3,7 +3,7 @@ import torch
 from parallel_training.rl_test_model import build_test_actor
 
 
-def test_test_actor_maps_policy_observation_to_virtual_joint_action():
+def test_test_actor_maps_policy_observation_to_motor_action():
     actor = build_test_actor(obs_dim=45, action_dim=12)
 
     actions = actor(torch.zeros(2, 45))

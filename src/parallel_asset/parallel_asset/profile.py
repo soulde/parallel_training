@@ -19,15 +19,12 @@ from .joints import (
 )
 from .resources import MJCF_PATH, get_asset_path
 
-PROFILE_PATH = get_asset_path("description/profile.json")
 PROFILE_SCHEMA_PATH = get_asset_path("description/schemas/profile.schema.json")
 
 
-def load_profile() -> dict[str, Any]:
-    """Load the packaged profile and validate it against the model resources."""
-    profile = json.loads(PROFILE_PATH.read_text())
-    validate_profile(profile)
-    return profile
+def load_profile(relative_path: str) -> dict[str, Any]:
+    """Load a task-selected packaged robot profile without contract checks."""
+    return json.loads(get_asset_path(relative_path).read_text())
 
 
 def validate_profile(profile: Mapping[str, object]) -> None:

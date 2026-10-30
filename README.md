@@ -4,12 +4,8 @@ Development workspace for the installable `parallel-asset` and `parallel_trainin
 
 The registered tasks are:
 
-- `ParallelTraining-Amp-Parallel-Flat`
-- `ParallelTraining-Amp-Parallel-Newton-Flat`
-- `ParallelTraining-Amp-Parallel-Rough`
 - `ParallelTraining-Amp-Parallel-Motor-Flat`
 - `ParallelTraining-Amp-Parallel-Motor-Rough`
-- `ParallelTraining-Velocity-Parallel`
 
 Both AMP task variants use the packaged closed-chain MJCF so Newton/MJWarp imports the four ankle loop
 constraints. The serial AMP task retains its 12-joint passive-ankle contract; the direct-motor AMP task
@@ -91,7 +87,7 @@ updated local RSL-RL checkout resolves `modelscope://owner/repo` (or a ModelScop
 export PARALLEL_AMP_MOTION_DIR=modelscope://owner/repo
 # Optional: keep RSI reset poses separate from expert AMP transitions.
 export PARALLEL_AMP_RSI_MOTION_DIR=/absolute/path/to/rsi_pose_npz
-isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Flat
+isaaclab train --rl_library rsl_rl --task ParallelTraining-Amp-Parallel-Motor-Flat
 ```
 
 `motion_dir` also accepts a ModelScope or Hugging Face repository URL. Set it directly in

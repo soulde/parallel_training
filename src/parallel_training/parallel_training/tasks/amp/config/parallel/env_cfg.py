@@ -29,7 +29,10 @@ from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
 import isaaclab_tasks.core.velocity.mdp as velocity_mdp
 
-from parallel_asset.parallel import PARALLEL_MOTOR_POSITION_ROBOT_CFG, PARALLEL_NEWTON_ROBOT_CFG
+from parallel_asset.actuator_gains import resolve_joint_gains
+from parallel_asset.deploy import load_deploy
+from parallel_asset.parallel import PARALLEL_NEWTON_ROBOT_CFG, motor_position_robot_cfg
+from parallel_asset.profile import load_profile
 
 from ... import mdp
 from ...mdp.link_velocity_command import LinkVelocityCommand
@@ -84,7 +87,7 @@ MOTOR_JOINT_VELOCITY_NOISE = torch.full(
 
 
 @configclass
-class ParallelAMPSceneCfg(InteractiveSceneCfg):
+class _ParallelAMPSceneBaseCfg(InteractiveSceneCfg):
     terrain = TerrainImporterCfg(
         prim_path="/World/ground",
         terrain_type="plane",
@@ -107,13 +110,8 @@ class ParallelAMPSceneCfg(InteractiveSceneCfg):
 
 
 @configclass
-class ParallelMotorAMPSceneCfg(ParallelAMPSceneCfg):
-    robot: ArticulationCfg = PARALLEL_MOTOR_POSITION_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
-
-
-@configclass
-class ParallelAMPActionsCfg:
-    virtual_joint_pd = mdp.ParallelVirtualJointPDActionCfg(asset_name="robot")
+class ParallelMotorAMPSceneCfg(_ParallelAMPSceneBaseCfg):
+    robot: ArticulationCfg = PARALLEL_NEWTON_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
 
 
 @configclass
@@ -124,9 +122,6 @@ class ParallelMotorAMPActionsCfg:
         scale=0.5,
         preserve_order=True,
         use_default_offset=True,
-        stiffness=80.0,
-        ankle_stiffness=80.0,
-        damping=2.5,
     )
 
 
@@ -494,10 +489,12 @@ class ParallelAMPTerminationsCfg:
 
 
 @configclass
-class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
-    scene: ParallelAMPSceneCfg = ParallelAMPSceneCfg(num_envs=4096, env_spacing=2.5)
+class AmpMotorBaseEnvCfg(ManagerBasedRLEnvCfg):
+    """Shared direct-motor AMP environment configuration."""
+
+    scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
     observations: ParallelAMPObservationsCfg = ParallelAMPObservationsCfg()
-    actions: ParallelAMPActionsCfg = ParallelAMPActionsCfg()
+    actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
     commands: ParallelAMPCommandsCfg = ParallelAMPCommandsCfg()
     events: ParallelAMPEventsCfg = ParallelAMPEventsCfg()
     rewards: ParallelAMPRewardsCfg = ParallelAMPRewardsCfg()
@@ -532,8 +529,21 @@ class AmpFlatEnvCfg(ManagerBasedRLEnvCfg):
             noise.func = serializable_uniform_noise
 
 
+def _apply_motor_deploy_gains(cfg):
+    deploy = load_deploy(cfg.deployment_config)
+    profile = load_profile(deploy["profile"])
+    stiffness, damping = resolve_joint_gains(deploy, profile)
+    cfg.scene.robot = motor_position_robot_cfg(stiffness, damping).replace(prim_path="{ENV_REGEX_NS}/Robot")
+    action_cfg = cfg.actions.motor_position
+    action_order = tuple(action_cfg.joint_names)
+    if action_order != tuple(deploy["joint_order"]):
+        raise ValueError("motor action joint order must match the task-selected deploy")
+    action_cfg.per_joint_stiffness = tuple(stiffness[joint] for joint in action_order)
+    action_cfg.per_joint_damping = tuple(damping[joint] for joint in action_order)
+
+
 @configclass
-class AmpMotorFlatEnvCfg(AmpFlatEnvCfg):
+class AmpMotorFlatEnvCfg(AmpMotorBaseEnvCfg):
     """Flat AMP task with policy observations/actions in motor coordinates."""
 
     deployment_config: str = "deploy/amp_motor_flat/deploy.json"
@@ -544,6 +554,10 @@ class AmpMotorFlatEnvCfg(AmpFlatEnvCfg):
     commands: ParallelMotorAMPCommandsCfg = ParallelMotorAMPCommandsCfg()
     rewards: ParallelMotorAMPRewardsCfg = ParallelMotorAMPRewardsCfg()
 
+    def __post_init__(self):
+        super().__post_init__()
+        _apply_motor_deploy_gains(self)
+
 
 @configclass
 class ParallelAMPRoughCurriculumCfg:
@@ -551,8 +565,8 @@ class ParallelAMPRoughCurriculumCfg:
 
 
 @configclass
-class AmpRoughEnvCfg(AmpFlatEnvCfg):
-    """Rough-terrain AMP configuration using Isaac Lab's standard terrain generator."""
+class AmpMotorRoughBaseEnvCfg(AmpMotorBaseEnvCfg):
+    """Shared rough-terrain configuration for direct-motor AMP."""
 
     curriculum: ParallelAMPRoughCurriculumCfg = ParallelAMPRoughCurriculumCfg()
     observations: ParallelAMPRoughObservationsCfg = ParallelAMPRoughObservationsCfg()
@@ -590,9 +604,10 @@ class AmpRoughEnvCfg(AmpFlatEnvCfg):
 
 
 @configclass
-class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
+class AmpMotorRoughEnvCfg(AmpMotorRoughBaseEnvCfg):
     """Rough-terrain AMP with direct motor actions and motor observations."""
 
+    deployment_config: str = "deploy/amp_motor_flat/deploy.json"
     scene: ParallelMotorAMPSceneCfg = ParallelMotorAMPSceneCfg(num_envs=4096, env_spacing=2.5)
     observations: ParallelMotorAMPRoughObservationsCfg = ParallelMotorAMPRoughObservationsCfg()
     actions: ParallelMotorAMPActionsCfg = ParallelMotorAMPActionsCfg()
@@ -602,6 +617,7 @@ class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
 
     def __post_init__(self):
         super().__post_init__()
+        _apply_motor_deploy_gains(self)
         # Use one 5 ms physics step as requested; policy period remains 20 ms.
         self.sim.physics.num_substeps = 1
         # Deterministic columns give exactly half flat / half uneven patches.
@@ -626,8 +642,3 @@ class AmpMotorRoughEnvCfg(AmpRoughEnvCfg):
         self.scene.terrain.max_init_terrain_level = 4
 
 
-@configclass
-class VelocityEnvCfg(AmpFlatEnvCfg):
-    """Velocity-control version used for the initial policy interface smoke test."""
-
-    pass
