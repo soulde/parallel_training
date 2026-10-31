@@ -50,10 +50,12 @@ JOINT_LIMIT_PENALTY_NAMES = MOTOR_CONTROL_JOINT_NAMES + tuple(
 AMP_COORDINATE_FRAME = os.environ.get("PARALLEL_AMP_COORDINATE_FRAME", "world")
 if AMP_COORDINATE_FRAME not in ("world", "heading", "body"):
     raise ValueError(f"Unsupported AMP coordinate frame: {AMP_COORDINATE_FRAME}")
-if AMP_COORDINATE_FRAME in ("heading", "body"):
-    HEADING_COMMAND_RANGES = json.loads(Path(__file__).with_name("heading_command_ranges.json").read_text())["ranges"]
+if AMP_COORDINATE_FRAME == "body":
+    COMMAND_RANGES = json.loads(Path(__file__).with_name("body_command_ranges.json").read_text())["ranges"]
+elif AMP_COORDINATE_FRAME == "heading":
+    COMMAND_RANGES = json.loads(Path(__file__).with_name("heading_command_ranges.json").read_text())["ranges"]
 else:
-    HEADING_COMMAND_RANGES = {"lin_vel_x": (-0.5, 1.0), "lin_vel_y": (-0.5, 0.5), "ang_vel_z": (-1.0, 1.0)}
+    COMMAND_RANGES = {"lin_vel_x": (-0.5, 1.0), "lin_vel_y": (-0.5, 0.5), "ang_vel_z": (-1.0, 1.0)}
 
 # Policy-only uniform noise half-widths, before observation scaling.
 # Approximate estimation error; these are not measured Newton solver residuals.
@@ -97,6 +99,7 @@ class _ParallelAMPSceneBaseCfg(InteractiveSceneCfg):
             restitution_combine_mode="multiply",
             static_friction=1.0,
             dynamic_friction=1.0,
+            restitution=1.0,
         ),
     )
     robot: ArticulationCfg = PARALLEL_NEWTON_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
@@ -263,7 +266,7 @@ class ParallelMotorAMPCommandsCfg(ParallelAMPCommandsCfg):
         heading_command=False,
         debug_vis=True,
         ranges=velocity_mdp.UniformVelocityCommandCfg.Ranges(
-            **HEADING_COMMAND_RANGES, heading=(0.0, 0.0)
+            **COMMAND_RANGES, heading=(0.0, 0.0)
         ),
     )
 
@@ -287,7 +290,7 @@ class ParallelAMPEventsCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
-            "mass_distribution_params": (0.9, 1.1),
+            "mass_distribution_params": (0.8, 1.2),
             "operation": "scale",
             "distribution": "uniform",
         },
@@ -297,7 +300,7 @@ class ParallelAMPEventsCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="(?!pelvis).*"),
-            "mass_distribution_params": (0.9, 1.1),
+            "mass_distribution_params": (0.8, 1.2),
             "operation": "scale",
             "distribution": "uniform",
         },
@@ -307,7 +310,7 @@ class ParallelAMPEventsCfg:
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
-            "com_range": {"x": (-0.025, 0.025), "y": (-0.05, 0.05), "z": (-0.05, 0.05)},
+            "com_range": {"x": (-0.05, 0.05), "y": (-0.05, 0.05), "z": (-0.05, 0.05)},
         },
     )
     reset_from_reference = EventTerm(
@@ -337,6 +340,12 @@ class ParallelAMPEventsCfg:
 class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
     """Direct motor randomization with legacy pushes/mass and wider friction."""
 
+    randomize_ball_armature = EventTerm(
+        func=mdp.randomize_ball_armature,
+        mode="startup",
+        params={"asset_cfg": SceneEntityCfg("robot"), "scale_range": (0.8, 1.2)},
+    )
+
     restore_ball_joint_friction = EventTerm(
         func=mdp.restore_ball_joint_friction_from_mjcf,
         mode="startup",
@@ -347,7 +356,7 @@ class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", joint_names=MOTOR_CONTROL_JOINT_NAMES),
-            "scale_range": (0.9, 1.1),
+            "scale_range": (0.8, 1.2),
         },
     )
     randomize_contact_material = EventTerm(
@@ -367,7 +376,7 @@ class ParallelMotorAMPEventsCfg(ParallelAMPEventsCfg):
         mode="startup",
         params={
             "asset_cfg": SceneEntityCfg("robot", body_names="pelvis"),
-            "mass_distribution_params": (0.9, 1.1),
+            "mass_distribution_params": (0.8, 1.2),
             "operation": "scale",
             "distribution": "uniform",
         },
@@ -464,8 +473,8 @@ class ParallelMotorAMPRewardsCfg(ParallelAMPRewardsCfg):
             # Equal relative errors at the maximum X/Y commands cost equally.
             "axis_error_scale": (
                 1.0,
-                max(abs(v) for v in HEADING_COMMAND_RANGES["lin_vel_x"])
-                / max(abs(v) for v in HEADING_COMMAND_RANGES["lin_vel_y"]),
+                max(abs(v) for v in COMMAND_RANGES["lin_vel_x"])
+                / max(abs(v) for v in COMMAND_RANGES["lin_vel_y"]),
             ),
         },
     )
@@ -480,7 +489,11 @@ class ParallelMotorAMPRewardsCfg(ParallelAMPRewardsCfg):
 @configclass
 class ParallelAMPTerminationsCfg:
     time_out = DoneTerm(func=velocity_mdp.time_out, time_out=True)
-    terrain_out_of_bounds: DoneTerm | None = None
+    terrain_out_of_bounds = DoneTerm(
+        func=velocity_mdp.terrain_out_of_bounds,
+        params={"asset_cfg": SceneEntityCfg("robot"), "distance_buffer": 3.0},
+        time_out=True,
+    )
     torso_contact = DoneTerm(
         func=velocity_mdp.illegal_contact,
         params={"sensor_cfg": SceneEntityCfg("contact_forces", body_names="pelvis"), "threshold": 1.0},
@@ -512,6 +525,8 @@ class AmpMotorBaseEnvCfg(ManagerBasedRLEnvCfg):
         self.episode_length_s = 40.0
         self.sim.render_interval = self.decimation
         self.compute_final_obs = True
+        self.sim.physics_material = self.scene.terrain.physics_material
+        self.events.reset_from_reference.params["xy_range"] = (-1.0, 1.0)
         # Show commanded (green) and measured (blue) planar velocity in train/play.
         self.commands.base_velocity.debug_vis = True
         self.scene.contact_forces.history_length = 1
@@ -573,22 +588,9 @@ class AmpMotorRoughBaseEnvCfg(AmpMotorBaseEnvCfg):
 
     def __post_init__(self):
         super().__post_init__()
-        self.terminations.terrain_out_of_bounds = DoneTerm(
-            func=velocity_mdp.terrain_out_of_bounds,
-            params={"distance_buffer": 3.0},
-            time_out=True,
-        )
         self.scene.terrain.terrain_type = "generator"
         self.scene.terrain.terrain_generator = ROUGH_TERRAINS_CFG.copy().replace(curriculum=True)
         self.scene.terrain.max_init_terrain_level = 5
-        self.scene.terrain.physics_material = sim_utils.RigidBodyMaterialCfg(
-            friction_combine_mode="multiply",
-            restitution_combine_mode="multiply",
-            static_friction=1.0,
-            dynamic_friction=1.0,
-            restitution=1.0,
-        )
-        self.sim.physics_material = self.scene.terrain.physics_material
         self.scene.height_scanner = RayCasterCfg(
             prim_path="{ENV_REGEX_NS}/Robot/Geometry/pelvis",
             offset=RayCasterCfg.OffsetCfg(pos=(0.0, 0.0, 20.0)),
@@ -599,7 +601,6 @@ class AmpMotorRoughBaseEnvCfg(AmpMotorBaseEnvCfg):
             global_world_only=True,
         )
         self.scene.height_scanner.update_period = self.decimation * self.sim.dt
-        self.events.reset_from_reference.params["xy_range"] = (-1.0, 1.0)
         self.events.reset_from_reference.params["terrain_height_sensor"] = "height_scanner"
 
 

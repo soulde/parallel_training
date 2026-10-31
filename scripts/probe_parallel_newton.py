@@ -7,9 +7,9 @@ import argparse
 import torch
 import warp as wp
 
-from parallel_asset.newton_runtime import install_mjcf_ball_limits
+from parallel_asset.newton_runtime import initialize_newton_runtime
 
-install_mjcf_ball_limits()
+initialize_newton_runtime()
 
 from isaaclab.app import launch_simulation  # noqa: E402
 from isaaclab.scene import InteractiveScene, InteractiveSceneCfg

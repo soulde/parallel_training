@@ -75,9 +75,9 @@ def _install_nan_diagnostics() -> None:
 
 def main() -> None:
     backend_args, pause_rendering = adapt_runner_args(sys.argv[1:], mode="train")
-    from parallel_asset.newton_runtime import install_mjcf_ball_limits
+    from parallel_asset.newton_runtime import initialize_newton_runtime
 
-    install_mjcf_ball_limits()
+    initialize_newton_runtime()
     if pause_rendering:
         from .visualization import start_viser_rendering_paused
 

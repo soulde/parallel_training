@@ -48,18 +48,40 @@ def install_physics_recorder(action):
 
     def snapshot():
         state = NewtonManager.get_state_0()
-        return {
+        values = {
             "q": wp.to_torch(state.joint_q).detach().clone(),
             "qd": wp.to_torch(state.joint_qd).detach().clone(),
             "target": (action.processed_actions + action._motor_zero_offsets).detach().clone(),
             "reset_serial": action._physics_reset_serial.clone(),
             "reset_age": tick - action._physics_reset_tick,
         }
+        solver_data = NewtonManager._solver.mjw_data
+        for name in ("qpos", "qvel", "ctrl", "qacc_warmstart", "qfrc_applied", "xfrc_applied"):
+            values["mj_" + name] = wp.to_torch(getattr(solver_data, name)).detach().clone()
+        return values
 
     def step_with_recording(*args, **kwargs):
         nonlocal tick, speed_snapshot_saved
+        if tick == 0:
+            import mujoco
+            mujoco.mj_saveModel(NewtonManager._solver.mj_model, str(Path(env.cfg.log_dir) / "physics_template.mjb"), None)
+            fields = {"joint_labels": np.asarray(model.joint_label)}
+            for name in ("joint_q_start", "joint_qd_start", "joint_armature", "joint_effort_limit", "joint_friction", "joint_damping", "joint_limit_lower", "joint_limit_upper", "body_mass", "body_inertia"):
+                fields["native_" + name] = getattr(model, name).numpy()
+            solver = NewtonManager._solver
+            for name in ("jnt_type", "jnt_limited", "jnt_range", "jnt_actfrclimited", "jnt_actfrcrange", "actuator_forcelimited", "actuator_forcerange", "dof_armature", "dof_damping", "dof_frictionloss", "eq_type", "eq_data", "eq_solref", "eq_solimp"):
+                value = getattr(solver.mjw_model, name, None)
+                if value is not None:
+                    fields["solver_" + name] = value.numpy() if hasattr(value, "numpy") else np.asarray(value)
+            np.savez_compressed(Path(env.cfg.log_dir) / "physics_initial_parameters.npz", **fields)
         before = snapshot()
         result = original_step(*args, **kwargs)
+        if tick == 0:
+            for key in tuple(fields):
+                if key.startswith("solver_"):
+                    value = getattr(NewtonManager._solver.mjw_model, key.removeprefix("solver_"))
+                    fields[key] = value.numpy() if hasattr(value, "numpy") else np.asarray(value)
+            np.savez_compressed(Path(env.cfg.log_dir) / "physics_parameters_after_step.npz", **fields)
         tick += 1
         action._physics_tick = tick
         after = snapshot()
@@ -76,6 +98,31 @@ def install_physics_recorder(action):
             fields = {"nonfinite": nonfinite, "env_ids": env_ids, "tick": tick, "joint_labels": np.asarray(model.joint_label),
                       "q_starts": model.joint_q_start.numpy(), "qd_starts": starts,
                       "joint_X_c": model.joint_X_c.numpy(), "joint_X_p": model.joint_X_p.numpy()}
+            mjw_model = NewtonManager._solver.mjw_model
+            for name, value in vars(mjw_model).items():
+                if isinstance(value, wp.array) and value.ndim > 0 and value.shape[0] in (1, env.num_envs):
+                    array = value.numpy()
+                    fields["gpu_model_" + name] = array[env_ids] if array.shape[0] == env.num_envs else np.repeat(array, len(env_ids), axis=0)
+            for name in ("body_mass", "body_inertia", "body_ipos", "body_iquat", "dof_armature", "dof_damping", "dof_frictionloss", "jnt_range", "jnt_solref", "jnt_solimp", "jnt_margin", "jnt_stiffness", "jnt_actfrcrange", "actuator_gainprm", "actuator_biasprm", "actuator_forcerange", "geom_friction", "geom_solref", "geom_solimp", "eq_data", "eq_solref", "eq_solimp"):
+                value = getattr(mjw_model, name, None)
+                if value is not None and hasattr(value, "numpy"):
+                    array = value.numpy()
+                    fields["mj_model_" + name] = array[env_ids] if array.shape[0] == env.num_envs else np.repeat(array[:1], len(env_ids), axis=0)
+            solver_data = NewtonManager._solver.mjw_data
+            for name in ("ncon", "nefc", "efc_pos", "efc_force", "efc_type", "qfrc_constraint"):
+                value = getattr(solver_data, name, None)
+                if value is not None and hasattr(value, "numpy"):
+                    fields["solver_" + name] = value.numpy()
+            contact = getattr(solver_data, "contact", None)
+            constraint = getattr(solver_data, "efc", None)
+            for name in ("pos", "force", "type", "id", "vel", "aref"):
+                value = getattr(constraint, name, None)
+                if value is not None and hasattr(value, "numpy"):
+                    fields["constraint_" + name] = value.numpy()
+            for name in ("dist", "geom", "worldid", "efc_address"):
+                value = getattr(contact, name, None)
+                if value is not None and hasattr(value, "numpy"):
+                    fields["contact_" + name] = value.numpy()
             for prefix, values in [(f"history{i}", v) for i, v in enumerate(history)] + [("before", before), ("after", after)]:
                 fields.update({f"{prefix}_{k}": v.cpu().numpy() for k, v in values.items()})
             for name, value in getattr(env, "_physics_rsi_reference", {}).items():

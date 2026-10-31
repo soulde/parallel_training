@@ -58,7 +58,7 @@
                 <inertial pos="-0.0105791393 -0.0058170852 -0.0004693862" mass="0.01808" fullinertia="1.8287020099248e-06 7.3686920019315e-06 6.0574339891637e-06 -5.9094199427123e-07 -1.8544912936097e-07 -2.4989979879309e-08" />
                 <geom name="left_ankle_rocker_a_link_mesh" type="mesh" mesh="left_ankle_rocker_a_link" pos="-0.4766686697 -0.0372645539 0.2065496799" group="1" quat="0.707106806878553 0.707106755494541 -3.53022349245175e-09 1.54167805373605e-08" />
                 <body name="left_ankle_rod_a_link" pos="-0.0399866768 -0.0100531428 -0.0017000003" quat="1 0 0 0">
-                  <joint name="left_ankle_rod_a_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0" />
+                  <joint name="left_ankle_rod_a_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0.0001" />
                   <inertial pos="0.0000212111 -0.003840567 -0.0891500013" mass="0.014889" fullinertia="5.5748463001871e-05 5.5803021002966e-05 1.0183199946953e-07 -7.2496875521473e-11 -1.0051503044226e-08 -1.7405991869971e-11" />
                   <site name="left_chain_a_a_site" type="sphere" pos="0 -0.000000013 -0.1783" size="0.003" rgba="0.2 0.8 1 0" group="3" quat="-0.707106599423123 0.707106650819711 0.000469806645386522 -0.000469787732525448" />
                   <geom name="left_ankle_rod_a_link_mesh" type="mesh" mesh="left_ankle_rod_a_link" pos="-0.4366819919 -0.0272114112 0.2082496774" group="1" quat="0.707106806878553 0.707106755494541 -3.53022349245175e-09 1.54167805373605e-08" />
@@ -71,7 +71,7 @@
                 <inertial pos="-0.0105865458 0.0027889662 0.0004717125" mass="0.01808" fullinertia="1.825599990073e-06 7.371794001905e-06 6.057434009042e-06 5.7621099559395e-07 1.855139025572e-07 -2.4496948561896e-08" />
                 <geom name="left_ankle_rocker_b_link_mesh" type="mesh" mesh="left_ankle_rocker_b_link" pos="-0.4766088325 -0.0792645064 0.276552013" group="1" quat="0.707106806878553 0.707106755494541 -3.53022349245175e-09 1.54167805373605e-08" />
                 <body name="left_ankle_rod_b_link" pos="-0.040017239 0.0129468372 0.001699998" quat="1 0 0 0">
-                  <joint name="left_ankle_rod_b_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0" />
+                  <joint name="left_ankle_rod_b_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0.0001" />
                   <inertial pos="0.0000198502 -0.0028177924 -0.0558500006" mass="0.010438" fullinertia="1.7396035999721e-05 1.7443300001846e-05 8.2847999738946e-08 -6.2804312282561e-11 -4.9915348886994e-09 -7.894858472555e-12" />
                   <site name="left_chain_b_a_site" type="sphere" pos="0 0 -0.1117" size="0.003" rgba="0.2 0.8 1 0" group="3" quat="-0.707106599423123 0.707106650819711 0.000469806645386522 -0.000469787732525448" />
                   <geom name="left_ankle_rod_b_link_mesh" type="mesh" mesh="left_ankle_rod_b_link" pos="-0.4365956259 -0.0922113489 0.274849679" group="1" quat="0.707106806878553 0.707106755494541 -3.53022349245175e-09 1.54167805373605e-08" />
@@ -127,7 +127,7 @@
                 <inertial pos="-0.0105791393 0.0058170852 -0.0004693862" mass="0.01808" fullinertia="1.8287020099248e-06 7.3686920019045e-06 6.0574339891906e-06 5.9094199437126e-07 -1.8544912904237e-07 2.4989980583456e-08" />
                 <geom name="right_ankle_rocker_a_link_mesh" type="mesh" mesh="right_ankle_rocker_a_link" pos="-0.4766686697 0.0372645538 0.20654968" quat="0.707106755304641 0.707106807068453 -1.54167076434054e-08 3.5300962109859e-09" group="1" />
                 <body name="right_ankle_rod_a_link" pos="-0.0399866768 0.0100531428 -0.0017000003" quat="1 0 0 0">
-                  <joint name="right_ankle_rod_a_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0" />
+                  <joint name="right_ankle_rod_a_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0.0001" />
                   <inertial pos="0.0000212111 0.003840567 -0.0891500013" mass="0.014889" fullinertia="5.5748463001871e-05 5.5803021002966e-05 1.0183199946956e-07 7.2496880924457e-11 -1.005150305994e-08 1.7435910012745e-11" />
                   <site name="right_chain_a_a_site" type="sphere" pos="0 0.0000000131 -0.1783" size="0.003" rgba="0.2 0.8 1 0" group="3" quat="0.707106651009611 -0.707106599233223 0.000469787732778472 -0.000469806645187037" />
                   <geom name="right_ankle_rod_a_link_mesh" type="mesh" mesh="right_ankle_rod_a_link" pos="-0.4366819919 0.027211411 0.2082496774" quat="0.707106755304641 0.707106807068453 -1.54167076434054e-08 3.5300962109859e-09" group="1" />
@@ -140,7 +140,7 @@
                 <inertial pos="-0.0105865458 -0.0027889662 0.0004717125" mass="0.01808" fullinertia="1.825599990073e-06 7.3717940018788e-06 6.0574340090682e-06 -5.7621099569317e-07 1.8551390224891e-07 2.4496949268012e-08" />
                 <geom name="right_ankle_rocker_b_link_mesh" type="mesh" mesh="right_ankle_rocker_b_link" pos="-0.4766088325 0.0792645063 0.276552013" quat="0.707106755304641 0.707106807068453 -1.54167076434054e-08 3.5300962109859e-09" group="1" />
                 <body name="right_ankle_rod_b_link" pos="-0.040017239 -0.0129468372 0.001699998" quat="1 0 0 0">
-                  <joint name="right_ankle_rod_b_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0" />
+                  <joint name="right_ankle_rod_b_joint" type="ball" limited="true" range="0 0.7853981633974483" axis="1 0 0" pos="0 0 0" damping="0.0001" frictionloss="0.001" armature="0.0001" />
                   <inertial pos="0.0000198502 0.0028177924 -0.0558500006" mass="0.010438" fullinertia="1.7396035999721e-05 1.7443300001846e-05 8.2847999738957e-08 6.2804314967185e-11 -4.9915348935668e-09 7.9041830937727e-12" />
                   <site name="right_chain_b_a_site" type="sphere" pos="0 0 -0.1117" size="0.003" rgba="0.2 0.8 1 0" group="3" quat="0.707106651009611 -0.707106599233223 0.000469787732778472 -0.000469806645187037" />
                   <geom name="right_ankle_rod_b_link_mesh" type="mesh" mesh="right_ankle_rod_b_link" pos="-0.4365956259 0.0922113488 0.2748496791" quat="0.707106755304641 0.707106807068453 -1.54167076434054e-08 3.5300962109859e-09" group="1" />

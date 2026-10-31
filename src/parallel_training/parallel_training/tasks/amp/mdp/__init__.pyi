@@ -8,6 +8,7 @@ __all__ = [
     "terrain_boundary_reached",
     "joint_pos_target_l2",
     "randomize_motor_armature",
+    "randomize_ball_armature",
     "restore_ball_joint_friction_from_mjcf",
     "track_lin_vel_xy_exp",
     "track_ang_vel_z_exp",
@@ -47,6 +48,6 @@ from .rewards import (
     tracking_lin_vel_xy_rms,
 )
 
-from .motor_randomization import randomize_motor_armature, restore_ball_joint_friction_from_mjcf
+from .motor_randomization import randomize_ball_armature, randomize_motor_armature, restore_ball_joint_friction_from_mjcf
 
 from .terminations import root_below_terrain, terrain_boundary_reached

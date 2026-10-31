@@ -73,3 +73,22 @@ def randomize_motor_armature(
     asset.write_joint_armature_to_sim_index(
         armature=values, joint_ids=joint_ids, env_ids=env_ids
     )
+
+
+def randomize_ball_armature(env, env_ids, asset_cfg: SceneEntityCfg,
+                           scale_range: tuple[float, float] = (0.8, 1.2)) -> None:
+    """Scale each ball's authored armature with one shared factor for its three axes."""
+    asset = env.scene[asset_cfg.name]
+    authored = {j.attrib["name"]: float(j.attrib.get("armature", "0"))
+                for j in ET.parse(MJCF_PATH).getroot().iter("joint")
+                if j.attrib.get("type") == "ball"}
+    names = list(authored)
+    ids, resolved = asset.find_joints(
+        [re.escape(name) + r":[0-2]" for name in names], preserve_order=True, as_proxy=True
+    )
+    env_ids = _normalize_env_ids(env_ids, asset.num_instances, asset.device)
+    scales = torch.empty((len(env_ids), len(names)), device=asset.device).uniform_(*scale_range)
+    values = torch.stack([scales[:, names.index(name.rsplit(":", 1)[0])]
+                          * authored[name.rsplit(":", 1)[0]] for name in resolved], dim=-1)
+    asset.write_joint_armature_to_sim_index(armature=values, joint_ids=ids.torch, env_ids=env_ids)
+    print(f"[Ball armature] nominal={authored}, scale={scale_range}", flush=True)

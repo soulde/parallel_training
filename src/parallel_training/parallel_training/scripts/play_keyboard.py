@@ -109,9 +109,9 @@ def run_keyboard_backend(backend, backend_args: list[str], command_class):
 
 def main() -> None:
     backend_args = prepare_keyboard_play_args(sys.argv[1:])
-    from parallel_asset.newton_runtime import install_mjcf_ball_limits
+    from parallel_asset.newton_runtime import initialize_newton_runtime
 
-    install_mjcf_ball_limits()
+    initialize_newton_runtime()
     for task_package in entry_points(group="isaaclab.tasks"):
         task_package.load()
     sys.argv = [sys.argv[0], *backend_args]

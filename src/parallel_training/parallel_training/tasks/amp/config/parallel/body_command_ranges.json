@@ -1,0 +1,112 @@
+{
+  "method": "Frame-weighted 1st/99th percentiles of 1-second root-link velocity windows; linear XY rotated by midpoint full-body orientation and angular Z averaged in body coordinates.",
+  "motion_file_pattern": "amp_.*\\.npz",
+  "ranges": {
+    "lin_vel_x": [
+      -0.5,
+      0.7
+    ],
+    "lin_vel_y": [
+      -0.5,
+      0.5
+    ],
+    "ang_vel_z": [
+      -0.6,
+      0.6
+    ]
+  },
+  "window_count": 8769,
+  "sources": [
+    {
+      "file": "amp_turn_walk_270_R_003__A237_valid_000.npz",
+      "sha256": "39efa9c66c386bfa09c60a0a03f6c5cb318f282e779cb057feefb72a20ba3378"
+    },
+    {
+      "file": "amp_turn_walk_360_R_003__A255_valid_000.npz",
+      "sha256": "13951d66c8acfa32d0c5f16cb31caa1718dce78caa6a911f0c0787fbcb651b0e"
+    },
+    {
+      "file": "amp_walk_backward_loop_002__A026_valid_000.npz",
+      "sha256": "ab55f1064e34b386f1a156fb78f869584f161ec6a09e62a1296698f97d7335fc"
+    },
+    {
+      "file": "amp_walk_backward_loop_002__A033_valid_000.npz",
+      "sha256": "65d284d5cc8567abeb039b2159c9bdba572bd114b6ae17634075f82e8542892f"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_001__A054_valid_000.npz",
+      "sha256": "6d64952dceacaff223a793e97f238d54a050bf46024a138e6cea344edfeae365"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_normal_pace_001__A445_valid_000.npz",
+      "sha256": "d9a3411339b878bd8feac40cf51c36a281d3bd9bd938b983b635acfe0b37f73b"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_M_valid_000.npz",
+      "sha256": "707806ee30a8d75ded04987614978b33644ec8ce5d246c30004a351ad54a32ab"
+    },
+    {
+      "file": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_valid_000.npz",
+      "sha256": "357cc6c3b1a7480fc33c305da55ca96cf3297aed1373bb770a784336b96d0b02"
+    },
+    {
+      "file": "amp_walk_ff_loop_225_R_001__A420_valid_000.npz",
+      "sha256": "5497f94c91df5eec480892ff1a35b95042a1766fc57dc1a34ed74188af9fe9e7"
+    },
+    {
+      "file": "amp_walk_ff_loop_270_R_001__A236_M_valid_000.npz",
+      "sha256": "790ba2ca8f939f0ed6e675880931938d3d841327646a3643054b9cf38682706f"
+    },
+    {
+      "file": "amp_walk_ff_loop_270_R_003__A236_valid_000.npz",
+      "sha256": "a50cb3b94a53620b44fe0d95420f61048721c9d9c1ea65b75d99ba456d2106fc"
+    },
+    {
+      "file": "amp_walk_ff_loop_315_R_001__A237_valid_000.npz",
+      "sha256": "cd72dc760fb02af23e4cb45026d17fe20300dc5aeb61e649b742d2e3a45aa34c"
+    },
+    {
+      "file": "amp_walk_ff_loop_360_R_003__A234_valid_000.npz",
+      "sha256": "4a9452be86a5072a5166b093fdac9283074153b7d64846da2e3988c1da68b8f9"
+    },
+    {
+      "file": "amp_walk_forward_normal_004__A417_valid_000.npz",
+      "sha256": "45f7b17d2a058fca9c1299e6919b30af3a1bf48a437b1e6254864a95b409e087"
+    },
+    {
+      "file": "amp_walk_sideway_045_loop_003__A024_valid_000.npz",
+      "sha256": "315d5115ef731711e9b006bbf899d87ece54abbf6a70ce05f68e4f6e6576a245"
+    },
+    {
+      "file": "amp_walk_sideway_090_loop_002__A024_valid_000.npz",
+      "sha256": "fa8c3d1c9ed89713bd311e36249c50e21d2b8063855ab9bbe4ca374aba798acb"
+    },
+    {
+      "file": "amp_walk_sideway_135_loop_002__A039_valid_000.npz",
+      "sha256": "267ec94f4faadeaa163f87a303ff731e535d7e87d3d9df19185d0a916e0b9dcf"
+    },
+    {
+      "file": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "sha256": "d306da1d7e2a127a44d22c82e5bbdb2d9163cc639c63ad26f85bf3e4bed35cd0"
+    },
+    {
+      "file": "amp_walk_sideway_right_loop_003__A032_valid_000.npz",
+      "sha256": "652b39442b6120c9bfa65e0534ac4f2738239074af56fbebab71be807769019b"
+    }
+  ],
+  "measured_ranges": {
+    "lin_vel_x": [
+      -0.557,
+      0.756
+    ],
+    "lin_vel_y": [
+      -0.661,
+      0.528
+    ],
+    "ang_vel_z": [
+      -1.91,
+      0.616
+    ]
+  },
+  "range_selection": "User override: vx [-0.5, 0.7], vy [-0.5, 0.5], wz [-0.6, 0.6]."
+}
