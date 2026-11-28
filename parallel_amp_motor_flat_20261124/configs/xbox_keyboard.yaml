@@ -1,0 +1,12 @@
+# Shared key-to-Xbox mapping for rdeploy-joystick and Sim2Sim's Viser UI.
+key_axes:
+  i: {axis: left_stick_y, value: 1.0}
+  k: {axis: left_stick_y, value: -1.0}
+  j: {axis: left_stick_x, value: -1.0}
+  l: {axis: left_stick_x, value: 1.0}
+key_buttons:
+  space: button_a
+  u: button_lb
+  o: button_rb
+publish_hz: 50
+axis_deadzone: 0.08

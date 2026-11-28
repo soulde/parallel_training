@@ -1,0 +1,37 @@
+profile: assets/description/profile.json
+dds:
+  domain_id: 72
+  cyclonedds_uri: <CycloneDDS><Domain><General><NetworkInterfaceAddress>lo</NetworkInterfaceAddress><AllowMulticast>false</AllowMulticast></General><Discovery><Peers><Peer
+    address="127.0.0.1"/></Peers></Discovery></Domain></CycloneDDS>
+  state_topic: robot/sim_state
+  motor_command_topic: robot/motor_command
+  xbox_topic: robot/xbox_input
+  enable_state_topic: robot/enable_state
+  state_timeout_s: 0.25
+  xbox_timeout_s: 0.5
+driver:
+  type: dds_driver
+  domain_id: 72
+  state_topic: robot/sim_state
+  motor_command_topic: robot/motor_command
+joystick:
+  mapping_file: xbox_keyboard.yaml
+deploys:
+  amp_motor_flat: deploy.json
+policies:
+  parallel_amp_motor_flat:
+    deploy: amp_motor_flat
+    model: parallel_amp_29999.pt
+    device: cpu
+routes:
+  vel: parallel_amp_motor_flat
+control:
+  safety_state: damping
+  default_kp: 80.0
+  default_kd: 2.5
+  damping_kd: 0.3
+  gain_smoothing_time_s: 0.2
+  mode_bindings:
+    button_a: vel
+    button_b: damping
+    button_x: default

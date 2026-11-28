@@ -1,0 +1,27 @@
+defaults:
+- sim_hardware
+- _self_
+xml: assets/sim2sim.xml
+runtime:
+  simulation_dt: 0.005
+  floating_base: true
+  root_body: pelvis
+  initial_root_height: 0.82
+  ground_plane: true
+  sensor_noise:
+    joint_position_std: 0.001
+    joint_velocity_std: 0.01
+    imu_orientation_std: 0.005
+    imu_angular_velocity_std: 0.005
+    imu_linear_acceleration_std: 0.05
+    seed: 0
+  dds:
+    domain_id: 72
+    state_topic: robot/sim_state
+    motor_command_topic: robot/motor_command
+    xbox_topic: robot/xbox_input
+  keyboard_mapping_path: xbox_keyboard.yaml
+  viser:
+    host: 0.0.0.0
+    port: 8081
+    enabled: true

@@ -1,0 +1,466 @@
+{
+  "checkpoint": "/home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_flat/2026-11-09_17-27-07_backward-ar-1e5-no-left-a026-fresh-30000-20261109T092650Z-495321/model_29999.pt",
+  "action_rate": -1e-05,
+  "definitions": {
+    "knee_pause": "knee>0.5rad AND abs(knee_velocity)<0.3rad/s for >=0.1s",
+    "all_motor_pause": "RMS of 12 actual motor velocities <0.3rad/s for >=0.1s",
+    "body_stop": "XY body speed<0.05m/s for >=0.1s",
+    "reward_units": "mixed reward per control step, task*.02*.65; AMP*.06"
+  },
+  "whole_capture": {
+    "valid_control_samples": 3598,
+    "all_motor_pause_events": 23,
+    "all_motors_below_0_3_events": 0,
+    "body_stop_events": 0
+  },
+  "by_command": {
+    "backward_0.3": {
+      "left_pause_fraction": 0.0,
+      "right_pause_fraction": 0.07916666666666666,
+      "pause": {
+        "samples": 95,
+        "style_p10_p50_p90": [
+          0.8139518976211548,
+          0.8230624198913574,
+          0.8300345659255981
+        ],
+        "style_mean": 0.8227705359458923,
+        "mean_velocity_x": -0.25830828527799593,
+        "contribution_mean": {
+          "linear_tracking": 0.05116763587435559,
+          "yaw_tracking": 0.025717045567231745,
+          "linear_rms": -7.90778940870063e-05,
+          "yaw_rms": -2.6634624153854268e-05,
+          "action_rate": -4.818516879745765e-10,
+          "joint_limits": -5.167139292527962e-05,
+          "collision": 0.0,
+          "termination": 0.0,
+          "amp": 0.04936622828245163,
+          "total": 0.12609353168362145
+        }
+      },
+      "moving": {
+        "samples": 1105,
+        "style_p10_p50_p90": [
+          0.6166593313217164,
+          0.7285361886024475,
+          0.8053322434425354
+        ],
+        "style_mean": 0.7177737355232239,
+        "mean_velocity_x": -0.24919599134057163,
+        "contribution_mean": {
+          "linear_tracking": 0.04856063605513109,
+          "yaw_tracking": 0.020390146906712783,
+          "linear_rms": -0.0001317683417180992,
+          "yaw_rms": -0.00014809334329030937,
+          "action_rate": -1.2269331975761959e-08,
+          "joint_limits": -0.0006936512192168608,
+          "collision": 0.0,
+          "termination": 0.0,
+          "amp": 0.043066419661045074,
+          "total": 0.11104367934906118
+        }
+      },
+      "motor_low_rms": {
+        "samples": 5,
+        "style_p10_p50_p90": [
+          0.7516548871994019,
+          0.7719077467918396,
+          0.7852294325828553
+        ],
+        "style_mean": 0.7696004509925842,
+        "mean_velocity_x": -0.21016921871888025,
+        "contribution_mean": {
+          "linear_tracking": 0.047129743032556425,
+          "yaw_tracking": 0.02507436078377507,
+          "linear_rms": -0.00018524293724369597,
+          "yaw_rms": -4.855930894030358e-05,
+          "action_rate": -7.753496870992822e-10,
+          "joint_limits": -0.002857271571226577,
+          "collision": 0.0,
+          "termination": 0.0,
+          "amp": 0.04617602750658989,
+          "total": 0.11528905598510306
+        }
+      },
+      "all_motors_below_0_3": {
+        "samples": 0
+      },
+      "motor_low_rms_events": 1,
+      "motor_low_rms_durations_s": [
+        0.10499999999998309
+      ],
+      "event_count_left": 0,
+      "event_count_right": 11
+    },
+    "backward_0.5": {
+      "left_pause_fraction": 0.0,
+      "right_pause_fraction": 0.0,
+      "pause": {
+        "samples": 0
+      },
+      "moving": {
+        "samples": 1199,
+        "style_p10_p50_p90": [
+          0.6278115391731263,
+          0.7275580167770386,
+          0.7973447799682617
+        ],
+        "style_mean": 0.7171618938446045,
+        "mean_velocity_x": -0.4537056380180742,
+        "contribution_mean": {
+          "linear_tracking": 0.048398566801196474,
+          "yaw_tracking": 0.018788066742286818,
+          "linear_rms": -0.00013824244662769285,
+          "yaw_rms": -0.00018412193612863875,
+          "action_rate": -1.9754984717564542e-08,
+          "joint_limits": -0.0017907113404396296,
+          "collision": 0.0,
+          "termination": 0.0,
+          "amp": 0.04302971065044403,
+          "total": 0.10810324830562296
+        }
+      },
+      "motor_low_rms": {
+        "samples": 0
+      },
+      "all_motors_below_0_3": {
+        "samples": 0
+      },
+      "motor_low_rms_events": 0,
+      "motor_low_rms_durations_s": [],
+      "event_count_left": 0,
+      "event_count_right": 0
+    },
+    "forward_0.3": {
+      "left_pause_fraction": 0.0,
+      "right_pause_fraction": 0.0,
+      "pause": {
+        "samples": 0
+      },
+      "moving": {
+        "samples": 1199,
+        "style_p10_p50_p90": [
+          0.5490383386611939,
+          0.6910825967788696,
+          0.7444822430610657
+        ],
+        "style_mean": 0.6657106876373291,
+        "mean_velocity_x": 0.27704582285415963,
+        "contribution_mean": {
+          "linear_tracking": 0.049864666748583635,
+          "yaw_tracking": 0.02215030162311062,
+          "linear_rms": -9.336489551699916e-05,
+          "yaw_rms": -0.00010670056389087008,
+          "action_rate": -1.0691271010764169e-08,
+          "joint_limits": -0.0013169323014998618,
+          "collision": 0.0,
+          "termination": 0.0,
+          "amp": 0.03994264081120491,
+          "total": 0.1104406029413493
+        }
+      },
+      "motor_low_rms": {
+        "samples": 150,
+        "style_p10_p50_p90": [
+          0.678620970249176,
+          0.7095884084701538,
+          0.742524403333664
+        ],
+        "style_mean": 0.710236132144928,
+        "mean_velocity_x": 0.30275921875838835,
+        "contribution_mean": {
+          "linear_tracking": 0.05036185078917884,
+          "yaw_tracking": 0.025766587475061598,
+          "linear_rms": -7.748834162739755e-05,
+          "yaw_rms": -2.3158794896789617e-05,
+          "action_rate": -6.047761534338852e-10,
+          "joint_limits": -0.0010821674043241043,
+          "collision": 0.0,
+          "termination": 0.0,
+          "amp": 0.0426141656935215,
+          "total": 0.11755979035192415
+        }
+      },
+      "all_motors_below_0_3": {
+        "samples": 0
+      },
+      "motor_low_rms_events": 22,
+      "motor_low_rms_durations_s": [
+        0.1049999999999227,
+        0.15999999999987266,
+        0.1449999999998863,
+        0.15999999999987266,
+        0.17999999999985447,
+        0.11999999999990905,
+        0.1349999999998954,
+        0.12499999999990451,
+        0.1349999999998954,
+        0.15999999999987266,
+        0.1149999999999136,
+        0.1149999999999136,
+        0.13999999999989085,
+        0.17499999999985902,
+        0.13999999999989085,
+        0.1549999999998772,
+        0.1049999999999227,
+        0.1149999999999136,
+        0.12499999999990451,
+        0.1449999999998863,
+        0.12499999999990451,
+        0.12499999999990451
+      ],
+      "event_count_left": 0,
+      "event_count_right": 0
+    }
+  },
+  "events": [
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 25.298571828985587,
+      "end_s": 25.458708323014434,
+      "duration_s": 0.180000000000025,
+      "knee_deg_mean": 54.644402111593095,
+      "target_knee_deg_change": -0.5132135840455881,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.25370699019919996,
+      "amp_style_mean": 0.8233474493026733,
+      "linear_tracking": 0.05108622118988843,
+      "yaw_tracking": 0.02581437524585015,
+      "linear_rms": -8.578754695242627e-05,
+      "yaw_rms": -2.2342045898692867e-05,
+      "action_rate": -4.978170395233075e-10,
+      "joint_limits": 0.0,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.049400847405195236,
+      "total": 0.12619331043889648
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 27.378691532008816,
+      "end_s": 27.518599366012495,
+      "duration_s": 0.16000000000002187,
+      "knee_deg_mean": 54.48450061161419,
+      "target_knee_deg_change": -0.4493649756843089,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.25813581846577865,
+      "amp_style_mean": 0.8267022371292114,
+      "linear_tracking": 0.05117342901241439,
+      "yaw_tracking": 0.02590711544262791,
+      "linear_rms": -7.971578319032361e-05,
+      "yaw_rms": -1.875051679765734e-05,
+      "action_rate": -4.905153220141073e-10,
+      "joint_limits": -7.914585036061821e-05,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.04960212856531143,
+      "total": 0.12650506270779624
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 29.443620631005615,
+      "end_s": 29.6035896440153,
+      "duration_s": 0.180000000000025,
+      "knee_deg_mean": 54.20849557983277,
+      "target_knee_deg_change": -0.35577772367679417,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.26357693530175436,
+      "amp_style_mean": 0.821984589099884,
+      "linear_tracking": 0.05134719367722018,
+      "yaw_tracking": 0.02581273166559122,
+      "linear_rms": -6.941781027346451e-05,
+      "yaw_rms": -2.3545904860297336e-05,
+      "action_rate": -4.869693738253396e-10,
+      "joint_limits": 0.0,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.0493190735578537,
+      "total": 0.12638603718208882
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 31.463537461007945,
+      "end_s": 31.638742971001193,
+      "duration_s": 0.19499999999996517,
+      "knee_deg_mean": 54.378531799771054,
+      "target_knee_deg_change": -0.6440800085430324,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.2623001975109561,
+      "amp_style_mean": 0.8262543678283691,
+      "linear_tracking": 0.05130915382700957,
+      "yaw_tracking": 0.02568006712369325,
+      "linear_rms": -7.201816755284542e-05,
+      "yaw_rms": -3.152237508343554e-05,
+      "action_rate": -4.6044015443499313e-10,
+      "joint_limits": 0.0,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.049575261771678925,
+      "total": 0.12646094320942142
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 33.54358895600308,
+      "end_s": 33.703618373023346,
+      "duration_s": 0.17999999999996816,
+      "knee_deg_mean": 53.24573825807837,
+      "target_knee_deg_change": -0.35319249707594436,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.2657578481163848,
+      "amp_style_mean": 0.8187858462333679,
+      "linear_tracking": 0.05129114761128233,
+      "yaw_tracking": 0.025790218565472825,
+      "linear_rms": -6.979475840955349e-05,
+      "yaw_rms": -2.4646657862374003e-05,
+      "action_rate": -4.351849693035122e-10,
+      "joint_limits": 0.0,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.04912714660167694,
+      "total": 0.1261140709269752
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 35.55860974499956,
+      "end_s": 35.70376566599589,
+      "duration_s": 0.16499999999997114,
+      "knee_deg_mean": 54.42371241020083,
+      "target_knee_deg_change": -0.4959332054454558,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.25220855918827156,
+      "amp_style_mean": 0.8238653540611267,
+      "linear_tracking": 0.0510424084951899,
+      "yaw_tracking": 0.025780171835271086,
+      "linear_rms": -8.807548043246384e-05,
+      "yaw_rms": -2.2310056209162875e-05,
+      "action_rate": -5.119400458769931e-10,
+      "joint_limits": -0.00012250216421816427,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.04943192005157471,
+      "total": 0.12602161310055843
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 37.59850518201711,
+      "end_s": 37.778672708023805,
+      "duration_s": 0.19999999999996418,
+      "knee_deg_mean": 53.58792588257895,
+      "target_knee_deg_change": -0.22039654413797144,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.2691409120118103,
+      "amp_style_mean": 0.820288360118866,
+      "linear_tracking": 0.05144031220844808,
+      "yaw_tracking": 0.025789659287226718,
+      "linear_rms": -6.22850578641249e-05,
+      "yaw_rms": -2.5908344839737545e-05,
+      "action_rate": -4.316524353669447e-10,
+      "joint_limits": 0.0,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.04921730235219002,
+      "total": 0.12635907815086336
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 39.60872455901699,
+      "end_s": 39.7036078160163,
+      "duration_s": 0.1149999999999811,
+      "knee_deg_mean": 54.81503325986648,
+      "target_knee_deg_change": -1.0129033935345508,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.24058999923760552,
+      "amp_style_mean": 0.82261061668396,
+      "linear_tracking": 0.05048465729764192,
+      "yaw_tracking": 0.025243465890239274,
+      "linear_rms": -0.00011039256692306818,
+      "yaw_rms": -4.354456998518171e-05,
+      "action_rate": -5.717734188082383e-10,
+      "joint_limits": 0.0,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.04935662820935249,
+      "total": 0.12493081741384233
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 41.60357900697272,
+      "end_s": 41.75865783501649,
+      "duration_s": 0.17499999999996915,
+      "knee_deg_mean": 54.35919915417654,
+      "target_knee_deg_change": -1.2997269424454814,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.25922314199221613,
+      "amp_style_mean": 0.8194162845611572,
+      "linear_tracking": 0.0512139201113864,
+      "yaw_tracking": 0.025236099773572596,
+      "linear_rms": -7.697271252551731e-05,
+      "yaw_rms": -4.074785504874624e-05,
+      "action_rate": -5.407927462975733e-10,
+      "joint_limits": -3.0347625248604416e-05,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.04916497692465782,
+      "total": 0.12546692642031665
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 43.63855739001883,
+      "end_s": 43.778678605973255,
+      "duration_s": 0.15999999999997214,
+      "knee_deg_mean": 53.929626626995564,
+      "target_knee_deg_change": -0.9142959524870768,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.2605959405749799,
+      "amp_style_mean": 0.8218013048171997,
+      "linear_tracking": 0.0513136460903232,
+      "yaw_tracking": 0.025879559877975404,
+      "linear_rms": -7.347783877117215e-05,
+      "yaw_rms": -1.8194602750223525e-05,
+      "action_rate": -4.622015894570503e-10,
+      "joint_limits": -0.00034220718340859937,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.04930808022618294,
+      "total": 0.12606740610734996
+    },
+    {
+      "side": "right",
+      "command_vx": -0.3,
+      "start_s": 47.303643958002795,
+      "end_s": 47.46855734701967,
+      "duration_s": 0.1850000000000844,
+      "knee_deg_mean": 54.08401777986704,
+      "target_knee_deg_change": -0.8609590052584473,
+      "toe_only_loaded_fraction": 1.0,
+      "velocity_x_mean": -0.24815880271534205,
+      "amp_style_mean": 0.8257063627243042,
+      "linear_tracking": 0.050871176870215216,
+      "yaw_tracking": 0.025838407215000456,
+      "linear_rms": -9.545600110635058e-05,
+      "yaw_rms": -2.4347899598443334e-05,
+      "action_rate": -4.5113456970923977e-10,
+      "joint_limits": -3.16457907516744e-05,
+      "collision": 0.0,
+      "termination": 0.0,
+      "amp": 0.0495423823595047,
+      "total": 0.12610051464644476
+    }
+  ],
+  "limitations": [
+    "Offline MuJoCo capture scored using frozen latest discriminator; not original training reward logs.",
+    "Only one continuous trial per command. Pause samples are temporally correlated.",
+    "No counterfactual causal conclusion from reward distributions alone."
+  ]
+}

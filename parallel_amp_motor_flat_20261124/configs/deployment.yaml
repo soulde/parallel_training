@@ -1,0 +1,41 @@
+profile: ../assets/parallel_asset/description/profile.json
+
+dds:
+  domain_id: 0
+  cyclonedds_uri: ""
+  state_topic: robot/state
+  motor_command_topic: robot/motor_command
+  xbox_topic: robot/xbox_input
+  state_timeout_s: 0.25
+  xbox_timeout_s: 0.5
+
+driver:
+  type: dds_driver
+  domain_id: 0
+  state_topic: robot/state
+  motor_command_topic: robot/motor_command
+
+joystick:
+  mapping_file: xbox_keyboard.yaml
+
+deploys:
+  amp_motor_flat: ../assets/parallel_asset/deploy/amp_motor_flat/deploy.json
+
+policies:
+  parallel_amp_motor_flat:
+    deploy: amp_motor_flat
+    model: ../assets/parallel_asset/exported/policy.pt
+    device: cpu
+
+routes:
+  vel: parallel_amp_motor_flat
+
+control:
+  safety_state: damping
+  default_kp: 80.0
+  default_kd: 2.5
+  damping_kd: 2.5
+  mode_bindings:
+    button_a: default
+    button_b: damping
+    button_rb: vel

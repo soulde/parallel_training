@@ -1,0 +1,954 @@
+{
+  "checkpoint": "/home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_flat/2026-11-09_17-27-07_backward-ar-1e5-no-left-a026-fresh-30000-20261109T092650Z-495321/model_29999.pt",
+  "pause_pairs": 95,
+  "selected_expert_clips": 18,
+  "rank_by_mean_nearest_normalized_rms": [
+    {
+      "clip": "amp_walk_backward_loop_002__A026_valid_000.npz",
+      "mean_nearest_rms": 0.4934227466583252,
+      "median_nearest_rms": 0.48637470602989197,
+      "min_nearest_rms": 0.45651790499687195,
+      "nearest_frames_range": [
+        150,
+        151
+      ],
+      "single_closest_frame": 150,
+      "mean_expert_style_at_nearest": 0.8700393438339233,
+      "nearest_knee_deg_range": [
+        54.90210723876953,
+        54.90210723876953
+      ],
+      "nearest_knee_speed_abs_mean": 0.030550140887498856,
+      "nearest_mean_body_velocity": [
+        -0.028103804261273665,
+        -0.0026820144838946925,
+        -0.004104696416053716
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 47
+    },
+    {
+      "clip": "amp_turn_walk_360_R_003__A255_valid_000.npz",
+      "mean_nearest_rms": 0.49405360221862793,
+      "median_nearest_rms": 0.4919663667678833,
+      "min_nearest_rms": 0.4705611765384674,
+      "nearest_frames_range": [
+        285,
+        285
+      ],
+      "single_closest_frame": 285,
+      "mean_expert_style_at_nearest": 0.8704543113708496,
+      "nearest_knee_deg_range": [
+        52.38961410522461,
+        52.38961410522461
+      ],
+      "nearest_knee_speed_abs_mean": 0.7513582110404968,
+      "nearest_mean_body_velocity": [
+        0.10984311610858856,
+        0.03617176978785341,
+        0.012134947165118872
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            101,
+            113
+          ],
+          "duration_s": 0.26
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 8
+    },
+    {
+      "clip": "amp_walk_ff_loop_360_R_003__A234_valid_000.npz",
+      "mean_nearest_rms": 0.5043749809265137,
+      "median_nearest_rms": 0.49939507246017456,
+      "min_nearest_rms": 0.46894076466560364,
+      "nearest_frames_range": [
+        32,
+        150
+      ],
+      "single_closest_frame": 148,
+      "mean_expert_style_at_nearest": 0.8810459971427917,
+      "nearest_knee_deg_range": [
+        50.863643646240234,
+        55.17485427856445
+      ],
+      "nearest_knee_speed_abs_mean": 0.708042562007904,
+      "nearest_mean_body_velocity": [
+        -0.3048629489236056,
+        -0.0628486611447693,
+        -0.005200370999506118
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 32
+    },
+    {
+      "clip": "amp_walk_forward_normal_004__A417_valid_000.npz",
+      "mean_nearest_rms": 0.5103462338447571,
+      "median_nearest_rms": 0.5055708289146423,
+      "min_nearest_rms": 0.4420464336872101,
+      "nearest_frames_range": [
+        546,
+        1056
+      ],
+      "single_closest_frame": 546,
+      "mean_expert_style_at_nearest": 0.8910667896270752,
+      "nearest_knee_deg_range": [
+        44.16879653930664,
+        45.46858215332031
+      ],
+      "nearest_knee_speed_abs_mean": 0.0,
+      "nearest_mean_body_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            654,
+            658
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            1108,
+            1116
+          ],
+          "duration_s": 0.18
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 8
+    },
+    {
+      "clip": "amp_walk_ff_loop_225_R_001__A420_valid_000.npz",
+      "mean_nearest_rms": 0.5175539255142212,
+      "median_nearest_rms": 0.5169106125831604,
+      "min_nearest_rms": 0.5009328126907349,
+      "nearest_frames_range": [
+        106,
+        106
+      ],
+      "single_closest_frame": 106,
+      "mean_expert_style_at_nearest": 0.8950849771499634,
+      "nearest_knee_deg_range": [
+        38.146148681640625,
+        38.146148681640625
+      ],
+      "nearest_knee_speed_abs_mean": 0.0,
+      "nearest_mean_body_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            36,
+            45
+          ],
+          "duration_s": 0.2
+        },
+        {
+          "frames": [
+            105,
+            112
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            175,
+            182
+          ],
+          "duration_s": 0.16
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 1.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_backward_loop_002__A033_valid_000.npz",
+      "mean_nearest_rms": 0.540511965751648,
+      "median_nearest_rms": 0.5407945513725281,
+      "min_nearest_rms": 0.4823557436466217,
+      "nearest_frames_range": [
+        278,
+        278
+      ],
+      "single_closest_frame": 278,
+      "mean_expert_style_at_nearest": 0.8306947946548462,
+      "nearest_knee_deg_range": [
+        47.78087615966797,
+        47.78087615966797
+      ],
+      "nearest_knee_speed_abs_mean": 2.3280487060546875,
+      "nearest_mean_body_velocity": [
+        -0.3264292280322713,
+        -0.071992734111783,
+        -0.035713027780335214
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_M_valid_000.npz",
+      "mean_nearest_rms": 0.5480599999427795,
+      "median_nearest_rms": 0.5475097894668579,
+      "min_nearest_rms": 0.4832802712917328,
+      "nearest_frames_range": [
+        377,
+        502
+      ],
+      "single_closest_frame": 382,
+      "mean_expert_style_at_nearest": 0.8385258913040161,
+      "nearest_knee_deg_range": [
+        50.078853607177734,
+        58.48091506958008
+      ],
+      "nearest_knee_speed_abs_mean": 0.8144440650939941,
+      "nearest_mean_body_velocity": [
+        0.06848635848623305,
+        0.022548622690043214,
+        0.02323701066446324
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_ff_loop_180_R_normal_pace_001__A445_valid_000.npz",
+      "mean_nearest_rms": 0.6581782102584839,
+      "median_nearest_rms": 0.6550765633583069,
+      "min_nearest_rms": 0.634613037109375,
+      "nearest_frames_range": [
+        207,
+        208
+      ],
+      "single_closest_frame": 207,
+      "mean_expert_style_at_nearest": 0.9204034805297852,
+      "nearest_knee_deg_range": [
+        57.51223373413086,
+        61.226863861083984
+      ],
+      "nearest_knee_speed_abs_mean": 2.83666729927063,
+      "nearest_mean_body_velocity": [
+        0.46060962876332573,
+        0.028232653235020562,
+        -0.06312417096523196
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_ff_loop_180_R_001__A054_valid_000.npz",
+      "mean_nearest_rms": 0.660651445388794,
+      "median_nearest_rms": 0.6620590686798096,
+      "min_nearest_rms": 0.6299753785133362,
+      "nearest_frames_range": [
+        54,
+        61
+      ],
+      "single_closest_frame": 54,
+      "mean_expert_style_at_nearest": 0.8750433921813965,
+      "nearest_knee_deg_range": [
+        30.8591251373291,
+        55.04286193847656
+      ],
+      "nearest_knee_speed_abs_mean": 1.5302608013153076,
+      "nearest_mean_body_velocity": [
+        0.39519462998361055,
+        0.041680764449134905,
+        0.027920413224847927
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            113,
+            119
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            173,
+            179
+          ],
+          "duration_s": 0.14
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_sideway_090_loop_002__A024_valid_000.npz",
+      "mean_nearest_rms": 0.6652896404266357,
+      "median_nearest_rms": 0.6650107502937317,
+      "min_nearest_rms": 0.5977655053138733,
+      "nearest_frames_range": [
+        93,
+        333
+      ],
+      "single_closest_frame": 93,
+      "mean_expert_style_at_nearest": 0.8886920213699341,
+      "nearest_knee_deg_range": [
+        36.588016510009766,
+        39.336158752441406
+      ],
+      "nearest_knee_speed_abs_mean": 0.012248157523572445,
+      "nearest_mean_body_velocity": [
+        -0.0005820314539788848,
+        0.0024121434725547057,
+        -0.0004367869630161583
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            71,
+            79
+          ],
+          "duration_s": 0.18
+        },
+        {
+          "frames": [
+            93,
+            105
+          ],
+          "duration_s": 0.26
+        },
+        {
+          "frames": [
+            139,
+            144
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            158,
+            167
+          ],
+          "duration_s": 0.2
+        },
+        {
+          "frames": [
+            178,
+            182
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            200,
+            205
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            215,
+            226
+          ],
+          "duration_s": 0.24
+        },
+        {
+          "frames": [
+            233,
+            240
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            254,
+            260
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            271,
+            283
+          ],
+          "duration_s": 0.26
+        },
+        {
+          "frames": [
+            293,
+            300
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            315,
+            319
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            332,
+            339
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            346,
+            351
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            361,
+            366
+          ],
+          "duration_s": 0.12
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 1.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_valid_000.npz",
+      "mean_nearest_rms": 0.69328373670578,
+      "median_nearest_rms": 0.6927061080932617,
+      "min_nearest_rms": 0.6713833808898926,
+      "nearest_frames_range": [
+        414,
+        479
+      ],
+      "single_closest_frame": 414,
+      "mean_expert_style_at_nearest": 0.8724764585494995,
+      "nearest_knee_deg_range": [
+        48.886741638183594,
+        55.300357818603516
+      ],
+      "nearest_knee_speed_abs_mean": 1.5167783498764038,
+      "nearest_mean_body_velocity": [
+        -0.3625620246445051,
+        -0.1224961353917782,
+        0.04515099237572949
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_sideway_045_loop_003__A024_valid_000.npz",
+      "mean_nearest_rms": 0.7157579660415649,
+      "median_nearest_rms": 0.7152597904205322,
+      "min_nearest_rms": 0.6106235384941101,
+      "nearest_frames_range": [
+        54,
+        55
+      ],
+      "single_closest_frame": 54,
+      "mean_expert_style_at_nearest": 0.9038954973220825,
+      "nearest_knee_deg_range": [
+        44.22748947143555,
+        44.22748947143555
+      ],
+      "nearest_knee_speed_abs_mean": 0.016129879280924797,
+      "nearest_mean_body_velocity": [
+        -0.0015979577667298856,
+        0.0021324967935908968,
+        -0.00036231284856050186
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            54,
+            62
+          ],
+          "duration_s": 0.18
+        },
+        {
+          "frames": [
+            73,
+            77
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            113,
+            120
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            130,
+            135
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            176,
+            180
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            189,
+            195
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            211,
+            216
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            230,
+            237
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            248,
+            253
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            288,
+            293
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            305,
+            312
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            327,
+            331
+          ],
+          "duration_s": 0.1
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 1.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_turn_walk_270_R_003__A237_valid_000.npz",
+      "mean_nearest_rms": 0.7357524633407593,
+      "median_nearest_rms": 0.7342308163642883,
+      "min_nearest_rms": 0.7258711457252502,
+      "nearest_frames_range": [
+        156,
+        157
+      ],
+      "single_closest_frame": 157,
+      "mean_expert_style_at_nearest": 0.8762468099594116,
+      "nearest_knee_deg_range": [
+        56.92979049682617,
+        60.46442413330078
+      ],
+      "nearest_knee_speed_abs_mean": 3.036787509918213,
+      "nearest_mean_body_velocity": [
+        0.6409147589533163,
+        0.09124431021347608,
+        0.1825709655820131
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_ff_loop_270_R_001__A236_M_valid_000.npz",
+      "mean_nearest_rms": 0.7389416098594666,
+      "median_nearest_rms": 0.7408363223075867,
+      "min_nearest_rms": 0.6922023296356201,
+      "nearest_frames_range": [
+        166,
+        166
+      ],
+      "single_closest_frame": 166,
+      "mean_expert_style_at_nearest": 0.826353132724762,
+      "nearest_knee_deg_range": [
+        38.49135971069336,
+        38.49135971069336
+      ],
+      "nearest_knee_speed_abs_mean": 0.6152988076210022,
+      "nearest_mean_body_velocity": [
+        -0.04955306495992042,
+        0.13797737580909747,
+        -0.04419156303976412
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_sideway_135_loop_002__A039_valid_000.npz",
+      "mean_nearest_rms": 0.7400436401367188,
+      "median_nearest_rms": 0.7356628179550171,
+      "min_nearest_rms": 0.7161924839019775,
+      "nearest_frames_range": [
+        139,
+        140
+      ],
+      "single_closest_frame": 139,
+      "mean_expert_style_at_nearest": 0.8977304697036743,
+      "nearest_knee_deg_range": [
+        49.1002082824707,
+        50.66722869873047
+      ],
+      "nearest_knee_speed_abs_mean": 1.2732977867126465,
+      "nearest_mean_body_velocity": [
+        0.29275819611159304,
+        0.2312042688079911,
+        0.05455256511876161
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            103,
+            108
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            174,
+            178
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            243,
+            247
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            293,
+            297
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            434,
+            440
+          ],
+          "duration_s": 0.14
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_ff_loop_315_R_001__A237_valid_000.npz",
+      "mean_nearest_rms": 0.9024389386177063,
+      "median_nearest_rms": 0.900263786315918,
+      "min_nearest_rms": 0.8776216506958008,
+      "nearest_frames_range": [
+        267,
+        268
+      ],
+      "single_closest_frame": 268,
+      "mean_expert_style_at_nearest": 0.8112043142318726,
+      "nearest_knee_deg_range": [
+        22.46302032470703,
+        24.18533706665039
+      ],
+      "nearest_knee_speed_abs_mean": 1.4150569438934326,
+      "nearest_mean_body_velocity": [
+        -0.08853325526420772,
+        -0.3071511269638588,
+        0.016171778741208592
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            15,
+            22
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            33,
+            39
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            89,
+            97
+          ],
+          "duration_s": 0.18
+        },
+        {
+          "frames": [
+            109,
+            115
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            160,
+            168
+          ],
+          "duration_s": 0.18
+        },
+        {
+          "frames": [
+            177,
+            185
+          ],
+          "duration_s": 0.18
+        },
+        {
+          "frames": [
+            233,
+            240
+          ],
+          "duration_s": 0.16
+        },
+        {
+          "frames": [
+            251,
+            257
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            302,
+            309
+          ],
+          "duration_s": 0.16
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_sideway_right_loop_003__A032_valid_000.npz",
+      "mean_nearest_rms": 0.949956476688385,
+      "median_nearest_rms": 0.9505633115768433,
+      "min_nearest_rms": 0.9021337032318115,
+      "nearest_frames_range": [
+        43,
+        506
+      ],
+      "single_closest_frame": 43,
+      "mean_expert_style_at_nearest": 0.812221109867096,
+      "nearest_knee_deg_range": [
+        -4.984732627868652,
+        32.37285614013672
+      ],
+      "nearest_knee_speed_abs_mean": 0.8751153349876404,
+      "nearest_mean_body_velocity": [
+        0.004033262843823627,
+        -0.08671705756737029,
+        -0.004281079801984666
+      ],
+      "nearest_toe_proxy_fraction": 0.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            108,
+            112
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            125,
+            129
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            155,
+            159
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            172,
+            177
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            204,
+            209
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            220,
+            225
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            300,
+            305
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            316,
+            322
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            363,
+            367
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            372,
+            376
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            394,
+            400
+          ],
+          "duration_s": 0.14
+        },
+        {
+          "frames": [
+            413,
+            417
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            425,
+            430
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            472,
+            479
+          ],
+          "duration_s": 0.16
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    },
+    {
+      "clip": "amp_walk_ff_loop_270_R_003__A236_valid_000.npz",
+      "mean_nearest_rms": 1.1119575500488281,
+      "median_nearest_rms": 1.1169214248657227,
+      "min_nearest_rms": 1.0319504737854004,
+      "nearest_frames_range": [
+        1,
+        118
+      ],
+      "single_closest_frame": 117,
+      "mean_expert_style_at_nearest": 0.7890316843986511,
+      "nearest_knee_deg_range": [
+        27.26683807373047,
+        29.940261840820312
+      ],
+      "nearest_knee_speed_abs_mean": 0.3417835831642151,
+      "nearest_mean_body_velocity": [
+        -0.02696692699573994,
+        -0.32210860463197116,
+        0.009836270510066733
+      ],
+      "nearest_toe_proxy_fraction": 1.0,
+      "freeze_runs": [
+        {
+          "frames": [
+            6,
+            11
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            49,
+            53
+          ],
+          "duration_s": 0.1
+        },
+        {
+          "frames": [
+            107,
+            112
+          ],
+          "duration_s": 0.12
+        },
+        {
+          "frames": [
+            168,
+            172
+          ],
+          "duration_s": 0.1
+        }
+      ],
+      "nearest_frames_in_freeze_fraction": 0.0,
+      "global_nearest_count": 0
+    }
+  ]
+}

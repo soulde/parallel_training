@@ -1,0 +1,34 @@
+{
+  "checkpoint": "/home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_flat/2026-11-09_17-27-07_backward-ar-1e5-no-left-a026-fresh-30000-20261109T092650Z-495321/model_29999.pt",
+  "checkpoint_sha256": "4259b16a83d8bc4f2284fdeb92ef25a34a7dbb82205f0884e03f3ae2a7aca4a6",
+  "iteration_index": 29999,
+  "training_iterations": 30000,
+  "action_rate": -1e-05,
+  "reference_clips": 18,
+  "excluded_motion": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+  "policy_input_dim": 45,
+  "policy_output_dim": 12,
+  "amp_training_feature_dim": 42,
+  "control_dt_s": 0.02,
+  "simulation_dt_s": 0.005,
+  "self_collision": true,
+  "command_ranges": {
+    "lin_vel_x": [
+      -0.5,
+      0.7
+    ],
+    "lin_vel_y": [
+      -0.5,
+      0.5
+    ],
+    "ang_vel_z": [
+      -0.6,
+      0.6
+    ]
+  },
+  "policy_source": "/home/jvwei/robot_deploy_real/outputs/sim2sim_no_left_a026_30000_20261110T103016/policy.pt",
+  "policy_sha256": "c6f27bf9044246308285cd2eb21a3a1ff3298b58d0be49ca721908ce06c2b451",
+  "training_repository_commit": "c642904b5f9e38837154aa8f160e139211990d75",
+  "runtime_repository_commit": "bd6281ca798648ae6af5c59ef20197fd153b903f",
+  "note": "Raw TorchScript actor. No inference correction. Backward toe-support hesitation remains observed. Full optimizer checkpoint and runtime binaries are not included."
+}

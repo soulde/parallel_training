@@ -1,0 +1,445 @@
+{
+  "$comment": "Source: build-isaaclab-task-assets skill deploy.schema.json (Draft 7); local extension adds task, model/profile references, canonical joint order, and AMP contract metadata.",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sim2Real Deploy Configuration",
+  "description": "定义sim2real部署配置文件(deploy.json)的格式规范，用于从仿真训练到真实机器人部署的参数传递",
+  "type": "object",
+  "required": [
+    "format_version",
+    "step_dt",
+    "actuator",
+    "actions",
+    "observations",
+    "task",
+    "profile",
+    "model",
+    "joint_order",
+    "amp"
+  ],
+  "properties": {
+    "format_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "格式版本号，当前版本为1"
+    },
+    "step_dt": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "控制步长(秒)，等于 sim.dt * decimation"
+    },
+    "actuator": {
+      "type": "object",
+      "description": "执行器配置",
+      "properties": {
+        "stiffness": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "description": "关节PD控制器刚度Kp，按关节顺序排列"
+        },
+        "damping": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "description": "关节PD控制器阻尼Kd，按关节顺序排列"
+        }
+      },
+      "required": [
+        "stiffness",
+        "damping"
+      ]
+    },
+    "actions": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "动作空间定义",
+      "properties": {
+        "concat": {
+          "type": "object",
+          "description": "动作拼接定义，dim为拼接维度（同torch.cat）",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "dim",
+              "keys"
+            ],
+            "properties": {
+              "dim": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "拼接维度，同torch.cat的dim参数"
+              },
+              "keys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "description": "引用的action term名称列表"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/action_term"
+      }
+    },
+    "observations": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "观测空间定义",
+      "properties": {
+        "concat": {
+          "type": "object",
+          "description": "观测拼接定义，dim为拼接维度（同torch.cat）",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "dim",
+              "keys"
+            ],
+            "properties": {
+              "dim": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "拼接维度，同torch.cat的dim参数"
+              },
+              "keys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "description": "引用的obs term名称列表"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/obs_term"
+      }
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "gym_id",
+        "simulation_dt",
+        "decimation",
+        "action_dim",
+        "policy_observation_dim",
+        "critic_observation_dim",
+        "command_ranges"
+      ],
+      "properties": {
+        "gym_id": {
+          "type": "string"
+        },
+        "simulation_dt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "decimation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action_dim": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "policy_observation_dim": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "critic_observation_dim": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "command_ranges": {
+          "type": "object",
+          "required": [
+            "lin_vel_x",
+            "lin_vel_y",
+            "ang_vel_z"
+          ],
+          "properties": {
+            "lin_vel_x": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "lin_vel_y": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "ang_vel_z": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "joint_order": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "amp": {
+      "type": "object",
+      "required": [
+        "reference_joint_order",
+        "feature_dim",
+        "key_body_names"
+      ],
+      "properties": {
+        "reference_joint_order": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "feature_dim": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "key_body_names": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "action_term": {
+      "type": "object",
+      "required": [
+        "type",
+        "dim",
+        "scale"
+      ],
+      "properties": {
+        "dim": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "description": "动作维度"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "joint_position",
+            "joint_velocity",
+            "joint_torque"
+          ],
+          "description": "动作类型"
+        },
+        "scale": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "description": "统一动作缩放因子"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 1,
+              "description": "逐关节动作缩放因子"
+            }
+          ]
+        },
+        "offset": {
+          "oneOf": [
+            {
+              "type": "number",
+              "description": "统一动作偏移量（含default_joint_pos）"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "description": "逐关节动作偏移量（含default_joint_pos）"
+            }
+          ]
+        },
+        "clip": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1,
+          "description": "动作裁剪范围，每个元素为 [min, max]"
+        },
+        "joints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "有序关节名称列表，按动作顺序排列"
+        }
+      },
+      "additionalProperties": false
+    },
+    "obs_term": {
+      "type": "object",
+      "required": [
+        "type",
+        "dim",
+        "scale"
+      ],
+      "properties": {
+        "dim": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "description": "观测维度"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "velocity_command",
+            "joint_position",
+            "joint_velocity",
+            "joint_torque",
+            "projected_gravity",
+            "base_ang_vel",
+            "array",
+            "language_token",
+            "last_action"
+          ],
+          "description": "观测类型"
+        },
+        "scale": {
+          "oneOf": [
+            {
+              "type": "number",
+              "description": "统一观测缩放因子"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "description": "逐维度观测缩放因子"
+            }
+          ]
+        },
+        "offset": {
+          "oneOf": [
+            {
+              "type": "number",
+              "description": "统一观测偏移量"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "description": "逐维度观测偏移量"
+            }
+          ]
+        },
+        "clip": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "统一裁剪范围 [min, max]"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1,
+              "description": "逐维度裁剪范围"
+            }
+          ]
+        },
+        "joints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "有序关节名称列表，按观测量顺序排列（仅joint_position/joint_velocity/joint_torque类型）"
+        },
+        "params": {
+          "type": "object",
+          "description": "观测函数的额外参数"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

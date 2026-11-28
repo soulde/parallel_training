@@ -1,0 +1,4 @@
+{
+  "runtime": "/home/jvwei/robot_deploy_real/outputs/sim2sim_no_left_a026_30000_20261110T103016",
+  "checkpoint": "/home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_flat/2026-11-09_17-27-07_backward-ar-1e5-no-left-a026-fresh-30000-20261109T092650Z-495321/model_29999.pt"
+}

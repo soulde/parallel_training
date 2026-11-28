@@ -1,0 +1,170 @@
+[
+  {
+    "clip": "amp_turn_walk_360_R_003__A255_valid_000.npz",
+    "backward_straight_frames": 25,
+    "median_vx": -0.14135987463957897,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.0,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": null
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.0,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": null
+      }
+    }
+  },
+  {
+    "clip": "amp_walk_backward_loop_002__A026_valid_000.npz",
+    "backward_straight_frames": 436,
+    "median_vx": -0.4614324849189565,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.3486238532110092,
+        "slow_toe_fraction_of_backward": 0.0045871559633027525,
+        "slow_toe_longest_s": 0.02,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 3.7582592964172363
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.24311926605504589,
+        "slow_toe_fraction_of_backward": 0.011467889908256881,
+        "slow_toe_longest_s": 0.02,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 3.829014301300049
+      }
+    }
+  },
+  {
+    "clip": "amp_walk_backward_loop_002__A033_valid_000.npz",
+    "backward_straight_frames": 414,
+    "median_vx": -0.3489012990214635,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.2753623188405797,
+        "slow_toe_fraction_of_backward": 0.00966183574879227,
+        "slow_toe_longest_s": 0.02,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 2.5623316764831543
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.1497584541062802,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 2.8242976665496826
+      }
+    }
+  },
+  {
+    "clip": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_M_valid_000.npz",
+    "backward_straight_frames": 111,
+    "median_vx": -0.4560227701877123,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.26126126126126126,
+        "slow_toe_fraction_of_backward": 0.018018018018018018,
+        "slow_toe_longest_s": 0.02,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 2.824263334274292
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.3153153153153153,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 2.6558802127838135
+      }
+    }
+  },
+  {
+    "clip": "amp_walk_ff_loop_180_R_walk_arc_cw_loop_R_walk_ff_loop_360_R_003__A479_valid_000.npz",
+    "backward_straight_frames": 112,
+    "median_vx": -0.4493646810012055,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.38392857142857145,
+        "slow_toe_fraction_of_backward": 0.017857142857142856,
+        "slow_toe_longest_s": 0.02,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 3.235410213470459
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.21428571428571427,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 3.1312966346740723
+      }
+    }
+  },
+  {
+    "clip": "amp_walk_ff_loop_360_R_003__A234_valid_000.npz",
+    "backward_straight_frames": 156,
+    "median_vx": -0.40587164474985804,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.3782051282051282,
+        "slow_toe_fraction_of_backward": 0.01282051282051282,
+        "slow_toe_longest_s": 0.02,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 4.29620361328125
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.36538461538461536,
+        "slow_toe_fraction_of_backward": 0.01282051282051282,
+        "slow_toe_longest_s": 0.02,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 3.9928109645843506
+      }
+    }
+  },
+  {
+    "clip": "amp_walk_forward_normal_004__A417_valid_000.npz",
+    "backward_straight_frames": 11,
+    "median_vx": -0.1414115734170342,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.0,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": null
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.0,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": null
+      }
+    }
+  },
+  {
+    "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+    "backward_straight_frames": 13,
+    "median_vx": -0.24803211193824887,
+    "sides": {
+      "left": {
+        "toe_fraction_of_backward": 0.3076923076923077,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": 0.7651591897010803
+      },
+      "right": {
+        "toe_fraction_of_backward": 0.0,
+        "slow_toe_fraction_of_backward": 0.0,
+        "slow_toe_longest_s": 0.0,
+        "slow_toe_episodes_ge_0.2s": 0,
+        "knee_speed_during_toe_median": null
+      }
+    }
+  }
+]

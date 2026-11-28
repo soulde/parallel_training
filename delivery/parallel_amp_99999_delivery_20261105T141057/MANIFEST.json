@@ -1,0 +1,31 @@
+{
+  "checkpoint": "/home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_flat/2026-10-31_09-05-43_amp-flat-ball-armature-rand-100k-20261031T010257Z-1038150/model_99999.pt",
+  "iteration_index": 99999,
+  "training_iterations": 100000,
+  "policy_input_dim": 45,
+  "policy_output_dim": 12,
+  "control_dt_s": 0.02,
+  "simulation_dt_s": 0.005,
+  "training_git_commit": "c642904b5f9e38837154aa8f160e139211990d75",
+  "deploy_runtime_git_commit": "bd6281ca798648ae6af5c59ef20197fd153b903f",
+  "command_ranges": {
+    "lin_vel_x": [
+      -0.5,
+      0.7
+    ],
+    "lin_vel_y": [
+      -0.5,
+      0.5
+    ],
+    "ang_vel_z": [
+      -0.6,
+      0.6
+    ]
+  },
+  "passive_ball_armature_kg_m2": 0.0001,
+  "training_armature_scale": [
+    0.8,
+    1.2
+  ],
+  "note": "Exported inference policy included; full optimizer checkpoint not included."
+}

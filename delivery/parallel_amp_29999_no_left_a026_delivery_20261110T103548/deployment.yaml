@@ -1,0 +1,36 @@
+control:
+  damping_kd: 0.3
+  default_kd: 2.5
+  default_kp: 80.0
+  gain_smoothing_time_s: 0.2
+  mode_bindings:
+    button_a: vel
+    button_b: damping
+    button_x: default
+  safety_state: damping
+dds:
+  cyclonedds_uri: ''
+  domain_id: 0
+  enable_state_topic: robot/enable_state
+  motor_command_topic: robot/motor_command
+  state_timeout_s: 0.25
+  state_topic: robot/state
+  xbox_timeout_s: 0.5
+  xbox_topic: robot/xbox_input
+deploys:
+  amp_motor_flat: deploy.json
+driver:
+  domain_id: 0
+  motor_command_topic: robot/motor_command
+  state_topic: robot/state
+  type: dds_driver
+joystick:
+  mapping_file: xbox_keyboard.yaml
+policies:
+  parallel_amp_motor_flat:
+    deploy: amp_motor_flat
+    device: cpu
+    model: parallel_amp_29999.pt
+profile: assets/description/profile.json
+routes:
+  vel: parallel_amp_motor_flat

@@ -1,0 +1,87 @@
+{
+  "checkpoint": "/home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_flat/2026-11-09_00-01-29_backward-ar-reduced-resume-5000-to30000-20261108T160111Z-404227/model_29999.pt",
+  "feature_dim": 42,
+  "reward_units": "mean combined reward per control step; task*.02*.65, AMP*.06",
+  "limitations": [
+    "Offline reconstruction of sim2sim states, not a Newton training rollout or causal intervention.",
+    "Action-rate reconstructed at motor command arrival boundaries; contact histories not stored, but no forbidden-body contacts found.",
+    "Uses final frozen discriminator; training-time discriminator changed over learning."
+  ],
+  "phases": {
+    "enter_plateau": {
+      "samples": 13,
+      "velocity_body_mean": [
+        -0.27095762149578906,
+        0.037916838870779304,
+        -0.023033447061842495,
+        0.18322956164460208,
+        -0.02502468163083373,
+        -0.13422023765514393
+      ],
+      "discriminator_mean": -0.12649300694465637,
+      "style_unscaled_mean": 0.6791645884513855,
+      "contributions": {
+        "linear_tracking": 0.049525518925524634,
+        "yaw_tracking": 0.01611354252397857,
+        "linear_rms": -9.851331849319652e-05,
+        "yaw_rms": -0.000216501393030138,
+        "action_rate": -1.601616472753718e-07,
+        "joint_limits": 0.0,
+        "collision": 0.0,
+        "termination": 0.0,
+        "amp": 0.04074987396597862,
+        "total": 0.10607375968262883
+      }
+    },
+    "plateau": {
+      "samples": 13,
+      "velocity_body_mean": [
+        -0.2537930676619193,
+        -0.002559575451340964,
+        -0.01040503106082918,
+        -0.07567927101023424,
+        -0.10506578110117296,
+        -0.035491336779934164
+      ],
+      "discriminator_mean": 0.12394014745950699,
+      "style_unscaled_mean": 0.8080193400382996,
+      "contributions": {
+        "linear_tracking": 0.05081316844604876,
+        "yaw_tracking": 0.025134945475261457,
+        "linear_rms": -9.182436154754035e-05,
+        "yaw_rms": -5.296330583899037e-05,
+        "action_rate": -6.454770275217783e-09,
+        "joint_limits": -1.5398005454024531e-06,
+        "collision": 0.0,
+        "termination": 0.0,
+        "amp": 0.04848115146160126,
+        "total": 0.1242829328930132
+      }
+    },
+    "leave_plateau": {
+      "samples": 16,
+      "velocity_body_mean": [
+        -0.23906795466119996,
+        -0.009174064825140885,
+        -0.013426185904166893,
+        -0.0976419758942429,
+        0.10410531393996411,
+        0.015444295443318427
+      ],
+      "discriminator_mean": -0.045890916138887405,
+      "style_unscaled_mean": 0.7238156795501709,
+      "contributions": {
+        "linear_tracking": 0.05004033615894908,
+        "yaw_tracking": 0.025241635074211195,
+        "linear_rms": -0.00012103073266760787,
+        "yaw_rms": -4.5049455810859985e-05,
+        "action_rate": -4.2391348298660314e-08,
+        "joint_limits": 0.0,
+        "collision": 0.0,
+        "termination": 0.0,
+        "amp": 0.043428935110569,
+        "total": 0.11854478772202345
+      }
+    }
+  }
+}

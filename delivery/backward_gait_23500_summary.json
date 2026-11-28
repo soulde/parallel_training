@@ -1,0 +1,95 @@
+{
+  "checkpoint": 23500,
+  "environments": 32,
+  "dt": 0.02,
+  "phase_steps": 800,
+  "warmup_steps_discarded": 200,
+  "toe_only_definition": "toe z <12mm and heel > toe+25mm, root z >0.45m",
+  "results": [
+    {
+      "command_vx": -0.3,
+      "median_actual_vx": -0.27972614765167236,
+      "feet": {
+        "left": {
+          "toe_only_support_fraction": 0.08885416666666666,
+          "toe_support_duration_p50_p95_max_s": [
+            0.14,
+            0.32,
+            0.42
+          ],
+          "knee_median_rad": 0.6481238007545471,
+          "knee_median_abs_velocity_rad_s": 1.7197976112365723,
+          "knee_soft_limit_violation_fraction": 0.0
+        },
+        "right": {
+          "toe_only_support_fraction": 0.2875520833333333,
+          "toe_support_duration_p50_p95_max_s": [
+            0.32,
+            0.52,
+            0.64
+          ],
+          "knee_median_rad": 0.8305631875991821,
+          "knee_median_abs_velocity_rad_s": 0.7345970273017883,
+          "knee_soft_limit_violation_fraction": 0.0
+        }
+      }
+    },
+    {
+      "command_vx": -0.5,
+      "median_actual_vx": -0.46538546681404114,
+      "feet": {
+        "left": {
+          "toe_only_support_fraction": 0.21776041666666668,
+          "toe_support_duration_p50_p95_max_s": [
+            0.16,
+            0.32,
+            0.74
+          ],
+          "knee_median_rad": 0.7295985221862793,
+          "knee_median_abs_velocity_rad_s": 1.7653446197509766,
+          "knee_soft_limit_violation_fraction": 0.0
+        },
+        "right": {
+          "toe_only_support_fraction": 0.24786458333333333,
+          "toe_support_duration_p50_p95_max_s": [
+            0.24,
+            0.34,
+            0.44
+          ],
+          "knee_median_rad": 0.8275560736656189,
+          "knee_median_abs_velocity_rad_s": 1.2710288763046265,
+          "knee_soft_limit_violation_fraction": 0.0
+        }
+      }
+    },
+    {
+      "command_vx": 0.3,
+      "median_actual_vx": 0.28553295135498047,
+      "feet": {
+        "left": {
+          "toe_only_support_fraction": 0.11760416666666666,
+          "toe_support_duration_p50_p95_max_s": [
+            0.1,
+            0.16,
+            0.26
+          ],
+          "knee_median_rad": 0.619681715965271,
+          "knee_median_abs_velocity_rad_s": 4.7845354080200195,
+          "knee_soft_limit_violation_fraction": 0.0
+        },
+        "right": {
+          "toe_only_support_fraction": 0.08005208333333333,
+          "toe_support_duration_p50_p95_max_s": [
+            0.06,
+            0.12,
+            0.18
+          ],
+          "knee_median_rad": 0.5995506048202515,
+          "knee_median_abs_velocity_rad_s": 6.25886869430542,
+          "knee_soft_limit_violation_fraction": 0.0
+        }
+      }
+    }
+  ],
+  "conclusion": "No direct knee/hip/ankle hard-limit lock in sampled toe support. Longer right toe support and slower knee motion during backward gait. Reference soft-limit conflict is real but its causality for this symptom is unverified."
+}

@@ -1,0 +1,64 @@
+{
+  "model": "J*omega_dot + B*omega + Tc*tanh(omega/sign_speed) + bias = measured_torque",
+  "parameters": {
+    "equivalent_inertia_kg_m2": 0.07107698470690478,
+    "viscous_friction_Nm_per_rad_s": 7.011240260904437e-07,
+    "coulomb_friction_Nm": 0.6463644910476953,
+    "torque_bias_Nm": -0.044849023008857965
+  },
+  "approx_95_percent_local_ci": {
+    "equivalent_inertia_kg_m2": [
+      0.07042662701091167,
+      0.0717273424028979
+    ],
+    "viscous_friction_Nm_per_rad_s": [
+      -0.005422904972350502,
+      0.005424307220402683
+    ],
+    "coulomb_friction_Nm": [
+      0.6267491424763495,
+      0.6659798396190412
+    ],
+    "torque_bias_Nm": [
+      -0.046609101902408766,
+      -0.043088944115307164
+    ]
+  },
+  "standard_errors_are": "local least-squares covariance approximation; does not include Kt uncertainty",
+  "sign_speed_rad_s": 0.03,
+  "training_velocity_rmse_rad_s": 0.4606053002108462,
+  "training_velocity_r_squared": 0.9740549949276467,
+  "holdout_velocity_rmse_rad_s": 0.25981719680298393,
+  "fit_jacobian_condition_number": 488.0158938354142,
+  "excitation_coverage": {
+    "positive_speed_samples": 2107,
+    "negative_speed_samples": 1784,
+    "speed_min_rad_s": -4.67252747253,
+    "speed_max_rad_s": 13.4549450549
+  },
+  "warnings": [
+    "Viscous friction is not resolved above zero at the approximate 95% local interval; do not treat its point estimate as established."
+  ],
+  "samples": {
+    "data/encos_ec_a10020_id2_inertia_friction_6nm_repeat2.csv": {
+      "valid": 2111,
+      "training": 1689,
+      "holdout": 422,
+      "model": "ENCOS EC-A10020-P1-12",
+      "kt_nm_per_a": 2.5
+    },
+    "data/encos_ec_a10020_id2_sweep_6nm_1_100hz_repeat2.csv": {
+      "valid": 2081,
+      "training": 1665,
+      "holdout": 416,
+      "model": "ENCOS EC-A10020-P1-12",
+      "kt_nm_per_a": 2.5
+    }
+  },
+  "optimizer": {
+    "success": true,
+    "message": "`ftol` termination condition is satisfied.",
+    "cost": 29.842246103535643,
+    "nfev": 26
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "model": "J*omega_dot + B*omega + Tc*tanh(omega/sign_speed) + bias = measured_torque",
+  "parameters": {
+    "equivalent_inertia_kg_m2": 0.04833792052169771,
+    "viscous_friction_Nm_per_rad_s": 1.8211363179442958e-06,
+    "coulomb_friction_Nm": 0.43953715383672864,
+    "torque_bias_Nm": -0.030497943980707726
+  },
+  "approx_95_percent_local_ci": {
+    "equivalent_inertia_kg_m2": [
+      0.047894735929828985,
+      0.04878110511356644
+    ],
+    "viscous_friction_Nm_per_rad_s": [
+      -0.003678004115696627,
+      0.0036816463883325157
+    ],
+    "coulomb_friction_Nm": [
+      0.42620809907806595,
+      0.45286620859539134
+    ],
+    "torque_bias_Nm": [
+      -0.03169610843138308,
+      -0.02929977953003237
+    ]
+  },
+  "standard_errors_are": "local least-squares covariance approximation; does not include Kt uncertainty",
+  "sign_speed_rad_s": 0.03,
+  "training_velocity_rmse_rad_s": 0.46066372975786285,
+  "training_velocity_r_squared": 0.974048412063553,
+  "holdout_velocity_rmse_rad_s": 0.2598217027468482,
+  "fit_jacobian_condition_number": 714.1533248215064,
+  "excitation_coverage": {
+    "positive_speed_samples": 2107,
+    "negative_speed_samples": 1784,
+    "speed_min_rad_s": -4.67252747253,
+    "speed_max_rad_s": 13.4549450549
+  },
+  "warnings": [
+    "Viscous friction is not resolved above zero at the approximate 95% local interval; do not treat its point estimate as established."
+  ],
+  "samples": {
+    "data/derived_a10020_kt1p7/encos_ec_a10020_id2_inertia_friction_6nm_repeat2_kt1p7.csv": {
+      "valid": 2111,
+      "training": 1689,
+      "holdout": 422,
+      "model": "ENCOS EC-A10020-P1-12",
+      "kt_nm_per_a": 1.7
+    },
+    "data/derived_a10020_kt1p7/encos_ec_a10020_id2_sweep_6nm_1_100hz_repeat2_kt1p7.csv": {
+      "valid": 2081,
+      "training": 1665,
+      "holdout": 416,
+      "model": "ENCOS EC-A10020-P1-12",
+      "kt_nm_per_a": 1.7
+    }
+  },
+  "optimizer": {
+    "success": true,
+    "message": "`ftol` termination condition is satisfied.",
+    "cost": 29.84259008372505,
+    "nfev": 34
+  }
+}

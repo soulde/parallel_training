@@ -1,0 +1,871 @@
+[
+  {
+    "clip": "amp_turn_walk_360_R_003__A255_valid_000.npz",
+    "total_frames": 299,
+    "identical_transitions": 18,
+    "runs": [
+      {
+        "frames_inclusive": [
+          101,
+          113
+        ],
+        "frames": 13,
+        "duration_s": 0.26,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_ff_loop_180_R_001__A054_valid_000.npz",
+    "total_frames": 227,
+    "identical_transitions": 15,
+    "runs": [
+      {
+        "frames_inclusive": [
+          113,
+          119
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          173,
+          179
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_ff_loop_225_R_001__A420_valid_000.npz",
+    "total_frames": 221,
+    "identical_transitions": 24,
+    "runs": [
+      {
+        "frames_inclusive": [
+          36,
+          45
+        ],
+        "frames": 10,
+        "duration_s": 0.2,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          105,
+          112
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          175,
+          182
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_ff_loop_270_R_003__A236_valid_000.npz",
+    "total_frames": 173,
+    "identical_transitions": 28,
+    "runs": [
+      {
+        "frames_inclusive": [
+          6,
+          11
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          49,
+          53
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          107,
+          112
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          168,
+          172
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": false
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_ff_loop_315_R_001__A237_valid_000.npz",
+    "total_frames": 323,
+    "identical_transitions": 65,
+    "runs": [
+      {
+        "frames_inclusive": [
+          15,
+          22
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          33,
+          39
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          89,
+          97
+        ],
+        "frames": 9,
+        "duration_s": 0.18,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          109,
+          115
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          160,
+          168
+        ],
+        "frames": 9,
+        "duration_s": 0.18,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          177,
+          185
+        ],
+        "frames": 9,
+        "duration_s": 0.18,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          233,
+          240
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          251,
+          257
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          302,
+          309
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_forward_normal_004__A417_valid_000.npz",
+    "total_frames": 1503,
+    "identical_transitions": 31,
+    "runs": [
+      {
+        "frames_inclusive": [
+          654,
+          658
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          1108,
+          1116
+        ],
+        "frames": 9,
+        "duration_s": 0.18,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_sideway_045_loop_003__A024_valid_000.npz",
+    "total_frames": 587,
+    "identical_transitions": 77,
+    "runs": [
+      {
+        "frames_inclusive": [
+          54,
+          62
+        ],
+        "frames": 9,
+        "duration_s": 0.18,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          73,
+          77
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          113,
+          120
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          130,
+          135
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          176,
+          180
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          189,
+          195
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          211,
+          216
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          230,
+          237
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          248,
+          253
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          288,
+          293
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          305,
+          312
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          327,
+          331
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_sideway_090_loop_002__A024_valid_000.npz",
+    "total_frames": 478,
+    "identical_transitions": 112,
+    "runs": [
+      {
+        "frames_inclusive": [
+          71,
+          79
+        ],
+        "frames": 9,
+        "duration_s": 0.18,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          93,
+          105
+        ],
+        "frames": 13,
+        "duration_s": 0.26,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          139,
+          144
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          158,
+          167
+        ],
+        "frames": 10,
+        "duration_s": 0.2,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          178,
+          182
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          200,
+          205
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          215,
+          226
+        ],
+        "frames": 12,
+        "duration_s": 0.24,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          233,
+          240
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          254,
+          260
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          271,
+          283
+        ],
+        "frames": 13,
+        "duration_s": 0.26,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          293,
+          300
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          315,
+          319
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          332,
+          339
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          346,
+          351
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          361,
+          366
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_sideway_135_loop_002__A039_valid_000.npz",
+    "total_frames": 518,
+    "identical_transitions": 31,
+    "runs": [
+      {
+        "frames_inclusive": [
+          103,
+          108
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          174,
+          178
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          243,
+          247
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          293,
+          297
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          434,
+          440
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+    "total_frames": 894,
+    "identical_transitions": 162,
+    "runs": [
+      {
+        "frames_inclusive": [
+          83,
+          95
+        ],
+        "frames": 13,
+        "duration_s": 0.26,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          106,
+          110
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          149,
+          159
+        ],
+        "frames": 11,
+        "duration_s": 0.22,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          167,
+          173
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          210,
+          220
+        ],
+        "frames": 11,
+        "duration_s": 0.22,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          228,
+          234
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          269,
+          280
+        ],
+        "frames": 12,
+        "duration_s": 0.24,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          289,
+          295
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          337,
+          347
+        ],
+        "frames": 11,
+        "duration_s": 0.22,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          356,
+          361
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          397,
+          406
+        ],
+        "frames": 10,
+        "duration_s": 0.2,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          417,
+          425
+        ],
+        "frames": 9,
+        "duration_s": 0.18,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          462,
+          472
+        ],
+        "frames": 11,
+        "duration_s": 0.22,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          480,
+          485
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          525,
+          535
+        ],
+        "frames": 11,
+        "duration_s": 0.22,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          544,
+          550
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          590,
+          597
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          608,
+          613
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          655,
+          661
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          674,
+          678
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          717,
+          721
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      }
+    ]
+  },
+  {
+    "clip": "amp_walk_sideway_right_loop_003__A032_valid_000.npz",
+    "total_frames": 617,
+    "identical_transitions": 91,
+    "runs": [
+      {
+        "frames_inclusive": [
+          108,
+          112
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          125,
+          129
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          155,
+          159
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          172,
+          177
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          204,
+          209
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          220,
+          225
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          300,
+          305
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          316,
+          322
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          363,
+          367
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          372,
+          376
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          394,
+          400
+        ],
+        "frames": 7,
+        "duration_s": 0.14,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          413,
+          417
+        ],
+        "frames": 5,
+        "duration_s": 0.1,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          425,
+          430
+        ],
+        "frames": 6,
+        "duration_s": 0.12,
+        "internal": true
+      },
+      {
+        "frames_inclusive": [
+          472,
+          479
+        ],
+        "frames": 8,
+        "duration_s": 0.16,
+        "internal": true
+      }
+    ]
+  }
+]

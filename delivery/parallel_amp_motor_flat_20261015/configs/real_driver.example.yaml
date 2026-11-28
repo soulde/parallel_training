@@ -1,0 +1,46 @@
+# ENCOS real robot Driver. Replace profile and device paths with the deployed setup.
+profile: ../assets/parallel_asset/description/profile.json
+
+dds:
+  domain_id: 0
+  cyclonedds_uri: ""
+  state_topic: robot/state
+  motor_command_topic: robot/motor_command
+
+usb2can:
+  devices:
+    can0: /dev/USB2CAN0
+    can1: /dev/USB2CAN1
+  buses:
+    - {device: can0, channel: 1}
+    - {device: can0, channel: 2}
+    - {device: can1, channel: 1}
+    - {device: can1, channel: 2}
+  # Example allocation only. Confirm each motor's CAN ID and direction on the robot.
+  # Motor encoders are physically zeroed; no software offset is configured here.
+  motors:
+    - {joint: left_hip_pitch_joint, device: can0, channel: 1, can_id: 1, direction: 1}
+    - {joint: left_hip_roll_joint, device: can0, channel: 1, can_id: 2, direction: 1}
+    - {joint: left_hip_yaw_joint, device: can0, channel: 1, can_id: 3, direction: 1}
+    - {joint: left_knee_joint, device: can0, channel: 2, can_id: 1, direction: 1}
+    - {joint: right_hip_pitch_joint, device: can0, channel: 2, can_id: 2, direction: 1}
+    - {joint: right_hip_roll_joint, device: can0, channel: 2, can_id: 3, direction: 1}
+    - {joint: right_hip_yaw_joint, device: can1, channel: 1, can_id: 1, direction: 1}
+    - {joint: right_knee_joint, device: can1, channel: 1, can_id: 2, direction: 1}
+    - {joint: left_ankle_rocker_a_joint, device: can1, channel: 1, can_id: 3, direction: 1}
+    - {joint: left_ankle_rocker_b_joint, device: can1, channel: 2, can_id: 1, direction: 1}
+    - {joint: right_ankle_rocker_a_joint, device: can1, channel: 2, can_id: 2, direction: 1}
+    - {joint: right_ankle_rocker_b_joint, device: can1, channel: 2, can_id: 3, direction: 1}
+
+imu:
+  device: /dev/ttyUSB0
+  baud: 115200
+  rate_hz: 100
+  # Quaternion x, y, z, w. Change for the actual IMU mounting orientation.
+  sensor_to_base: [0.0, 0.0, 0.0, 1.0]
+
+command_tx_hz: 1000.0
+motor_timeout_s: 0.1
+imu_timeout_s: 0.1
+command_timeout_s: 0.25
+damping_kd: 2.5

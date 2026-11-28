@@ -1,0 +1,14 @@
+[
+  {
+    "file": "amp_walk_backward_loop_002__A033_valid_000.npz",
+    "moving_seconds": 11.88,
+    "left_toe_fraction_moving": 0.058922558922558925,
+    "right_toe_fraction_moving": 0.05387205387205387
+  },
+  {
+    "file": "amp_walk_backward_loop_002__A026_valid_000.npz",
+    "moving_seconds": 11.84,
+    "left_toe_fraction_moving": 0.057432432432432436,
+    "right_toe_fraction_moving": 0.03209459459459459
+  }
+]

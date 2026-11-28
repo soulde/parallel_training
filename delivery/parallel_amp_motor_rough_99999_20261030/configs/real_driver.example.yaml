@@ -1,0 +1,135 @@
+profile: ../assets/parallel_asset/description/profile.json
+joint_effort_unit: ampere
+dds:
+  domain_id: 0
+  cyclonedds_uri: ''
+  state_topic: robot/state
+  motor_command_topic: robot/motor_command
+  enable_state_topic: robot/enable_state
+usb2can:
+  devices:
+    can0: /dev/USB2CAN0
+    can1: /dev/USB2CAN1
+  buses:
+  - device: can0
+    channel: 1
+  - device: can0
+    channel: 2
+  - device: can1
+    channel: 1
+  - device: can1
+    channel: 2
+  motor_types:
+    A4310:
+      kp:
+      - 0
+      - 500
+      kd:
+      - 0
+      - 5
+    A8112:
+      kp:
+      - 0
+      - 500
+      kd:
+      - 0
+      - 5
+    A10020:
+      kp:
+      - 0
+      - 500
+      kd:
+      - 0
+      - 50
+  motors:
+  - joint: left_hip_pitch_joint
+    type: A8112
+    device: can0
+    channel: 1
+    can_id: 1
+    direction: 1
+  - joint: left_hip_roll_joint
+    type: A8112
+    device: can0
+    channel: 1
+    can_id: 2
+    direction: 1
+  - joint: left_hip_yaw_joint
+    type: A8112
+    device: can0
+    channel: 1
+    can_id: 3
+    direction: -1
+  - joint: left_knee_joint
+    type: A8112
+    device: can0
+    channel: 2
+    can_id: 1
+    direction: -1
+  - joint: left_ankle_rocker_a_joint
+    type: A8112
+    device: can0
+    channel: 2
+    can_id: 2
+    direction: -1
+  - joint: left_ankle_rocker_b_joint
+    type: A8112
+    device: can0
+    channel: 2
+    can_id: 3
+    direction: -1
+  - joint: right_hip_pitch_joint
+    type: A8112
+    device: can1
+    channel: 1
+    can_id: 1
+    direction: -1
+  - joint: right_hip_roll_joint
+    type: A8112
+    device: can1
+    channel: 1
+    can_id: 2
+    direction: 1
+  - joint: right_hip_yaw_joint
+    type: A8112
+    device: can1
+    channel: 1
+    can_id: 3
+    direction: -1
+  - joint: right_knee_joint
+    type: A8112
+    device: can1
+    channel: 2
+    can_id: 1
+    direction: 1
+  - joint: right_ankle_rocker_a_joint
+    type: A8112
+    device: can1
+    channel: 2
+    can_id: 2
+    direction: 1
+  - joint: right_ankle_rocker_b_joint
+    type: A8112
+    device: can1
+    channel: 2
+    can_id: 3
+    direction: 1
+imu:
+  device: /dev/ttyACM0
+  baud: 115200
+  rate_hz: 100
+  sensor_to_base:
+  - - 1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - -1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - -1.0
+command_tx_hz: 50.0
+motor_timeout_s: 0.1
+imu_timeout_s: 0.1
+command_timeout_s: 0.25
+damping_kd: 0.3

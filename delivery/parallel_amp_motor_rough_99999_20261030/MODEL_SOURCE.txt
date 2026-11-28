@@ -1,0 +1,7 @@
+Training checkpoint: /home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_rough/2026-10-25_14-38-44_exp-action-rate-1e3-xy-sigma0125-resume-52500-to-100000-20261025T063840Z-1537131/model_99999.pt
+Task: ParallelTraining-Amp-Parallel-Motor-Rough
+Completed iteration: 99,999 (100,000 iterations)
+TorchScript export: /home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_rough/2026-10-25_14-38-44_exp-action-rate-1e3-xy-sigma0125-resume-52500-to-100000-20261025T063840Z-1537131/exported/policy.pt
+ONNX export: /home/jvwei/parallel_training/logs/rsl_rl/parallel_amp_motor_rough/2026-10-25_14-38-44_exp-action-rate-1e3-xy-sigma0125-resume-52500-to-100000-20261025T063840Z-1537131/exported/policy.onnx (+ policy.onnx.data)
+Deploy contract: action_dim=12, policy_observation_dim=45, critic_observation_dim=235, step_dt=0.02s
+Command range: vx [-0.6, 0.7] m/s, vy [-0.3, 0.3] m/s, yaw rate [-1.0, 1.0] rad/s

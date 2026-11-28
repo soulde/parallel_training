@@ -1,0 +1,1 @@
+Robot fell during DDS handshake before policy enabled. Do not use these walking metrics. Offline model also lacked added floating-root joint; superseded by corrected capture.

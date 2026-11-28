@@ -1,0 +1,156 @@
+seed: 42
+device: cuda:0
+num_steps_per_env: 24
+init_at_random_ep_len: true
+max_iterations: 100000
+empirical_normalization: {}
+obs_groups:
+  actor:
+  - policy
+  critic:
+  - critic
+  discriminator:
+  - amp
+clip_actions: 100.0
+check_for_nan: true
+save_interval: 500
+experiment_name: parallel_amp_motor_flat
+run_name: amp-flat-ball-armature-rand-100k-20261031T010257Z-1038150
+logger: tensorboard
+neptune_project: isaaclab
+wandb_project: isaaclab
+resume: false
+load_run: .*
+load_checkpoint: model_.*.pt
+class_name: OnPolicyRunner
+actor:
+  class_name: MLPModel
+  hidden_dims:
+  - 512
+  - 256
+  - 128
+  activation: elu
+  obs_normalization: false
+  distribution_cfg:
+    class_name: GaussianDistribution
+    init_std: 1.0
+    std_type: log
+    std_range: !!python/tuple
+    - 1.0e-06
+    - 1000000.0
+critic:
+  class_name: MLPModel
+  hidden_dims:
+  - 512
+  - 256
+  - 128
+  activation: elu
+  obs_normalization: false
+  distribution_cfg: null
+algorithm:
+  class_name: rsl_rl.algorithms:AMP
+  num_learning_epochs: 5
+  num_mini_batches: 4
+  learning_rate: 0.0005
+  schedule: adaptive
+  gamma: 0.99
+  lam: 0.95
+  entropy_coef: 0.005
+  desired_kl: 0.02
+  max_grad_norm: 1.0
+  optimizer: adam
+  value_loss_coef: 1.0
+  use_clipped_value_loss: true
+  clip_param: 0.2
+  normalize_advantage_per_mini_batch: false
+  share_cnn_encoders: false
+  rnd_cfg: null
+  symmetry_cfg: null
+  motion_dir: /home/jvwei/parallel_training/data/ball45_mujoco_limited_ramped_20261019
+  rsi_motion_dir: ''
+  motion_file_pattern: amp_.*[.]npz
+  motion_dataset_format: variable_dof
+  amp_coordinate_frame: body
+  joint_names:
+  - left_hip_pitch_joint
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - left_knee_joint
+  - left_ankle_pitch_joint
+  - left_ankle_roll_joint
+  - right_hip_pitch_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  - right_knee_joint
+  - right_ankle_pitch_joint
+  - right_ankle_roll_joint
+  rsi_joint_names:
+  - left_hip_pitch_joint
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - left_knee_joint
+  - left_ankle_rocker_a_joint
+  - left_ankle_rod_a_joint
+  - left_ankle_rocker_b_joint
+  - left_ankle_rod_b_joint
+  - left_ankle_pitch_joint
+  - left_ankle_roll_joint
+  - right_hip_pitch_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  - right_knee_joint
+  - right_ankle_rocker_a_joint
+  - right_ankle_rod_a_joint
+  - right_ankle_rocker_b_joint
+  - right_ankle_rod_b_joint
+  - right_ankle_pitch_joint
+  - right_ankle_roll_joint
+  rsi_support_body_boxes:
+    left_ankle_roll_link: !!python/tuple
+    - - 0.00991336265
+      - -1.5916422e-05
+      - -0.0349999189
+    - - 0.18
+      - 0.088
+      - 0.02
+    right_ankle_roll_link: !!python/tuple
+    - - 0.00991336265
+      - 0.0
+      - -0.0349999189
+    - - 0.18
+      - 0.088
+      - 0.02
+  rsi_support_clearance: 0.005
+  key_body_names:
+  - left_ankle_roll_link
+  - right_ankle_roll_link
+  marker_body_points:
+    left_toe:
+      body_name: left_ankle_roll_link
+      position:
+      - 0.0953949691412
+      - -0.000141686885686
+      - -0.0279999870953
+    right_toe:
+      body_name: right_ankle_roll_link
+      position:
+      - 0.0950258106393
+      - -0.000106952088148
+      - -0.0280000006698
+  amp_include_root_height: false
+  reference_state_initialization: true
+  discriminator_hidden_dims:
+  - 512
+  - 256
+  discriminator_activation: lrelu
+  discriminator_learning_rate: 0.0005
+  discriminator_batch_size: 4096
+  discriminator_updates: 20
+  discriminator_loss_scale: 1.0
+  discriminator_gradient_penalty_scale: 10.0
+  discriminator_logit_regularization_scale: 0.0
+  amp_replay_buffer_size: 1000000
+  task_reward_scale: 0.65
+  style_reward_scale: 0.06
+torch_compile_mode: null
+policy: {}

@@ -1,0 +1,117 @@
+{
+  "joints": {
+    "left_hip_pitch_joint": {
+      "start_deg": -3.6613674127025275,
+      "end_deg": -8.68726737607243,
+      "delta_deg": -5.025899963369903
+    },
+    "left_hip_roll_joint": {
+      "start_deg": -4.738589006059296,
+      "end_deg": -3.3260587021381247,
+      "delta_deg": 1.4125303039211718
+    },
+    "left_hip_yaw_joint": {
+      "start_deg": 2.842968370836112,
+      "end_deg": 4.16216354589559,
+      "delta_deg": 1.3191951750594775
+    },
+    "left_knee_joint": {
+      "start_deg": 1.1502100294693627,
+      "end_deg": 1.5800671870743546,
+      "delta_deg": 0.4298571576049919
+    },
+    "left_ankle_pitch_joint": {
+      "start_deg": 2.7054974728992414,
+      "end_deg": 8.404942841624335,
+      "delta_deg": 5.699445368725093
+    },
+    "left_ankle_roll_joint": {
+      "start_deg": -2.883001072812084,
+      "end_deg": -2.9805375553404265,
+      "delta_deg": -0.09753648252834236
+    },
+    "left_ankle_rocker_a_joint": {
+      "start_deg": 0.2905372728251805,
+      "end_deg": 5.808435747684948,
+      "delta_deg": 5.517898474859767
+    },
+    "left_ankle_rocker_b_joint": {
+      "start_deg": -5.194551233822991,
+      "end_deg": -10.727644933518999,
+      "delta_deg": -5.533093699696008
+    },
+    "right_hip_pitch_joint": {
+      "start_deg": -17.27164545329362,
+      "end_deg": -18.890872108500734,
+      "delta_deg": -1.6192266552071142
+    },
+    "right_hip_roll_joint": {
+      "start_deg": -4.435941715434978,
+      "end_deg": 1.230045571710961,
+      "delta_deg": 5.6659872871459385
+    },
+    "right_hip_yaw_joint": {
+      "start_deg": 3.029736415601509,
+      "end_deg": 13.6629676172171,
+      "delta_deg": 10.633231201615592
+    },
+    "right_knee_joint": {
+      "start_deg": 55.70973738891498,
+      "end_deg": 55.54077738167091,
+      "delta_deg": -0.16896000724407514
+    },
+    "right_ankle_pitch_joint": {
+      "start_deg": 15.571617535334653,
+      "end_deg": 6.574245315627287,
+      "delta_deg": -8.997372219707366
+    },
+    "right_ankle_roll_joint": {
+      "start_deg": 9.63870838090884,
+      "end_deg": 9.72467728727978,
+      "delta_deg": 0.08596890637093936
+    },
+    "right_ankle_rocker_a_joint": {
+      "start_deg": 23.54048296822077,
+      "end_deg": 14.581157621990648,
+      "delta_deg": -8.959325346230122
+    },
+    "right_ankle_rocker_b_joint": {
+      "start_deg": -7.873378212822897,
+      "end_deg": 1.1920237929756028,
+      "delta_deg": 9.0654020057985
+    }
+  },
+  "root_rpy_deg": [
+    [
+      2.458114054023248,
+      -0.20141487994102997,
+      -11.899189203140507
+    ],
+    [
+      1.1818646960553552,
+      -1.7830301658195542,
+      -12.499520339257339
+    ]
+  ],
+  "toe_heel_force_mean": [
+    [
+      48.82376696883096,
+      79.28463454698509
+    ],
+    [
+      78.10660159886046,
+      0.0
+    ]
+  ],
+  "toe_world_x_jacobian_contribution_m": {
+    "base_translation": -0.06412485453003795,
+    "base_rotation": 0.01239076596866123,
+    "right_hip_pitch_joint": 0.018130459942753033,
+    "right_hip_roll_joint": 0.012988789429130612,
+    "right_hip_yaw_joint": -0.00538590004296025,
+    "right_knee_joint": 0.00015787045362569295,
+    "right_ankle_pitch_joint": 0.015768684260667343,
+    "right_ankle_roll_joint": 7.116964782361701e-05,
+    "total": -0.010003014870336672
+  }
+}

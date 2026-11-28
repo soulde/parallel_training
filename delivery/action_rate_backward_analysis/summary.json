@@ -1,0 +1,14 @@
+{
+  "checkpoint": 23500,
+  "coefficient": -0.001,
+  "action_scale": 0.5,
+  "dt": 0.02,
+  "action_rate_weighted_mean_before_dt": 0.0001122925168601796,
+  "action_rate_weighted_p95_before_dt": 0.000426594284363091,
+  "tracking_weighted_mean_before_dt": 3.7689859867095947,
+  "action_to_tracking_ratio": 2.9793827707180753e-05,
+  "selected_environment": 2,
+  "right_knee_target_speed_median_toe_rad_s": 0.9487539529800415,
+  "right_knee_target_speed_below_0p1_fraction_toe": 0.06263616557734204,
+  "stop_vx_tracking_cost_before_dt": 2.052990976160113
+}

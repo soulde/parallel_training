@@ -1,0 +1,289 @@
+{
+  "live": {
+    "backward_0.3": {
+      "left": {
+        "toe_fraction": 0.32083333333333336,
+        "sole_clearance_p50_p95_max_m": [
+          -0.0013428262021014936,
+          0.010076437034576186,
+          0.021773501110085983
+        ],
+        "swing_above_2cm_fraction": 0.0008333333333333334,
+        "knee_range_rad": [
+          0.00835238111902991,
+          0.9341931772134122
+        ],
+        "toe_knee_abs_speed_median": 0.9897019644343555,
+        "toe_duration_p50_p95_max_s": [
+          0.29000000000000004,
+          0.555,
+          0.56
+        ],
+        "toe_and_slow_fraction": 0.03916666666666667,
+        "toe_and_slow_episodes_over_100ms": 0,
+        "toe_and_slow_longest_s": 0.08,
+        "toe_only_loaded_fraction": 0.30083333333333334,
+        "slow_knee_during_toe_loaded_fraction": 0.03916666666666667,
+        "target_knee_abs_speed_during_toe_median": 1.0698556900024414,
+        "target_actual_knee_error_rms_rad": 0.07813935645615426,
+        "target_and_actual_slow_during_toe_fraction": 0.023333333333333334
+      },
+      "right": {
+        "toe_fraction": 0.3875,
+        "sole_clearance_p50_p95_max_m": [
+          -0.0012933919334985888,
+          0.009512037862909724,
+          0.0175287698756882
+        ],
+        "swing_above_2cm_fraction": 0.0,
+        "knee_range_rad": [
+          0.009899534859041182,
+          0.9811409653647472
+        ],
+        "toe_knee_abs_speed_median": 0.7141985943233414,
+        "toe_duration_p50_p95_max_s": [
+          0.64,
+          0.68,
+          0.76
+        ],
+        "toe_and_slow_fraction": 0.12416666666666666,
+        "toe_and_slow_episodes_over_100ms": 13,
+        "toe_and_slow_longest_s": 0.26,
+        "toe_only_loaded_fraction": 0.33416666666666667,
+        "slow_knee_during_toe_loaded_fraction": 0.12333333333333334,
+        "target_knee_abs_speed_during_toe_median": 0.8223161101341248,
+        "target_actual_knee_error_rms_rad": 0.08126227550887798,
+        "target_and_actual_slow_during_toe_fraction": 0.08666666666666667
+      },
+      "simulated_seconds_per_wall_second": 0.9999970662310514,
+      "root_height_p05_p50": [
+        0.6072659095301117,
+        0.6123174424012956
+      ]
+    },
+    "backward_0.5": {
+      "left": {
+        "toe_fraction": 0.2714404662781016,
+        "sole_clearance_p50_p95_max_m": [
+          -0.0012117362920433562,
+          0.01784341414340157,
+          0.03860484079758218
+        ],
+        "swing_above_2cm_fraction": 0.03996669442131557,
+        "knee_range_rad": [
+          0.009341585494731693,
+          0.8708609410602224
+        ],
+        "toe_knee_abs_speed_median": 1.8262354807451677,
+        "toe_duration_p50_p95_max_s": [
+          0.17,
+          0.32,
+          0.32
+        ],
+        "toe_and_slow_fraction": 0.05578684429641965,
+        "toe_and_slow_episodes_over_100ms": 1,
+        "toe_and_slow_longest_s": 0.1,
+        "toe_only_loaded_fraction": 0.2664446294754371,
+        "slow_knee_during_toe_loaded_fraction": 0.07743547044129892,
+        "target_knee_abs_speed_during_toe_median": 2.0183786749839783,
+        "target_actual_knee_error_rms_rad": 0.1107230867909796,
+        "target_and_actual_slow_during_toe_fraction": 0.00832639467110741
+      },
+      "right": {
+        "toe_fraction": 0.37635303913405493,
+        "sole_clearance_p50_p95_max_m": [
+          -0.0012376731098547866,
+          0.01144909644441687,
+          0.022661990627442993
+        ],
+        "swing_above_2cm_fraction": 0.0033305578684429643,
+        "knee_range_rad": [
+          -0.0020075814938246552,
+          0.9858784694210453
+        ],
+        "toe_knee_abs_speed_median": 1.2745841941613194,
+        "toe_duration_p50_p95_max_s": [
+          0.38,
+          0.5,
+          0.5
+        ],
+        "toe_and_slow_fraction": 0.08326394671107411,
+        "toe_and_slow_episodes_over_100ms": 14,
+        "toe_and_slow_longest_s": 0.12,
+        "toe_only_loaded_fraction": 0.29059117402164863,
+        "slow_knee_during_toe_loaded_fraction": 0.08243130724396336,
+        "target_knee_abs_speed_during_toe_median": 1.5140585601329803,
+        "target_actual_knee_error_rms_rad": 0.11048392420364511,
+        "target_and_actual_slow_during_toe_fraction": 0.03164029975020816
+      },
+      "simulated_seconds_per_wall_second": 1.0000054253647184,
+      "root_height_p05_p50": [
+        0.6052913788638902,
+        0.6131857934898659
+      ]
+    },
+    "forward_0.3": {
+      "left": {
+        "toe_fraction": 0.13833333333333334,
+        "sole_clearance_p50_p95_max_m": [
+          -0.0013971966696630991,
+          0.0019916305953527336,
+          0.012724582500714931
+        ],
+        "swing_above_2cm_fraction": 0.0,
+        "knee_range_rad": [
+          0.01510679626841217,
+          0.7552052347855505
+        ],
+        "toe_knee_abs_speed_median": 5.7289909769134155,
+        "toe_duration_p50_p95_max_s": [
+          0.18,
+          0.20299999999999999,
+          0.22
+        ],
+        "toe_and_slow_fraction": 0.0008333333333333334,
+        "toe_and_slow_episodes_over_100ms": 0,
+        "toe_and_slow_longest_s": 0.02,
+        "toe_only_loaded_fraction": 0.16416666666666666,
+        "slow_knee_during_toe_loaded_fraction": 0.013333333333333334,
+        "target_knee_abs_speed_during_toe_median": 5.716775357723236,
+        "target_actual_knee_error_rms_rad": 0.0817024748270892,
+        "target_and_actual_slow_during_toe_fraction": 0.0
+      },
+      "right": {
+        "toe_fraction": 0.085,
+        "sole_clearance_p50_p95_max_m": [
+          -0.0013460006927288153,
+          0.008304266069610728,
+          0.018896222666660765
+        ],
+        "swing_above_2cm_fraction": 0.0,
+        "knee_range_rad": [
+          0.006726823039852245,
+          0.644247411258945
+        ],
+        "toe_knee_abs_speed_median": 6.009315601044651,
+        "toe_duration_p50_p95_max_s": [
+          0.12,
+          0.12399999999999999,
+          0.14
+        ],
+        "toe_and_slow_fraction": 0.0008333333333333334,
+        "toe_and_slow_episodes_over_100ms": 0,
+        "toe_and_slow_longest_s": 0.02,
+        "toe_only_loaded_fraction": 0.10666666666666667,
+        "slow_knee_during_toe_loaded_fraction": 0.0,
+        "target_knee_abs_speed_during_toe_median": 6.709300726652145,
+        "target_actual_knee_error_rms_rad": 0.08673342555604381,
+        "target_and_actual_slow_during_toe_fraction": 0.0
+      },
+      "simulated_seconds_per_wall_second": 0.9999990888506974,
+      "root_height_p05_p50": [
+        0.6134177823243939,
+        0.6191084088149368
+      ]
+    }
+  },
+  "references": {
+    "amp_walk_backward_loop_002__A026_valid_000.npz": {
+      "left": {
+        "toe_fraction": 0.04679245283018868,
+        "sole_clearance_p50_p95_max_m": [
+          0.05031143350584859,
+          0.05205647567289723,
+          0.053720342437028876
+        ],
+        "swing_above_2cm_fraction": 0.8415094339622642,
+        "knee_range_rad": [
+          -0.08699999749660492,
+          0.7859484195709227
+        ],
+        "toe_knee_abs_speed_median": 3.875458240509033,
+        "toe_duration_p50_p95_max_s": [
+          0.1,
+          0.16999999999999998,
+          0.18
+        ],
+        "toe_and_slow_fraction": 0.0007547169811320754,
+        "toe_and_slow_episodes_over_100ms": 0,
+        "toe_and_slow_longest_s": 0.02
+      },
+      "right": {
+        "toe_fraction": 0.038490566037735846,
+        "sole_clearance_p50_p95_max_m": [
+          0.029490360955349307,
+          0.04352772600847356,
+          0.054813615455659895
+        ],
+        "swing_above_2cm_fraction": 0.8452830188679246,
+        "knee_range_rad": [
+          -0.07021529972553253,
+          0.6837026357650757
+        ],
+        "toe_knee_abs_speed_median": 3.8261309266090393,
+        "toe_duration_p50_p95_max_s": [
+          0.07,
+          0.16699999999999998,
+          0.2
+        ],
+        "toe_and_slow_fraction": 0.0022641509433962265,
+        "toe_and_slow_episodes_over_100ms": 0,
+        "toe_and_slow_longest_s": 0.04
+      },
+      "floor_offset_m": -0.11523668869999787
+    },
+    "amp_walk_backward_loop_002__A033_valid_000.npz": {
+      "left": {
+        "toe_fraction": 0.08702531645569621,
+        "sole_clearance_p50_p95_max_m": [
+          0.018968298101239033,
+          0.033528064563799184,
+          0.04501122101103713
+        ],
+        "swing_above_2cm_fraction": 0.4287974683544304,
+        "knee_range_rad": [
+          -0.08699999749660492,
+          0.6175039082765579
+        ],
+        "toe_knee_abs_speed_median": 3.4382041543722153,
+        "toe_duration_p50_p95_max_s": [
+          0.12,
+          0.14,
+          0.14
+        ],
+        "toe_and_slow_fraction": 0.0,
+        "toe_and_slow_episodes_over_100ms": 0,
+        "toe_and_slow_longest_s": 0.0
+      },
+      "right": {
+        "toe_fraction": 0.08544303797468354,
+        "sole_clearance_p50_p95_max_m": [
+          0.027663891368948937,
+          0.04256816370615528,
+          0.0525526397403327
+        ],
+        "swing_above_2cm_fraction": 0.7294303797468354,
+        "knee_range_rad": [
+          -0.08699999749660492,
+          0.7614842861890787
+        ],
+        "toe_knee_abs_speed_median": 2.3427464067935944,
+        "toe_duration_p50_p95_max_s": [
+          0.14,
+          0.153,
+          0.16
+        ],
+        "toe_and_slow_fraction": 0.0,
+        "toe_and_slow_episodes_over_100ms": 0,
+        "toe_and_slow_longest_s": 0.0
+      },
+      "floor_offset_m": -0.09749337199339682
+    }
+  },
+  "definitions": {
+    "toe_geometry": "toe<12mm and heel-toe>25mm",
+    "slow_knee": "abs(qd)<0.3rad/s",
+    "loaded_toe_only": "toe normal force>10N, heel normal force<10N",
+    "reference_height": "one constant offset per clip, second percentile sole minimum aligned to 0"
+  }
+}

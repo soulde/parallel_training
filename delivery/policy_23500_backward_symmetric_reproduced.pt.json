@@ -1,0 +1,8 @@
+{
+  "repair": "backward-only sagittal projection",
+  "source_policy": "/home/jvwei/robot_deploy_real/outputs/sim2sim_newmodel_23500_20261107T182206/policy.pt",
+  "source_policy_sha256": "d733b235e9b7576b5bd2e288a09c998e3a125171c87e979328cd526d0ba80327",
+  "deploy": "/home/jvwei/robot_deploy_real/outputs/sim2sim_newmodel_23500_20261107T182206/deploy.json",
+  "profile": "/home/jvwei/parallel_training/src/parallel_asset/parallel_asset/description/profile.json",
+  "output_sha256": "1d8c68865934e2cddf23aadb10e2fb89e584b878e31260e80682fe7878461d8b"
+}

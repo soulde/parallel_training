@@ -1,0 +1,321 @@
+{
+  "metric": "RMS distance after shared checkpoint normalizer and clamp[-10,10]; 2-frame84D",
+  "expert_clips": 19,
+  "expert_transitions": 9700,
+  "live_pause_mean_style": 0.8080192804336548,
+  "expert_style_p05_p50_p95": [
+    0.762214133143425,
+    0.8544963300228119,
+    0.9251186341047287
+  ],
+  "nearest_pair_distance_p05_p50_p95": [
+    0.4507495522499084,
+    0.46955835819244385,
+    0.5128814041614532
+  ],
+  "expert_leave_clip_out_distance_p05_p50_p95": [
+    0.2406076245009899,
+    0.5004291832447052,
+    0.8527862578630446
+  ],
+  "pause_distance_percentiles_among_expert_baseline": [
+    0.58203125,
+    0.4921875,
+    0.47265625,
+    0.458984375,
+    0.458984375,
+    0.455078125,
+    0.443359375,
+    0.439453125,
+    0.4296875,
+    0.4140625,
+    0.40625,
+    0.400390625,
+    0.3984375
+  ],
+  "neighbor_clip_counts": {
+    "amp_walk_ff_loop_360_R_003__A234_valid_000.npz": 1,
+    "amp_walk_sideway_left_loop_004__A026_valid_000.npz": 12
+  },
+  "neighbors": [
+    {
+      "time": 40.91518319101306,
+      "normalized_rms_distance": 0.5367625951766968,
+      "live_style": 0.8021097183227539,
+      "neighbor_style": 0.8603130578994751,
+      "clip": "amp_walk_ff_loop_360_R_003__A234_valid_000.npz",
+      "frame": 26,
+      "seconds": 0.52,
+      "group_rms": {
+        "root_velocity": 0.28197458386421204,
+        "joint_position": 0.6044209003448486,
+        "joint_velocity": 0.5736592411994934,
+        "toe_position": 0.5072252750396729,
+        "ankle_position": 0.5396233797073364
+      }
+    },
+    {
+      "time": 40.93501685198862,
+      "normalized_rms_distance": 0.4969606101512909,
+      "live_style": 0.8186423778533936,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.3023250997066498,
+        "joint_position": 0.7103796005249023,
+        "joint_velocity": 0.40561190247535706,
+        "toe_position": 0.4045734405517578,
+        "ankle_position": 0.36795157194137573
+      }
+    },
+    {
+      "time": 40.954974855994806,
+      "normalized_rms_distance": 0.48494160175323486,
+      "live_style": 0.8195778727531433,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.29833969473838806,
+        "joint_position": 0.7136582136154175,
+        "joint_velocity": 0.36528417468070984,
+        "toe_position": 0.3880179822444916,
+        "ankle_position": 0.34804314374923706
+      }
+    },
+    {
+      "time": 40.9750368189998,
+      "normalized_rms_distance": 0.4782118797302246,
+      "live_style": 0.8150080442428589,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.3448522686958313,
+        "joint_position": 0.7182855606079102,
+        "joint_velocity": 0.3117784857749939,
+        "toe_position": 0.3762704133987427,
+        "ankle_position": 0.3376728296279907
+      }
+    },
+    {
+      "time": 41.00004744302714,
+      "normalized_rms_distance": 0.47667303681373596,
+      "live_style": 0.8175070285797119,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.37578991055488586,
+        "joint_position": 0.7250435948371887,
+        "joint_velocity": 0.2722519040107727,
+        "toe_position": 0.3705112338066101,
+        "ankle_position": 0.33526983857154846
+      }
+    },
+    {
+      "time": 41.02003414899809,
+      "normalized_rms_distance": 0.4744756519794464,
+      "live_style": 0.8156810998916626,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.35154804587364197,
+        "joint_position": 0.7290423512458801,
+        "joint_velocity": 0.27051666378974915,
+        "toe_position": 0.3649393618106842,
+        "ankle_position": 0.33129751682281494
+      }
+    },
+    {
+      "time": 41.039969926991034,
+      "normalized_rms_distance": 0.46955835819244385,
+      "live_style": 0.81349778175354,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.32298609614372253,
+        "joint_position": 0.7283760905265808,
+        "joint_velocity": 0.27210119366645813,
+        "toe_position": 0.3554963171482086,
+        "ankle_position": 0.321801096200943
+      }
+    },
+    {
+      "time": 41.0499868580373,
+      "normalized_rms_distance": 0.4680871367454529,
+      "live_style": 0.8105850219726562,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.31352925300598145,
+        "joint_position": 0.727685809135437,
+        "joint_velocity": 0.2811354398727417,
+        "toe_position": 0.34717074036598206,
+        "ankle_position": 0.3127022087574005
+      }
+    },
+    {
+      "time": 41.07496081100544,
+      "normalized_rms_distance": 0.46523526310920715,
+      "live_style": 0.8053816556930542,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.31092920899391174,
+        "joint_position": 0.7273387312889099,
+        "joint_velocity": 0.278499037027359,
+        "toe_position": 0.33763134479522705,
+        "ankle_position": 0.302107036113739
+      }
+    },
+    {
+      "time": 41.09513065801002,
+      "normalized_rms_distance": 0.4593771696090698,
+      "live_style": 0.8019809722900391,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.30770760774612427,
+        "joint_position": 0.7257177829742432,
+        "joint_velocity": 0.26436305046081543,
+        "toe_position": 0.3256920576095581,
+        "ankle_position": 0.28865885734558105
+      }
+    },
+    {
+      "time": 41.11506009101868,
+      "normalized_rms_distance": 0.45488831400871277,
+      "live_style": 0.7983452081680298,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.29565465450286865,
+        "joint_position": 0.7232978940010071,
+        "joint_velocity": 0.2645248472690582,
+        "toe_position": 0.31458228826522827,
+        "ankle_position": 0.2753620445728302
+      }
+    },
+    {
+      "time": 41.135022021015175,
+      "normalized_rms_distance": 0.45176637172698975,
+      "live_style": 0.7948015928268433,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.28290751576423645,
+        "joint_position": 0.7217164635658264,
+        "joint_velocity": 0.2730386555194855,
+        "toe_position": 0.301516056060791,
+        "ankle_position": 0.25855958461761475
+      }
+    },
+    {
+      "time": 41.160050667007454,
+      "normalized_rms_distance": 0.4492243230342865,
+      "live_style": 0.7911317348480225,
+      "neighbor_style": 0.8447225093841553,
+      "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+      "frame": 84,
+      "seconds": 1.68,
+      "group_rms": {
+        "root_velocity": 0.2758016586303711,
+        "joint_position": 0.7217950224876404,
+        "joint_velocity": 0.2808459997177124,
+        "toe_position": 0.284862756729126,
+        "ankle_position": 0.23596329987049103
+      }
+    }
+  ],
+  "mean_pause_nearest": {
+    "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+    "frame": 84,
+    "seconds": 1.68
+  },
+  "long_window": {
+    "frames": 14,
+    "duration_s": 0.26,
+    "distance": 0.5378339886665344,
+    "clip": "amp_walk_sideway_left_loop_004__A026_valid_000.npz",
+    "start_frame": 81,
+    "live_right_knee_angle_range_deg": [
+      54.70363235473633,
+      55.70973587036133,
+      55.80523681640625,
+      55.97217559814453,
+      56.2691650390625,
+      56.55234146118164,
+      56.65433120727539,
+      56.66887664794922,
+      56.66726303100586,
+      56.63948059082031,
+      56.57654571533203,
+      56.4323616027832,
+      56.191490173339844,
+      55.78786849975586
+    ],
+    "expert_right_knee_angle_range_deg": [
+      50.3165397644043,
+      51.707061767578125,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953,
+      51.77124786376953
+    ]
+  },
+  "group_substitution_sensitivity": {
+    "root_velocity": {
+      "style_after_replacing_with_nearest_expert": 0.8201943635940552,
+      "delta_from_live": 0.01217508316040039
+    },
+    "joint_position": {
+      "style_after_replacing_with_nearest_expert": 0.7970154881477356,
+      "delta_from_live": -0.01100379228591919
+    },
+    "joint_velocity": {
+      "style_after_replacing_with_nearest_expert": 0.820886492729187,
+      "delta_from_live": 0.012867212295532227
+    },
+    "toe_position": {
+      "style_after_replacing_with_nearest_expert": 0.8154407143592834,
+      "delta_from_live": 0.007421433925628662
+    },
+    "ankle_position": {
+      "style_after_replacing_with_nearest_expert": 0.8066529035568237,
+      "delta_from_live": -0.0013663768768310547
+    }
+  },
+  "limitations": [
+    "Nearest distance is not the discriminator decision rule.",
+    "Group substitution creates potentially unphysical hybrid inputs and is only a sensitivity check.",
+    "Long-window distance has no independent calibrated threshold; inspect aligned trajectories."
+  ]
+}
