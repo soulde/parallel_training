@@ -21,3 +21,5 @@ def get_asset_path(relative_path: str) -> Path:
 
 URDF_PATH = get_asset_path("description/urdf/robot.urdf")
 MJCF_PATH = get_asset_path("description/mjcf/xpang_urdf_aligned.xml")
+
+PARALLEL_V2_MJCF_PATH = get_asset_path("description/mjcf/parallel_v2/mini_humanoid.xml")

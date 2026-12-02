@@ -12,3 +12,16 @@ The serial URDF and closed-chain MJCF are distinct model interfaces. See
 [`description/ASSET_PROVENANCE.md`](parallel_asset/description/ASSET_PROVENANCE.md) for model roles and unresolved
 source/license details. Validate the canonical model contract with `parallel_asset.profile.load_profile()` and the
 motor AMP deployment contract with `parallel_asset.deploy.load_deploy("deploy/amp_motor_flat/deploy.json")`.
+
+## Parallel V2
+
+Load the full-body model via `parallel_asset.PARALLEL_V2_MJCF_PATH`.
+The MJCF includes the updated motor limits and resolves its meshes relative
+to the model file.
+
+From the repository root, run the suspension demo with MuJoCo:
+
+```bash
+uv run --no-project --with mujoco python scripts/mujoco_suspend.py
+uv run --no-project --with mujoco python scripts/mujoco_suspend.py --headless
+```
