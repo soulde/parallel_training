@@ -25,3 +25,13 @@ From the repository root, run the suspension demo with MuJoCo:
 uv run --no-project --with mujoco python scripts/mujoco_suspend.py
 uv run --no-project --with mujoco python scripts/mujoco_suspend.py --headless
 ```
+
+### SOMA closed-chain retargeting
+
+Install this package into the same Python environment as
+`soma-retargeter[closed-chain]`. SOMA discovers the `parallel_v2` target
+through the installed entry point. Select source `soma` and target
+`parallel_v2` in the converter. The V2 MJCF and mapping are bundled
+in this package. The CSV profile exports the 27 independent motor joints
+in MJCF actuator order. Passive joint coordinates are reconstructed for
+playback by solving the waist and ankle loop closures.

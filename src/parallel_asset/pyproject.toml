@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "parallel-asset"
-version = "0.1.0"
+version = "0.2.0"
 description = "Robot description and asset contracts for the parallel-ankle robot."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -20,3 +20,6 @@ isaaclab = ["isaaclab>=28,<29", "isaaclab-assets>=2,<3", "jsonschema>=4.25,<5", 
 where = ["."]
 include = ["parallel_asset*"]
 exclude = ["parallel_asset.test*"]
+
+[project.entry-points."soma_retargeter.targets"]
+parallel_v2 = "parallel_asset.soma:register"

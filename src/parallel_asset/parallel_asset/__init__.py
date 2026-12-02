@@ -11,7 +11,7 @@ from .joints import (
 )
 from .resources import MJCF_PATH, PARALLEL_V2_MJCF_PATH, URDF_PATH, get_asset_path
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "ACTUAL_ANKLE_JOINT_NAMES",

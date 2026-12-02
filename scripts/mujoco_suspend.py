@@ -17,14 +17,13 @@ LIFT_DISTANCE = 0.45
 
 
 def build_model() -> mujoco.MjModel:
-    """Inject a free base and a tension-only suspension into the MJCF."""
+    """Inject a tension-only suspension into the MJCF."""
     root = ET.parse(MODEL_PATH).getroot()
     compiler = root.find("compiler")
     compiler.set("meshdir", str(MODEL_PATH.parent / compiler.attrib["meshdir"]))
 
     world = root.find("worldbody")
     pelvis = world.find("body[@name='pelvis']")
-    pelvis.insert(0, ET.Element("freejoint", name="suspension_free_base"))
     torso = pelvis.find(".//body[@name='torso_link']")
     ET.SubElement(torso, "site", name="suspension_hook", pos="0 0 0.25", size="0.018")
     ET.SubElement(world, "site", name="suspension_anchor", pos="0 0 3", size="0.025")
